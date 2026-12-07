@@ -14,9 +14,9 @@ export const LAYER_BOXES = {
   hat: { x: 96, y: 18, w: 108, h: 28 },
   top: { x: 110, y: 156, w: 80, h: 98 },
   armStand: { x: 192, y: 162, w: 26, h: 108 },
-  sleeveStand: { x: 186, y: 168, w: 38, h: 86 },
+  sleeveStand: { x: 182, y: 158, w: 42, h: 96 },
   armRaise: { x: 192, y: 46, w: 26, h: 124 },
-  sleeveRaise: { x: 186, y: 58, w: 38, h: 90 },
+  sleeveRaise: { x: 182, y: 58, w: 42, h: 114 },
   bottom: { x: 110, y: 252, w: 80, h: 146 },
   shoes: { x: 104, y: 392, w: 96, h: 26 },
 } as const satisfies Record<string, Box>;
