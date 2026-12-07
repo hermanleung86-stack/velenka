@@ -105,6 +105,22 @@ function createNeonSql(): Promise<Sql> {
   return globalRef.__pgSqlPromise__;
 }
 
+async function loadMigrationSql(): Promise<Record<string, string>> {
+  if (typeof import.meta.glob === "function") {
+    return import.meta.glob("/migrations/*.sql", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }) as Record<string, string>;
+  }
+  const { readdir, readFile } = await import("node:fs/promises");
+  const dir = new URL("../../migrations/", import.meta.url);
+  const names = (await readdir(dir)).filter((name) => name.endsWith(".sql"));
+  const files: Record<string, string> = {};
+  for (const name of names) files[`/migrations/${name}`] = await readFile(new URL(name, dir), "utf8");
+  return files;
+}
+
 async function createPgliteSql(): Promise<Sql> {
   // Embedded Postgres, imported on demand so it never loads on the Neon path.
   // One in-memory instance per process, shared across HMR module instances, so
@@ -137,11 +153,7 @@ async function createPgliteSql(): Promise<Sql> {
   // passes serialized on a global chain so concurrent callers never
   // double-apply.
   const migrate = async (): Promise<void> => {
-    const migrations = import.meta.glob("/migrations/*.sql", {
-      query: "?raw",
-      import: "default",
-      eager: true,
-    }) as Record<string, string>;
+    const migrations = await loadMigrationSql();
     const doneRows = await pg.query<{ name: string }>(
       "select name from _migrations",
     );

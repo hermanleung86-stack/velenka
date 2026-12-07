@@ -1,10 +1,12 @@
 import type { HubEntry, HubState } from "./hub.ts";
 
-const rawCards = import.meta.glob("../../data/hub/cards/*.json", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-}) as Record<string, string>;
+const rawCards = (typeof import.meta.glob === "function"
+  ? import.meta.glob("../../data/hub/cards/*.json", {
+      eager: true,
+      query: "?raw",
+      import: "default",
+    })
+  : {}) as Record<string, string>;
 
 export function seedHubState(): HubState {
   const entries: Record<string, HubEntry> = {};

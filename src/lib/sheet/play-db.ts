@@ -1,4 +1,4 @@
-import { getSql } from "@/lib/db";
+import { getSql } from "../db.ts";
 import type { Character, StressBreakState } from "./types.ts";
 import { clampResource, ensureCharacter } from "./parse.ts";
 import { emptyStressBreaks, normalizeStressBreaks } from "./stress-break.ts";

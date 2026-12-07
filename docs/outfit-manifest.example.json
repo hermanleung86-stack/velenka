@@ -4,8 +4,19 @@
       "characterId": "qiucheng",
       "outfitId": "qiucheng-coat",
       "poseId": "stand",
-      "body": "data:image/png;base64,REPLACE",
-      "head": "data:image/png;base64,REPLACE"
+      "bodyFile": "qiucheng-coat-stand-body.png",
+      "headFile": "qiucheng-coat-stand-head.png",
+      "body": "data:image/png;base64,REPLACE_WITH_qiucheng-coat-stand-body.png",
+      "head": "data:image/png;base64,REPLACE_WITH_qiucheng-coat-stand-head.png"
+    },
+    {
+      "characterId": "qiucheng",
+      "outfitId": "qiucheng-casual",
+      "poseId": "stand",
+      "bodyFile": "qiucheng-casual-stand-body.png",
+      "headFile": "qiucheng-casual-stand-head.png",
+      "body": "data:image/png;base64,REPLACE_WITH_qiucheng-casual-stand-body.png",
+      "head": "data:image/png;base64,REPLACE_WITH_qiucheng-casual-stand-head.png"
     }
   ]
 }

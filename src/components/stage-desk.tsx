@@ -7,6 +7,7 @@ import { listCutoutsFn } from "@/lib/sheet/cutout";
 import { listNpcsFn } from "@/lib/sheet/npcs";
 import { loadAdventureFn } from "@/lib/sheet/server";
 import { characterCutoutPath, portraitFileKey } from "@/lib/sheet/portrait-url";
+import { stageCutoutKind } from "@/lib/sheet/look-read";
 import type { HubCard } from "@/lib/sheet/hub";
 import { EMPTY_STAGE, NAME_STYLES, openStageOnSecondScreen, readStage, STAGE_HITS, STAGE_LOOPS, writeStage, type StageHitKey, type StageScene } from "@/lib/stage-scene";
 import { useEffect, useState } from "react";
@@ -24,13 +25,10 @@ function figureSrc(
   kind: "zoom" | "body",
 ) {
   const meta = cutouts[portraitFileKey(card.tabId)] ?? cutouts[card.tabId];
-  if (kind === "body" && meta?.worn) return characterCutoutPath(card.tabId, "worn", String(meta.worn));
-  if (kind === "zoom" && meta?.wornzoom) return characterCutoutPath(card.tabId, "wornzoom", String(meta.wornzoom));
-  const preferred = kind === "body" ? meta?.body : meta?.zoom;
-  const other = kind === "body" ? meta?.zoom : meta?.body;
-  const use = preferred ? kind : other ? (kind === "body" ? "zoom" : "body") : null;
+  const use = stageCutoutKind(kind, meta);
   if (!use) return null;
-  const stamp = use === "body" ? meta?.body : meta?.zoom;
+  const stamp =
+    use === "worn" ? meta?.worn : use === "wornzoom" ? meta?.wornzoom : use === "body" ? meta?.body : meta?.zoom;
   return characterCutoutPath(card.tabId, use, stamp ? String(stamp) : undefined);
 }
 
@@ -44,11 +42,12 @@ function retargetFigure(
   if (!match) return src;
   const id = decodeURIComponent(match[1] ?? "");
   const meta = cutouts[portraitFileKey(id)] ?? cutouts[id];
-  if (kind === "body" && meta?.worn) return characterCutoutPath(id, "worn", String(meta.worn));
-  if (kind === "zoom" && meta?.wornzoom) return characterCutoutPath(id, "wornzoom", String(meta.wornzoom));
-  const stamp = kind === "body" ? meta?.body : meta?.zoom;
+  const use = stageCutoutKind(kind, meta);
+  if (!use) return src;
+  const stamp =
+    use === "worn" ? meta?.worn : use === "wornzoom" ? meta?.wornzoom : use === "body" ? meta?.body : meta?.zoom;
   if (!stamp) return src;
-  return characterCutoutPath(id, kind, String(stamp));
+  return characterCutoutPath(id, use, String(stamp));
 }
 
 export function StageDesk({ cards }: { cards: HubCard[] }) {
