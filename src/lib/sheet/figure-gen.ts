@@ -86,7 +86,7 @@ export const ensureOriginalFn = createServerFn({ method: "POST" })
 export const generateFigureFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), kind: Kind }))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ context, data }): Promise<{ url: string; heightCm: number }> => {
     await assertCharacterWriter(context.userId, data.id);
     imageGenerationClosed();
   });
@@ -94,7 +94,7 @@ export const generateFigureFn = createServerFn({ method: "POST" })
 export const generateNpcFigureFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), kind: Kind }))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ context }): Promise<{ url: string; heightCm: number }> => {
     const { assertGm } = await import("./access.ts");
     assertGm(context.userId);
     imageGenerationClosed();

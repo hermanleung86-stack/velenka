@@ -511,7 +511,7 @@ export const generateWardrobeFn = createServerFn({ method: "POST" })
       note: z.string().max(160).optional(),
     }),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ context }): Promise<{ mime: string; b64: string }> => {
     const { assertGm } = await import("./access.ts");
     assertGm(context.userId);
     imageGenerationClosed();

@@ -67,6 +67,14 @@ function titleOf(table: string) {
   return TITLE[table] ?? table;
 }
 
+type ExportPart = {
+  id: string;
+  label: string;
+  table: string;
+  offset: number;
+  limit: number;
+};
+
 export async function exportIndex(): Promise<ExportPart[]> {
   const parts: ExportPart[] = [];
   for (const table of await tables()) {

@@ -152,7 +152,7 @@ export const editWardrobeFn = createServerFn({ method: "POST" })
       clerkPin: z.string().max(12).optional(),
     }),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async (): Promise<{ mime: string; b64: string }> => {
     imageGenerationClosed();
   });
 
@@ -164,7 +164,7 @@ export const editCloseupFn = createServerFn({ method: "POST" })
       ticket: z.string().min(4).max(40),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async (): Promise<{ mime: string; b64: string }> => {
     imageGenerationClosed();
   });
 

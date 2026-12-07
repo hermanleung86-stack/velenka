@@ -70,14 +70,14 @@ export const creationGenStatusFn = createServerFn({ method: "GET" })
 export const generateCreationPairFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(Facts)
-  .handler(async ({ data, context }) => {
+  .handler(async (): Promise<{ body: string; zoom: string }> => {
     imageGenerationClosed();
   });
 
 export const generateCreationZoomFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(z.object({ image: z.string().min(32).max(8_000_000) }))
-  .handler(async ({ data, context }) => {
+  .handler(async (): Promise<{ mime: string; b64: string }> => {
     imageGenerationClosed();
   });
 
