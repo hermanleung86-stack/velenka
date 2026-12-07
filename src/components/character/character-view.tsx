@@ -30,7 +30,7 @@ import { NpcBondList } from "@/components/npc-public";
 import { PartyPhotoExport } from "@/components/party-photo-export";
 import { PortraitPick } from "@/components/portrait-upload";
 import { StickyPortrait } from "@/components/sticky-portrait";
-import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked } from "@/lib/admin-gate";
 import { useRankTheme } from "@/lib/rank-theme";
 import { sceneSrc } from "@/lib/scenes";
 import { stablePortraitUrl } from "@/lib/sheet/portrait-url";
@@ -703,7 +703,7 @@ function JournalTab({
         missionId: input.missionId,
         tabId: character.tabId,
         done: input.done,
-        clerkPin: isAdminUnlocked() ? ADMIN_PIN : ""
+        clerkPin: "",
       }
     }),
     onSuccess: next => {

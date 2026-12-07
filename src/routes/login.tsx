@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { authClient, authEnabled } from "@/lib/auth/client";
 import { startGmail } from "@/components/gmail-qr";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { confirmResetFn, getAccountFn, lookupRecoveryFn, requestResetFn, resetByRecoveryFn, resolveLoginFn, setHandleFn } from "@/lib/sheet/account";
+import { confirmResetFn, getAccountFn, requestResetFn, resolveLoginFn, setHandleFn } from "@/lib/sheet/account";
 import { GmLine } from "@/components/gm-line";
 
 export const Route = createFileRoute("/login")({
@@ -35,14 +35,12 @@ function LoginPage() {
   const [whatsapp, setWhatsapp] = useState("");
   const [birthday, setBirthday] = useState("");
   const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [signupRecovery, setSignupRecovery] = useState<"" | "phone" | "question">("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [resetLogin, setResetLogin] = useState("");
-  const [phoneTry, setPhoneTry] = useState("");
-  const [recovery, setRecovery] = useState<{ email: string; method: "phone" | "question" | "admin"; question: string } | null>(null);
+  const [resetAsked, setResetAsked] = useState(false);
   const gmailOnce = useRef(false);
   const gmail = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("gmail") === "1";
 
@@ -149,48 +147,9 @@ function LoginPage() {
     event.preventDefault();
     setBusy(true);
     try {
-      const found = await lookupRecoveryFn({ data: { login: resetLogin.trim() } });
-      setRecovery(found);
-      setEmail(found.email);
-      setSent(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "找不到這個帳號");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function finishRecovery(event: React.FormEvent) {
-    event.preventDefault();
-    if (!recovery) return;
-    setBusy(true);
-    try {
-      await resetByRecoveryFn({
-        data: {
-          email: recovery.email,
-          password,
-          phone: recovery.method === "phone" ? phoneTry.trim() : undefined,
-          answer: recovery.method === "question" ? answer.trim() : undefined,
-        },
-      });
-      toast.success("密碼已重設，請用新密碼登入");
-      setMode("in");
-      setLogin(recovery.email);
-      setPassword("");
-      setRecovery(null);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "重設失敗");
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function askReset() {
-    if (!recovery) return;
-    setBusy(true);
-    try {
-      const result = await requestResetFn({ data: { email: recovery.email } });
-      setSent(true);
-      toast.success(result.mailed ? "安全碼已寄到這個電郵，30 分鐘內有效。" : "安全碼已記下。請向 GM 領取，30 分鐘內有效。");
+      await requestResetFn({ data: { login: resetLogin.trim() } });
+      setResetAsked(true);
+      toast.success("如果這個帳號存在，安全碼已交給 GM。請向 GM 領取，30 分鐘內有效。");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "沒有送出");
     } finally {
@@ -203,13 +162,13 @@ function LoginPage() {
     setBusy(true);
     try {
       await confirmResetFn({
-        data: { email: email.trim().toLowerCase(), code: code.trim(), password },
+        data: { login: resetLogin.trim(), code: code.trim(), password },
       });
       toast.success("密碼已重設，請用新密碼登入");
       setMode("in");
-      setLogin(email.trim().toLowerCase());
+      setLogin(resetLogin.trim());
       setPassword("");
-      setSent(false);
+      setResetAsked(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "重設失敗");
     } finally {
@@ -256,59 +215,24 @@ function LoginPage() {
             <Field label="電郵或用戶ID">
               <input required value={resetLogin} onChange={(event) => setResetLogin(event.target.value)} autoCapitalize="none" className={field} />
             </Field>
+            <p className="text-sm leading-relaxed text-muted">不會顯示這個帳號用哪種方式找回。電話不能單獨重設。請向 GM 領取安全碼。</p>
             <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
-              查看找回方式
+              向 GM 索取安全碼
             </button>
           </form>
-          {recovery?.method === "phone" ? (
-            <form className="space-y-3" onSubmit={(event) => void finishRecovery(event)}>
-              <p className="text-sm text-amber-200">安全性比較低。WhatsApp 群組裡大家看得到電話，知道你電郵的人可能可以重設你的密碼。</p>
-              <Field label="註冊電話">
-                <input required value={phoneTry} onChange={(event) => setPhoneTry(event.target.value)} inputMode="tel" className={field} />
+          {resetAsked ? (
+            <form className="space-y-3" onSubmit={(event) => void finishReset(event)}>
+              <Field label="六位安全碼">
+                <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" className={field} />
               </Field>
               <Field label="新密碼">
                 <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} className={field} />
               </Field>
+              <p className="text-[11px] text-subtle">至少 8 位，要有英文字和數字。安全碼 30 分鐘內有效，用過即失效。</p>
               <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
-                用電話重設
+                用安全碼重設
               </button>
             </form>
-          ) : null}
-          {recovery?.method === "question" ? (
-            <form className="space-y-3" onSubmit={(event) => void finishRecovery(event)}>
-              <p className="text-sm text-fg">{recovery.question}</p>
-              <Field label="答案">
-                <input required value={answer} onChange={(event) => setAnswer(event.target.value)} className={field} />
-              </Field>
-              <Field label="新密碼">
-                <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} className={field} />
-              </Field>
-              <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
-                用答案重設
-              </button>
-            </form>
-          ) : null}
-          {recovery?.method === "admin" ? <p className="text-sm text-muted">這個帳號沒有選自動找回，請向 GM 領取安全碼。</p> : null}
-          {recovery ? (
-            <div className="space-y-3">
-              <button type="button" disabled={busy} onClick={() => void askReset()} className="h-12 w-full rounded-[var(--radius-lg)] border border-border">
-                向 GM 索取安全碼
-              </button>
-              {sent ? (
-                <form className="space-y-3" onSubmit={(event) => void finishReset(event)}>
-                  <Field label="六位安全碼">
-                    <input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" className={field} />
-                  </Field>
-                  <Field label="新密碼">
-                    <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} className={field} />
-                  </Field>
-                  <p className="text-[11px] text-subtle">至少 8 位，要有英文字和數字。安全碼 30 分鐘內有效。</p>
-                  <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
-                    用安全碼重設
-                  </button>
-                </form>
-              ) : null}
-            </div>
           ) : null}
           <button type="button" onClick={() => setMode("in")} className="text-sm text-muted">
             返回登入

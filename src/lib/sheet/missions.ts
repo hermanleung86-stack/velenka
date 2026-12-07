@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ADMIN_PIN } from "../admin-gate.ts";
-import { ownsCharacter } from "./account.ts";
+import { canWriteCharacter } from "./access.ts";
 import { sessionMiddleware } from "./session.ts";
 import {
   addMission,
@@ -22,6 +21,7 @@ export const listMissionsFn = createServerFn({ method: "GET" }).handler(
 );
 
 export const addMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       title: z.string(),
@@ -30,11 +30,15 @@ export const addMissionFn = createServerFn({ method: "POST" })
       natures: z.array(z.string()).optional(),
     }),
   )
-  .handler(async ({ data }) =>
-    addMission(data.title, data.detail ?? "", data.series ?? [], data.natures ?? []),
-  );
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return addMission(data.title, data.detail ?? "", data.series ?? [], data.natures ?? []);
+  });
 
 export const updateMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string(),
@@ -62,8 +66,11 @@ export const updateMissionFn = createServerFn({ method: "POST" })
         .optional(),
     }),
   )
-  .handler(async ({ data }) =>
-    updateMission(data.id, {
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return updateMission(data.id, {
       title: data.title,
       code: data.code,
       detail: data.detail,
@@ -71,16 +78,26 @@ export const updateMissionFn = createServerFn({ method: "POST" })
       series: data.series,
       natures: data.natures,
       card: data.card,
-    }),
-  );
+    });
+  });
 
 export const moveMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string(), dir: z.union([z.literal(-1), z.literal(1)]) }))
-  .handler(async ({ data }) => moveMission(data.id, data.dir));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return moveMission(data.id, data.dir);
+  });
 
 export const deleteMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string() }))
-  .handler(async ({ data }) => deleteMission(data.id));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deleteMission(data.id);
+  });
 
 export const setMissionDoneFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
@@ -93,9 +110,7 @@ export const setMissionDoneFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const ok =
-      data.clerkPin === ADMIN_PIN ||
-      (Boolean(context.userId) && (await ownsCharacter(context.userId, data.tabId)));
+    const ok = await canWriteCharacter(context.userId, data.tabId);
     if (!ok) throw new Error("只有這個角色的主人或 GM 能改");
     return setMissionDone(data.missionId, data.tabId, data.done);
   });
@@ -109,8 +124,12 @@ export const loadPartyMissionFn = createServerFn({ method: "GET" }).handler(
 );
 
 export const setPartyMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const id = await setPartyMissionId(data.id);
     const label = await getPartyMissionLabel();
     return { id, label };

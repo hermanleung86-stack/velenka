@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getSql } from "../db.ts";
+import { imageGenerationClosed } from "./image-gen-policy.ts";
 import { saveCharacterPortraitFile } from "./enemy-image.ts";
 import { ensureHubLoaded, findHubCharacter, persistImportedHub, writeHubCharacter } from "./hub.ts";
 import { saveCutoutToDb } from "./portrait-db.ts";
@@ -58,60 +59,6 @@ async function saveCounts(key: string, body: number, zoom: number) {
   );
 }
 
-function keyOrThrow() {
-  const key = process.env.XAI_API_KEY?.trim();
-  if (!key) throw new Error("這部伺服器還沒有生圖金鑰");
-  return key;
-}
-
-function imageError(detail: string) {
-  if (/spending-limit|run out of credits|personal-team-blocked/i.test(detail)) {
-    return "生圖額度用完了。請到 grok.com 用量頁加點數，或換一把還有額度的金鑰。";
-  }
-  return detail.slice(0, 180) || "生成失敗";
-}
-
-async function oneImage(body: Record<string, unknown>, endpoint: "generations" | "edits") {
-  const res = await fetch(`https://api.x.ai/v1/images/${endpoint}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${keyOrThrow()}`,
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(140_000),
-  });
-  if (!res.ok) throw new Error(imageError(await res.text().catch(() => "")));
-  const json = (await res.json()) as { data?: Array<{ b64_json?: string; url?: string }> };
-  const item = json.data?.[0];
-  if (item?.b64_json) return `data:image/png;base64,${item.b64_json}`;
-  if (item?.url) {
-    const fetched = await fetch(item.url, { signal: AbortSignal.timeout(30_000) });
-    if (!fetched.ok) throw new Error("生成結果讀不到");
-    const mime = fetched.headers.get("content-type")?.split(";")[0] || "image/png";
-    const bytes = new Uint8Array(await fetched.arrayBuffer());
-    return `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
-  }
-  throw new Error("生成沒有回圖");
-}
-
-function factLine(data: z.infer<typeof Facts>) {
-  return [
-    data.gender ? `Gender: ${data.gender}` : "",
-    data.origin ? `Social stratum: ${data.origin}` : "",
-    data.series ? `Series: ${data.series}` : "",
-    data.height ? `Height: ${data.height}` : "",
-    data.physique ? `Build: ${data.physique}` : "",
-    data.bio ? `Background: ${data.bio}` : "",
-    data.look ? `Appearance written by the player: ${data.look}` : "The player did not describe the appearance. Infer a clear face, hair, and clothes from the stratum and background.",
-  ]
-    .filter(Boolean)
-    .join(". ");
-}
-
-const PLATE =
-  "Illustrated character portrait, not a photo, not chibi. One person only. Crisp hard edges. No white outline, no sticker border, no text, no frame, no scenery. Background is one flat color #00b140 with no gradient.";
-
 export const creationGenStatusFn = createServerFn({ method: "GET" })
   .middleware([sessionMiddleware])
   .handler(async ({ context }) => {
@@ -124,48 +71,14 @@ export const generateCreationPairFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(Facts)
   .handler(async ({ data, context }) => {
-    if (!context.userId) throw new Error("登入後才能生成");
-    const row = await counts(context.userId);
-    const facts = factLine(data);
-    const base = {
-      model: "grok-imagine-image-2.0",
-      aspect_ratio: "2:3",
-      resolution: "1k",
-      quality: "medium",
-      response_format: "b64_json",
-      n: 1,
-    };
-    const image = await oneImage(
-      {
-        ...base,
-        prompt: `${PLATE} Full body, standing, facing the camera, feet near the bottom, head about one seventh of the height. ${facts}`,
-      },
-      "generations",
-    );
-    return { images: [image], bodyLeft: 0, zoomLeft: row.zoomLeft };
+    imageGenerationClosed();
   });
 
 export const generateCreationZoomFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
   .validator(z.object({ image: z.string().min(32).max(8_000_000) }))
   .handler(async ({ data, context }) => {
-    if (!context.userId) throw new Error("登入後才能生成");
-    const row = await counts(context.userId);
-    if (row.zoomLeft <= 0) throw new Error(`特寫已用完 ${CREATION_ZOOM_LIMIT} 次`);
-    const image = await oneImage(
-      {
-        model: "grok-imagine-image-2.0",
-        prompt:
-          "Turn this into one waist-up portrait of the exact same character. Keep the same face, hair, clothes, and art style. Frame from the top of the hair down to just above the waist. Include the whole head, neck, shoulders, chest, and upper arms. Do not show the hips, legs, or feet. Crisp hard edges. No white outline, no sticker border, no halo, no text. Background is one flat color #00b140 with no gradient. One person only.",
-        image: { url: data.image, type: "image_url" },
-        resolution: "2k",
-        quality: "medium",
-        response_format: "b64_json",
-      },
-      "edits",
-    );
-    await saveCounts(row.key, row.body, row.zoom + 1);
-    return { image, zoomLeft: row.zoomLeft - 1 };
+    imageGenerationClosed();
   });
 
 function decodeImage(dataUrl: string) {

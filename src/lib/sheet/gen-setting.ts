@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 
@@ -59,13 +60,17 @@ export async function loadImageGenSetting(): Promise<ImageGenSetting> {
 export const getImageGenSettingFn = createServerFn({ method: "GET" }).handler(async () => loadImageGenSetting());
 
 export const setImageGenSettingFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       resolution: z.enum(IMAGE_RESOLUTIONS),
       quality: z.enum(IMAGE_QUALITIES),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     await sql.query(
@@ -107,8 +112,12 @@ export const getCloseupModeFn = createServerFn({ method: "GET" }).handler(async 
 }));
 
 export const setCloseupModeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ mode: z.enum(["crop", "separate"]) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     await sql.query(
@@ -120,8 +129,12 @@ export const setCloseupModeFn = createServerFn({ method: "POST" })
   });
 
 export const setWardrobeGenSettingFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ resolution: z.enum(IMAGE_RESOLUTIONS) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     await sql.query(

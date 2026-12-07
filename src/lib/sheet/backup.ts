@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { getSql } from "../db.ts";
 import type { Character } from "./types.ts";
 import { ensureHubLoaded, listHubCharacters } from "./hub.ts";
@@ -104,7 +105,11 @@ export async function readBackupMeta(): Promise<BackupMeta | null> {
 
 export const backupStatusFn = createServerFn({ method: "GET" }).handler(async () => readBackupMeta());
 
-export const backupNowFn = createServerFn({ method: "POST" }).handler(async () => {
+export const backupNowFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
   await ensureHubLoaded();
   const meta = await writeSiteBackup(listHubCharacters(), true);
   return meta;

@@ -60,13 +60,14 @@ async function loadImageUrl(url: string | null | undefined): Promise<HTMLImageEl
 
 async function loadPortrait(character: Character): Promise<HTMLImageElement | null> {
   const url =
+    character.wornBody?.trim() ||
     character.bodyPortrait?.trim() ||
     stablePortraitUrl(character.tabId, character.portrait);
   return loadImageUrl(url);
 }
 
 async function loadZoomPortrait(character: Character): Promise<HTMLImageElement | null> {
-  const zoom = character.zoomPortrait?.trim();
+  const zoom = character.wornZoom?.trim() || character.zoomPortrait?.trim();
   if (zoom) return loadImageUrl(zoom);
   return loadImageUrl(stablePortraitUrl(character.tabId, character.portrait));
 }

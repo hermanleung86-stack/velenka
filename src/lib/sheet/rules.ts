@@ -9,7 +9,7 @@ import { savePlaySnapshot } from "./play-db.ts";
 import { cleanStrata, retargetCitizen, canonicalCitizenId, type StratumRow } from "./citizen.ts";
 import { cleanStratumSkills, type StratumSkillBook } from "./stratum-skills.ts";
 import { FIGURE_MAX, normalizeCutMotions, normalizeDollIdles, normalizeHpOpen, normalizeOpenDances } from "./figures.ts";
-import { ADMIN_PIN } from "../admin-gate.ts";
+import { sessionMiddleware } from "./session.ts";
 
 function safeJson(raw: string | null) {
   if (!raw) return null;
@@ -276,17 +276,21 @@ export async function readGameRules(): Promise<GameRules> {
 export const getRulesFn = createServerFn({ method: "GET" }).handler(async () => readGameRules());
 
 export const setGmEditFn = createServerFn({ method: "POST" })
-  .validator(z.object({ on: z.boolean(), clerkPin: z.string().max(12) }))
-  .handler(async ({ data }) => {
-    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以改");
+  .middleware([sessionMiddleware])
+  .validator(z.object({ on: z.boolean(), clerkPin: z.string().max(80).optional() }))
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await writeValue("gmEdit", data.on ? "1" : "0");
     return readGameRules();
   });
 
 export const setSurfaceFn = createServerFn({ method: "POST" })
-  .validator(z.object({ key: z.string().min(1).max(80), value: z.string().max(400), clerkPin: z.string().max(12) }))
-  .handler(async ({ data }) => {
-    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以改");
+  .middleware([sessionMiddleware])
+  .validator(z.object({ key: z.string().min(1).max(80), value: z.string().max(400), clerkPin: z.string().max(80).optional() }))
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     const current = readSurface(await readValue("surface"));
     const value = data.value.trim().slice(0, 400);
     if (value) current[data.key] = value;
@@ -296,6 +300,7 @@ export const setSurfaceFn = createServerFn({ method: "POST" })
   });
 
 export const setHpDeskFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       mode: z.enum(["normal", "parts"]),
@@ -318,7 +323,10 @@ export const setHpDeskFn = createServerFn({ method: "POST" })
       partRates: z.object({ bodyPercent: z.number(), guardPercent: z.number() }).optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const prev = await readGameRules();
     await writeValue("hpMode", data.mode);
     await writeValue("hpFigure", String(data.figure));
@@ -360,13 +368,18 @@ export const setHpDeskFn = createServerFn({ method: "POST" })
   });
 
 export const setGachaDeskFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ kinds: z.array(z.string().max(8)).max(12) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await writeValue("gachaKinds", JSON.stringify(normalizeGachaKinds(data.kinds)));
     return readGameRules();
   });
 
 export const setStressDeskFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       stressTune: z.record(
@@ -379,15 +392,22 @@ export const setStressDeskFn = createServerFn({ method: "POST" })
       ),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const { normalizeStressTune } = await import("./stress-break.ts");
     await writeValue("stressTune", JSON.stringify(normalizeStressTune(data.stressTune)));
     return readGameRules();
   });
 
 export const setHpModeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ mode: z.enum(["normal", "parts"]) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await readGameRules();
     await ensureHubLoaded();
     await writeValue("hpMode", data.mode);
@@ -420,8 +440,12 @@ const StratumInput = z.object({
 });
 
 export const setStrataFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ rows: z.array(StratumInput).min(1).max(16) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const strata = cleanStrata(data.rows);
     await writeValue("strata", JSON.stringify(strata));
     await ensureHubLoaded();
@@ -441,12 +465,16 @@ const SkillInput = z.object({
 });
 
 export const setStratumSkillsFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       books: z.array(z.object({ id: z.string().min(1).max(24), skills: z.array(SkillInput).max(12) })).max(16),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await writeValue("stratumSkills", JSON.stringify(cleanStratumSkills(data.books)));
     return readGameRules();
   });
@@ -464,8 +492,12 @@ export const listCitizensFn = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const setCitizenFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), citizenId: z.string().min(6).max(16) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const citizenId = canonicalCitizenId(data.citizenId);
     if (!citizenId) throw new Error("公民號碼格式不對");
     await ensureHubLoaded();
@@ -481,8 +513,12 @@ const PaletteInput = z.object({
 });
 
 export const setPaletteFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(PaletteInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const colors = data.colors.map((row, i) => cleanColor(row, DEFAULT_COLORS[i] ?? "#f6f1e7"));
     const fonts = data.fonts.map((row, i) => row.trim().slice(0, 160) || DEFAULT_FONTS[i] || "serif");
     await writeValue("palette", JSON.stringify({ colors, fonts }));
@@ -490,6 +526,7 @@ export const setPaletteFn = createServerFn({ method: "POST" })
   });
 
 export const setPortraitStyleFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
@@ -497,7 +534,10 @@ export const setPortraitStyleFn = createServerFn({ method: "POST" })
       fontIndex: z.number().int().min(-1).max(9),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const row = readHubCharacter(data.id);
     if (!row) throw new Error("找不到角色");

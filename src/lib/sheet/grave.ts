@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 
@@ -34,8 +35,12 @@ export const listGraveFn = createServerFn({ method: "GET" }).handler(async (): P
 });
 
 export const buryCharacterFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const sql = await ready();
     const id = data.id.trim();
     await sql.query(
@@ -47,8 +52,12 @@ export const buryCharacterFn = createServerFn({ method: "POST" })
   });
 
 export const restoreCharacterFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const sql = await ready();
     await sql.query(`delete from character_grave where lower(tab_id) = $1`, [data.id.trim().toLowerCase()]);
     return { ok: true as const };

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import type { Grid } from "./parse.ts";
@@ -346,8 +347,12 @@ const Input = z.object({
 });
 
 export const saveCatalogFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(Input)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     const id = data.id?.trim() || `${data.kind}-${Date.now().toString(36)}`;
@@ -374,8 +379,12 @@ export const saveCatalogFn = createServerFn({ method: "POST" })
   });
 
 export const deleteCatalogFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     await sql.query(`delete from upgrade_catalog where id = $1`, [data.id]);

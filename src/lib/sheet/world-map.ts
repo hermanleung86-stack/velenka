@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 
@@ -289,8 +290,12 @@ const RegionInput = z.object({
 });
 
 export const setWorldMapFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ regions: z.array(RegionInput).max(200) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const map = cleanWorldMap(data);
     const sql = await getSql();
     await sql.query(`create table if not exists game_rules (key text primary key, value text not null)`);

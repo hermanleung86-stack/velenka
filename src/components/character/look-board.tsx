@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { toast } from "sonner";
 import { JobBar } from "@/components/job-bar";
 import { GmLine } from "@/components/gm-line";
-import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked } from "@/lib/admin-gate";
 import { getAccountFn, ownerLooksFn } from "@/lib/sheet/account";
 import { cancelWardrobeFn, editWardrobeFn, joinWardrobeQueueFn, wardrobePlaceFn } from "@/lib/sheet/portrait-gen";
 import { stablePortraitUrl } from "@/lib/sheet/portrait-url";
@@ -18,6 +18,7 @@ import { deleteCharacterLookFn, deleteCutoutFn, listCharacterLooksFn, saveCharac
 import { cropBustFromBody, cutoutFromSrc } from "@/lib/portrait-cutout";
 import { wearLook } from "@/lib/sheet/upgrade";
 import { sceneSrc } from "@/lib/scenes";
+import { OutfitStudio } from "@/components/character/outfit-studio";
 import { useViewAs } from "@/lib/view-as";
 import { parseOutfit } from "@/lib/sheet/look-catalog";
 import { DRESS_FX, DressFx } from "@/components/dress-fx";
@@ -295,6 +296,7 @@ export function LookBoard({
     queryFn: () => listMissionsFn(),
   });
   const [clerk, setClerk] = useState(false);
+  const [studio, setStudio] = useState(false);
   const viewAs = useViewAs();
   const granting = clerk && viewAs === "off";
   const readonly = viewAs === "guest";
@@ -523,7 +525,7 @@ export function LookBoard({
           ticket: joined.ticket,
           hold: true,
           tabId: character.tabId,
-          clerkPin: free ? ADMIN_PIN : "",
+          clerkPin: "",
         },
       });
       if (stopWait.current) {
@@ -686,6 +688,10 @@ export function LookBoard({
     onClose();
   }
 
+  if (studio) {
+    return createPortal(<OutfitStudio character={character} onClose={() => setStudio(false)} />, document.body);
+  }
+
   const board = (
     <div className="fixed inset-0 z-50 flex bg-bg" onClick={onClose}>
       <section
@@ -696,6 +702,7 @@ export function LookBoard({
       >
         <div className="flex items-center gap-2">
           <h2 className="min-w-0 flex-1 font-serif text-xl leading-tight"><GmLine id="look.title" fallback="更衣室" /></h2>
+          <button type="button" onClick={() => setStudio(true)} className="h-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">造型</button>
           <button
             type="button"
             disabled={busy !== null}

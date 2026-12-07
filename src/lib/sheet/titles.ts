@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import { citizenOf } from "./citizen.ts";
@@ -69,8 +70,12 @@ const SaveInput = z.object({
 });
 
 export const saveTitleFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(SaveInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     await ensureHubLoaded();
     const sql = await getSql();
@@ -108,8 +113,12 @@ export const saveTitleFn = createServerFn({ method: "POST" })
   });
 
 export const deleteTitleFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     await ensureHubLoaded();
     const sql = await getSql();
@@ -140,13 +149,17 @@ export const deleteTitleFn = createServerFn({ method: "POST" })
   });
 
 export const grantTitlesFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       title: z.string().min(1).max(24),
       ids: z.array(z.string().min(1).max(80)).min(1).max(40),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const title = data.title.trim();
     const want = new Set(data.ids.map((id) => id.trim().toLowerCase()));

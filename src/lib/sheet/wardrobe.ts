@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { imageGenerationClosed } from "./image-gen-policy.ts";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import { EXTRA_LOOKS, gachaLook } from "./look-catalog.ts";
@@ -311,6 +313,7 @@ export const listWardrobeFn = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const saveWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       name: z.string().min(1).max(24),
@@ -322,7 +325,9 @@ export const saveWardrobeFn = createServerFn({ method: "POST" })
       icon: z.string().min(32).max(400_000),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     const image = parseImage(data.image);
     const icon = parseImage(data.icon);
     if (Buffer.from(image.b64, "base64").byteLength < 64) throw new Error("圖片太小");
@@ -353,6 +358,7 @@ export const saveWardrobeFn = createServerFn({ method: "POST" })
   });
 
 export const patchWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(40),
@@ -361,7 +367,9 @@ export const patchWardrobeFn = createServerFn({ method: "POST" })
       gender: Gender,
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureTable();
     const sql = await getSql();
     await sql.query(
@@ -372,8 +380,11 @@ export const patchWardrobeFn = createServerFn({ method: "POST" })
   });
 
 export const setWardrobeListedFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40), listed: z.boolean() }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureTable();
     const sql = await getSql();
     await sql.query(`update wardrobe_designs set listed = $2 where id = $1`, [data.id.trim(), data.listed ? 1 : 0]);
@@ -381,6 +392,7 @@ export const setWardrobeListedFn = createServerFn({ method: "POST" })
   });
 
 export const bulkWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       ids: z.array(z.string().min(1).max(40)).max(500),
@@ -388,7 +400,9 @@ export const bulkWardrobeFn = createServerFn({ method: "POST" })
       unlock: z.string().max(80).optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     if (data.ids.length === 0) return { ok: true as const };
     await ensureTable();
     const sql = await getSql();
@@ -406,6 +420,7 @@ export const bulkWardrobeFn = createServerFn({ method: "POST" })
   });
 
 export const fillWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(40),
@@ -413,7 +428,9 @@ export const fillWardrobeFn = createServerFn({ method: "POST" })
       icon: z.string().min(32).max(400_000),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     const image = parseImage(data.image);
     const icon = parseImage(data.icon);
     await ensureTable();
@@ -437,8 +454,11 @@ export const fillWardrobeFn = createServerFn({ method: "POST" })
   });
 
 export const clearWardrobeImageFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureTable();
     const sql = await getSql();
     await sql.query(
@@ -449,8 +469,11 @@ export const clearWardrobeImageFn = createServerFn({ method: "POST" })
   });
 
 export const deleteWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureTable();
     const sql = await getSql();
     await sql.query(`delete from wardrobe_designs where id = $1`, [data.id.trim()]);
@@ -479,6 +502,7 @@ async function kindAnchor(kind: string, exceptName: string) {
 }
 
 export const generateWardrobeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       name: z.string().min(1).max(24),
@@ -487,164 +511,8 @@ export const generateWardrobeFn = createServerFn({ method: "POST" })
       note: z.string().max(160).optional(),
     }),
   )
-  .handler(async ({ data }) => {
-    const key = process.env.XAI_API_KEY?.trim();
-    if (!key) throw new Error("這部伺服器還沒有生圖金鑰");
-    const kind = data.kind ?? "衣服";
-    const label = data.name.trim();
-    const wearer = data.gender === "女" ? "an adult woman" : data.gender === "男" ? "an adult man" : "an adult";
-    const cut =
-      data.gender === "男" && (kind === "衣服" || kind === "外套" || kind === "套裝")
-        ? "Cut for an adult man."
-        : data.gender === "女" && (kind === "衣服" || kind === "外套" || kind === "套裝")
-          ? "Cut for an adult woman."
-          : "";
-    const pale = /白|象牙|奶油|米色|米白|雪白|乳白|珍珠|银|銀|浅灰|淺灰|ivory|cream|white/i.test(
-      `${label} ${data.note ?? ""}`,
-    );
-    const bg = pale ? "a flat charcoal gray background" : "a flat pure white background";
-    const plate: Record<string, { aspect: "1:1" | "3:4" | "16:9"; subject: string }> = {
-      表情: {
-        aspect: "1:1",
-        subject: `ONLY the facial expression "${label}" of the same illustrated young adult as the old 驚訝 icon: messy black hair, pale skin, colored lips. The head is large, the same size as that old icon: hair nearly touches the top and both sides, the chin is close to the bottom, only a short neck, no shoulders and no shirt. ${bg[0]!.toUpperCase()}${bg.slice(1)}, not beige and not cream. Forbidden: a small head, a floating head in empty space, a plastic mannequin, a bald dummy, a photoreal face, a second picture, text.`,
-      },
-      髮型: {
-        aspect: "1:1",
-        subject: `ONLY the hairstyle "${label}" on the same mannequin head used for 棕色大波浪 and 淺棕低馬尾. Front view, one head, that one hairstyle, on ${bg}. Forbidden: a beige background, a different head, clothes, hat, accessories, a second hairstyle.`,
-      },
-      帽子: {
-        aspect: "1:1",
-        subject: `ONLY one hat named "${label}", shown large on ${bg}, the whole hat visible with only a thin margin. Forbidden: a beige background, a head, face, hair, person, clothes, body.`,
-      },
-      鞋子: {
-        aspect: "1:1",
-        subject: `ONLY one pair of shoes named "${label}", shown large and centered on ${bg}, both shoes fully visible with only a thin margin. Forbidden: a beige background, legs, a person, clothes, a body.`,
-      },
-      飾物: {
-        aspect: "1:1",
-        subject: `ONLY one accessory named "${label}", one color, shown once and large on ${bg}, the whole piece visible with only a thin margin. Forbidden: a beige background, a person, face, hair, clothes, body.`,
-      },
-      衣服: {
-        aspect: "3:4",
-        subject: `ONLY the single garment "${label}", shown large on ${bg}, the whole garment visible with only a thin margin, for ${wearer}. ${cut} Forbidden: a beige background, a person, head, face, hair, hands, skin, shoes, hat, jewelry, a second garment.`,
-      },
-      外套: {
-        aspect: "3:4",
-        subject: `ONLY one coat or outer layer named "${label}", shown large on ${bg}, the whole coat visible with only a thin margin, for ${wearer}. ${cut} Forbidden: a beige background, a person, head, face, hair, an inner outfit, shoes, accessories.`,
-      },
-      套裝: {
-        aspect: "3:4",
-        subject: `ONLY one complete outfit named "${label}" on one plain dress form, no head and no face, for ${wearer}. ${cut} ${bg[0]!.toUpperCase()}${bg.slice(1)}. The background must not match the item color. The whole outfit is visible and fills the frame, with only a thin margin. Forbidden: a beige background, a real person, hair, a second costume, extra props, a location scene.`,
-      },
-      動作: {
-        aspect: "3:4",
-        subject: `ONLY the pose "${label}". One featureless mannequin, no skin and no face, on ${bg}. Forbidden: a beige background, a facial expression, hairstyle, clothes, uniform, accessories, a second pose, a location scene.`,
-      },
-      動態: {
-        aspect: "1:1",
-        subject: `ONLY a motion icon named "${label}": one featureless figure doing that single motion, on ${bg}. Forbidden: a beige background, clothes, a face, hair, a collage, text, a location scene.`,
-      },
-      背景: {
-        aspect: "16:9",
-        subject: `ONLY an empty location named "${label}". Forbidden: people, mannequins, clothes, faces, text.`,
-      },
-    };
-    const chosen = plate[kind] ?? plate["衣服"]!;
-    const fit = pale
-      ? "One flat charcoal gray background from edge to edge, about #3a3a3a. Not white, not beige, not cream. The pale item must stay lighter than the background. No inner card, no second panel, no drop shadow. The whole item is visible and large, at least 80 percent of the frame, with only a thin even margin."
-      : "One flat pure white background from edge to edge. Not beige, not cream, not grey. If the item's main color is white or ivory, use charcoal gray instead so they are not the same color. No inner card, no second panel, no drop shadow, no floating cutout. The whole item is visible and large, at least 80 percent of the frame, with only a thin even margin.";
-    const ground = pale
-      ? "Flat charcoal gray background. Not white. No room, no scenery, no gradient, no horizon, no frame. Background and item must be different colors."
-      : "Pure white background. No beige, no cream, no room, no scenery, no gradient, no horizon, no frame. If the item is white, switch the background to charcoal gray. Background and item must not be the same color.";
-    const style =
-      kind === "背景"
-        ? "Cinematic empty location, matching the existing scene plates. No people."
-        : kind === "表情"
-          ? `${ground} ${fit} Illustrated person: black hair, colored lips, not a mannequin. The head is large in the square.`
-          : `${ground} ${fit}`;
-    const prompt = [
-      "Reference plate for one wardrobe part. Draw nothing except that part.",
-      style,
-      "Exactly one example. One object, one color. No color chart, swatches, lineup, collage, or second version.",
-      chosen.subject,
-      data.note?.trim() ? `Details: ${data.note.trim()}` : "",
-      "No text, no letters, no logo, no watermark.",
-    ]
-      .filter(Boolean)
-      .join(" ");
-    const { loadWardrobeGenResolution } = await import("./gen-setting.ts");
-    const resolution = await loadWardrobeGenResolution();
-    const res = await fetch("https://api.x.ai/v1/images/generations", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "grok-imagine-image-2.0",
-        prompt,
-        aspect_ratio: chosen.aspect,
-        resolution,
-        quality: "low",
-        response_format: "b64_json",
-        n: 1,
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(
-        /spending-limit|run out of credits|personal-team-blocked/i.test(detail)
-          ? "生圖額度用完了。請到 grok.com 用量頁加點數，或換一把還有額度的金鑰。"
-          : detail.slice(0, 180) || "生成服裝失敗",
-      );
-    }
-    const json = (await res.json()) as { data?: Array<{ b64_json?: string; url?: string }> };
-    const item = json.data?.[0];
-    const { fitWardrobePlate, plateIsWashed } = await import("./wardrobe-fit.ts");
-    const read = async () => {
-      if (item?.b64_json) return { mime: "image/png", b64: item.b64_json };
-      if (item?.url) {
-        const image = await fetch(item.url, { signal: AbortSignal.timeout(30_000) });
-        if (!image.ok) throw new Error("生成結果讀不到");
-        const mime = image.headers.get("content-type")?.split(";")[0] || "image/png";
-        const bytes = new Uint8Array(await image.arrayBuffer());
-        return { mime, b64: Buffer.from(bytes).toString("base64") };
-      }
-      throw new Error("生成沒有回圖");
-    };
-    let raw = await read();
-    if (kind !== "背景" && (await plateIsWashed(raw.b64))) {
-      const retry = await fetch("https://api.x.ai/v1/images/generations", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-        },
-        body: JSON.stringify({
-          model: "grok-imagine-image-2.0",
-          prompt: [
-            "OVERRIDE. The object is white or pale, so a white background is wrong.",
-            "Background is flat charcoal gray #2b2b2b from edge to edge. Not white, not beige, not cream.",
-            "The object must be clearly lighter than the charcoal, or outlined so it does not disappear.",
-            prompt
-              .replaceAll("flat pure white background", "flat charcoal gray background")
-              .replaceAll("Pure white background", "Charcoal gray background")
-              .replaceAll("pure white background", "charcoal gray background"),
-          ].join(" "),
-          aspect_ratio: chosen.aspect,
-          resolution,
-          quality: "low",
-          response_format: "b64_json",
-          n: 1,
-        }),
-        signal: AbortSignal.timeout(45_000),
-      });
-      if (retry.ok) {
-        const again = (await retry.json()) as { data?: Array<{ b64_json?: string }> };
-        const b64 = again.data?.[0]?.b64_json;
-        if (b64) raw = { mime: "image/png", b64 };
-      }
-    }
-    return fitWardrobePlate(raw, kind);
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    imageGenerationClosed();
   });

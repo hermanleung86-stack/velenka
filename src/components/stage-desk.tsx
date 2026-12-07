@@ -20,10 +20,12 @@ const SLOT_LABELS = {
 
 function figureSrc(
   card: HubCard,
-  cutouts: Record<string, { body?: number; zoom?: number }>,
+  cutouts: Record<string, { body?: number; zoom?: number; worn?: number; wornzoom?: number }>,
   kind: "zoom" | "body",
 ) {
   const meta = cutouts[portraitFileKey(card.tabId)] ?? cutouts[card.tabId];
+  if (kind === "body" && meta?.worn) return characterCutoutPath(card.tabId, "worn", String(meta.worn));
+  if (kind === "zoom" && meta?.wornzoom) return characterCutoutPath(card.tabId, "wornzoom", String(meta.wornzoom));
   const preferred = kind === "body" ? meta?.body : meta?.zoom;
   const other = kind === "body" ? meta?.zoom : meta?.body;
   const use = preferred ? kind : other ? (kind === "body" ? "zoom" : "body") : null;
@@ -35,13 +37,15 @@ function figureSrc(
 function retargetFigure(
   src: string | null,
   kind: "zoom" | "body",
-  cutouts: Record<string, { body?: number; zoom?: number }>,
+  cutouts: Record<string, { body?: number; zoom?: number; worn?: number; wornzoom?: number }>,
 ) {
   if (!src) return null;
   const match = src.match(/\/api\/character-cutout\/([^?]+)/);
   if (!match) return src;
   const id = decodeURIComponent(match[1] ?? "");
   const meta = cutouts[portraitFileKey(id)] ?? cutouts[id];
+  if (kind === "body" && meta?.worn) return characterCutoutPath(id, "worn", String(meta.worn));
+  if (kind === "zoom" && meta?.wornzoom) return characterCutoutPath(id, "wornzoom", String(meta.wornzoom));
   const stamp = kind === "body" ? meta?.body : meta?.zoom;
   if (!stamp) return src;
   return characterCutoutPath(id, kind, String(stamp));

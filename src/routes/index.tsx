@@ -14,7 +14,7 @@ import { UpgradeOverlay } from "@/components/character/upgrade-overlay";
 import { FigurePreview } from "@/components/character/body-hp";
 import { GachaReveal, type GachaHandle } from "@/components/gacha-reveal";
 import { useAdminGate } from "@/components/admin-lock";
-import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked } from "@/lib/admin-gate";
 import { signOut } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
@@ -151,7 +151,7 @@ function Home() {
     setClerk(isAdminUnlocked());
   }, []);
   const dropCharacter = useMutation({
-    mutationFn: (id: string) => deleteHubCharacterFn({ data: { id, clerkPin: ADMIN_PIN } }),
+    mutationFn: (id: string) => deleteHubCharacterFn({ data: { id, clerkPin: "" } }),
     onSuccess: (_result, id) => {
       queryClient.setQueryData(["roster"], (current: RosterEntry[] | undefined) =>
         current?.filter((row) => row.id.trim().toLowerCase() !== id.trim().toLowerCase()),

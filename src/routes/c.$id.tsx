@@ -20,7 +20,7 @@ import { withArmorTotal } from "@/lib/sheet/catalog";
 import { readWebhook } from "@/lib/sheet/overlay";
 import { readPilotId } from "@/lib/control/pilot";
 import { useGameRules } from "@/components/gm-line";
-import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked } from "@/lib/admin-gate";
 import { useLiveInterval } from "@/lib/live-interval";
 import { PLAY_SYNC_MS } from "@/lib/sheet/types";
 
@@ -154,7 +154,7 @@ function CharacterPage() {
           field: change.field,
           value: change.value,
           holder,
-          clerkPin: isAdminUnlocked() ? ADMIN_PIN : "",
+          clerkPin: "",
           seq: change.seq,
           seenPulledAt: latest.current?.sheetPulledAt,
         },
@@ -223,7 +223,7 @@ function CharacterPage() {
           id,
           character,
           holder: readPilotId(),
-          clerkPin: isAdminUnlocked() ? ADMIN_PIN : "",
+          clerkPin: "",
           seq: playGen.current,
           seenPulledAt: character.sheetPulledAt,
         },
@@ -260,7 +260,7 @@ function CharacterPage() {
           id,
           character,
           holder: readPilotId(),
-          clerkPin: isAdminUnlocked() ? ADMIN_PIN : "",
+          clerkPin: "",
           seq: sentSeq,
           seenPulledAt: character.sheetPulledAt,
         },

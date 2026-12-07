@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import {
   addFlowBeat,
@@ -26,11 +27,16 @@ export const listFlowModulesFn = createServerFn({ method: "GET" }).handler(
   async () => listFlowModules(),
 );
 
-export const pullFlowFromSheetFn = createServerFn({ method: "POST" }).handler(
-  async () => pullFlowFromSheet(),
-);
+export const pullFlowFromSheetFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(
+  async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return pullFlowFromSheet();
+  });
 
 export const addFlowBeatFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       module: z.string(),
@@ -41,18 +47,22 @@ export const addFlowBeatFn = createServerFn({ method: "POST" })
       note: z.string().optional(),
     }),
   )
-  .handler(async ({ data }) =>
-    addFlowBeat({
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return addFlowBeat({
       module: data.module,
       scene: data.scene,
       location: data.location ?? "",
       source: data.source ?? "",
       content: data.content,
       note: data.note,
-    }),
-  );
+    });
+  });
 
 export const setFlowSceneLocationFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       module: z.string(),
@@ -60,11 +70,15 @@ export const setFlowSceneLocationFn = createServerFn({ method: "POST" })
       location: z.string(),
     }),
   )
-  .handler(async ({ data }) =>
-    setFlowSceneLocation(data.module, data.scene, data.location),
-  );
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return setFlowSceneLocation(data.module, data.scene, data.location);
+  });
 
 export const updateFlowBeatFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string(),
@@ -77,13 +91,18 @@ export const updateFlowBeatFn = createServerFn({ method: "POST" })
       clipOut: z.number().optional(),
     }),
   )
-  .handler(async ({ data }) => updateFlowBeat(data));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return updateFlowBeat(data);
+  });
 
 export const getFlowClipFn = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string(), clipId: z.string().optional() }))
   .handler(async ({ data }) => getFlowClip(data.id, data.clipId));
 
 export const addFlowClipFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string(),
@@ -94,9 +113,14 @@ export const addFlowClipFn = createServerFn({ method: "POST" })
       clipDur: z.number(),
     }),
   )
-  .handler(async ({ data }) => addFlowClip(data));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return addFlowClip(data);
+  });
 
 export const saveFlowClipsFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string(),
@@ -111,9 +135,14 @@ export const saveFlowClipsFn = createServerFn({ method: "POST" })
       ),
     }),
   )
-  .handler(async ({ data }) => saveFlowClips(data.id, data.clips));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return saveFlowClips(data.id, data.clips);
+  });
 
 export const setFlowClipFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string(),
@@ -124,13 +153,23 @@ export const setFlowClipFn = createServerFn({ method: "POST" })
       clipDur: z.number(),
     }),
   )
-  .handler(async ({ data }) => setFlowClip(data));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return setFlowClip(data);
+  });
 
 export const deleteFlowBeatFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string() }))
-  .handler(async ({ data }) => deleteFlowBeat(data.id));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deleteFlowBeat(data.id);
+  });
 
 export const renameFlowSceneFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       module: z.string(),
@@ -138,18 +177,35 @@ export const renameFlowSceneFn = createServerFn({ method: "POST" })
       name: z.string(),
     }),
   )
-  .handler(async ({ data }) =>
-    renameFlowScene(data.module, data.scene, data.name),
-  );
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return renameFlowScene(data.module, data.scene, data.name);
+  });
 
 export const deleteFlowSceneFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ module: z.string(), scene: z.string() }))
-  .handler(async ({ data }) => deleteFlowScene(data.module, data.scene));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deleteFlowScene(data.module, data.scene);
+  });
 
 export const deleteFlowModuleFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ module: z.string() }))
-  .handler(async ({ data }) => deleteFlowModule(data.module));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deleteFlowModule(data.module);
+  });
 
-export const restoreFlowModulesFn = createServerFn({ method: "POST" }).handler(
-  async () => restoreFlowModules(),
-);
+export const restoreFlowModulesFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(
+  async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return restoreFlowModules();
+  });

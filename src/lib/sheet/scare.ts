@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { fireScare, peekScare } from "./scare-db.ts";
 import { ensureHubLoaded, listHubCharacters, writeHubCharacter } from "./hub.ts";
@@ -8,6 +9,7 @@ export const peekScareFn = createServerFn({ method: "GET" }).handler(async () =>
 );
 
 export const fireScareFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       image: z.string().max(4_000_000).optional(),
@@ -17,7 +19,10 @@ export const fireScareFn = createServerFn({ method: "POST" })
       mood: z.enum(["ghost", "shake", "warm", "grim", "blood"]).optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const cue = await fireScare({
       image: data.image,
       line: data.line,

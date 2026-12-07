@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import type { Character } from "./types.ts";
@@ -223,8 +224,12 @@ async function boardRows(): Promise<PlayerRow[]> {
 export const listUpgradeBoardFn = createServerFn({ method: "GET" }).handler(async () => boardRows());
 
 export const grantUpgradeFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ ids: z.array(z.string().min(1).max(80)).min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     await ensureTables();
     const at = Date.now();
@@ -244,8 +249,12 @@ export const grantUpgradeFn = createServerFn({ method: "POST" })
   });
 
 export const setPlayerUnlockFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), unlocked: z.array(z.string().max(80)).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const character = liveCharacter(data.id);
     if (!character) return boardRows();
@@ -256,8 +265,12 @@ export const setPlayerUnlockFn = createServerFn({ method: "POST" })
   });
 
 export const setLookGrantFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), lookId: z.string().min(1).max(80), on: z.boolean() }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const character = liveCharacter(data.id);
     if (!character) throw new Error("找不到角色");
@@ -348,8 +361,12 @@ const GiftInput = z.object({
 export const listNpcGiftsFn = createServerFn({ method: "GET" }).handler(async () => listNpcGifts());
 
 export const saveNpcGiftFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(GiftInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTables();
     const sql = await getSql();
     const id = (data.id || `${data.npcId}-${Date.now().toString(36)}`).slice(0, 80);
@@ -367,8 +384,12 @@ export const saveNpcGiftFn = createServerFn({ method: "POST" })
   });
 
 export const deleteNpcGiftFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTables();
     const sql = await getSql();
     await sql.query(`delete from npc_gifts where id = $1`, [data.id]);

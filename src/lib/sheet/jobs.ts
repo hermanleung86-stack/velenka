@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import type { Character } from "./types.ts";
@@ -136,8 +137,12 @@ const JobInput = z.object({
 });
 
 export const saveJobFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(JobInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     const id = data.id?.trim() || `job-${Date.now().toString(36)}`;
@@ -163,8 +168,12 @@ export const saveJobFn = createServerFn({ method: "POST" })
   });
 
 export const deleteJobFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureTable();
     const sql = await getSql();
     await sql.query(`delete from upgrade_jobs where id = $1`, [data.id]);

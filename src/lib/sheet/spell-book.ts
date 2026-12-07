@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import { ELEMENTS, fillSpell, installSpellBook, type ElementSchool, type ElementSkill } from "./elements.ts";
@@ -73,8 +74,12 @@ async function ensureBook() {
 export const listSpellBookFn = createServerFn({ method: "GET" }).handler(async () => ensureBook());
 
 export const saveSchoolFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ index: z.number().int().min(0).max(40), school: School }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const book = [...(await ensureBook())];
     if (data.index > book.length) throw new Error("找不到這個系");
     if (data.index === book.length) book.push(data.school);

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 
@@ -328,6 +329,7 @@ export async function readCreationFlow(): Promise<CreationFlow> {
 export const getCreationFlowFn = createServerFn({ method: "GET" }).handler(async () => readCreationFlow());
 
 export const setCreationFlowFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       intro: z.string().max(400),
@@ -346,7 +348,10 @@ export const setCreationFlowFn = createServerFn({ method: "POST" })
         .max(24),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const next = normalizeCreationFlow({ ...data, rev: FLOW_REV, portrait: data.portrait !== false });
     const sql = await getSql();
     await sql.query(

@@ -3,7 +3,8 @@ import { useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Pencil } from "lucide-react";
 import { toast } from "sonner";
-import { ADMIN_PIN } from "@/lib/admin-gate";
+import { setAdminChrome } from "@/lib/admin-gate";
+import { amIGmFn } from "@/lib/sheet/access";
 import { AdminLock } from "@/components/admin-lock";
 import { setGmEditFn, setSurfaceFn, type GameRules } from "@/lib/sheet/rules";
 import { updateMissionFn } from "@/lib/sheet/missions";
@@ -50,6 +51,20 @@ export function GmFab() {
   const [size, setSize] = useState("");
   const [editing, setEditing] = useState(false);
   const [lock, setLock] = useState(false);
+
+  useEffect(() => {
+    let stop = false;
+    void amIGmFn()
+      .then((row) => {
+        if (!stop) setAdminChrome(row.gm);
+      })
+      .catch(() => {
+        if (!stop) setAdminChrome(false);
+      });
+    return () => {
+      stop = true;
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const root = document.querySelector(".desk-body");
@@ -132,7 +147,7 @@ export function GmFab() {
   async function toggle() {
     setBusy(true);
     try {
-      const next = await setGmEditFn({ data: { on: !rules?.gmEdit, clerkPin: ADMIN_PIN } });
+      const next = await setGmEditFn({ data: { on: !rules?.gmEdit, clerkPin: "" } });
       queryClient.setQueryData(["game-rules"], next);
     } catch {
       toast.error("沒有保存");
@@ -158,15 +173,15 @@ export function GmFab() {
     try {
       remember(key, draft);
       remember(`${key}@s`, size);
-      const next = await setSurfaceFn({ data: { key, value: draft.trim(), clerkPin: ADMIN_PIN } });
+      const next = await setSurfaceFn({ data: { key, value: draft.trim(), clerkPin: "" } });
       queryClient.setQueryData(["game-rules"], next);
       writeSurfaceCache(next.surface);
       if (size) {
-        const sized = await setSurfaceFn({ data: { key: `${key}@s`, value: size, clerkPin: ADMIN_PIN } });
+        const sized = await setSurfaceFn({ data: { key: `${key}@s`, value: size, clerkPin: "" } });
         queryClient.setQueryData(["game-rules"], sized);
         writeSurfaceCache(sized.surface);
       } else {
-        const cleared = await setSurfaceFn({ data: { key: `${key}@s`, value: "", clerkPin: ADMIN_PIN } });
+        const cleared = await setSurfaceFn({ data: { key: `${key}@s`, value: "", clerkPin: "" } });
         queryClient.setQueryData(["game-rules"], cleared);
         writeSurfaceCache(cleared.surface);
       }

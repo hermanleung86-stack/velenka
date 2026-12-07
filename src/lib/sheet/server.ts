@@ -37,7 +37,7 @@ import {
 } from "./parse.ts";
 import { loadPlaySnapshots, savePlaySnapshot, clearPlaySnapshots, clearAllPlaySnapshots, withLivePlay } from "./play-db.ts";
 import { listGraveIds } from "./grave.ts";
-import { ADMIN_PIN } from "../admin-gate.ts";
+import { canWriteCharacter, assertCharacterWriter } from "./access.ts";
 import { readGameRules } from "./rules.ts";
 import { partsForCharacter } from "./vitals.ts";
 import { fetchGvizGrid, listCharacterSheetTabs, listSheetTabs } from "./gviz.ts";
@@ -854,8 +854,12 @@ export const loadCharacterFn = createServerFn({ method: "GET" })
   });
 
 export const setStoryUnlockFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), unlocked: z.boolean() }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const parsed = await resolveCharacter(data.id.trim());
     const downtime = downtimeOf(parsed);
@@ -885,13 +889,15 @@ export const getControlFn = createServerFn({ method: "POST" })
   });
 
 export const claimControlFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
       holder: z.string().min(1).max(80),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertCharacterWriter(context.userId, data.id);
     await hydrateControl();
     const current = await loadLock(data.id);
     const result = claimControl(current, data.id, data.holder, Date.now());
@@ -900,13 +906,15 @@ export const claimControlFn = createServerFn({ method: "POST" })
   });
 
 export const beatControlFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
       holder: z.string().min(1).max(80),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertCharacterWriter(context.userId, data.id);
     await hydrateControl();
     const now = Date.now();
     const current = await loadLock(data.id);
@@ -927,13 +935,15 @@ export const beatControlFn = createServerFn({ method: "POST" })
   });
 
 export const releaseControlFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
       holder: z.string().min(1).max(80),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertCharacterWriter(context.userId, data.id);
     await hydrateControl();
     const current = await loadLock(data.id);
     const next = releaseControl(current, data.holder, Date.now());
@@ -953,14 +963,21 @@ export const getHubFn = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const setHubSheetFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ open: z.boolean() }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     return setSheetOpen(data.open);
   });
 
-export const wipeHubLibraryFn = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const wipeHubLibraryFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
+  .handler(async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     overlayMap().clear();
     fullMap().clear();
     parsedMap().clear();
@@ -968,13 +985,14 @@ export const wipeHubLibraryFn = createServerFn({ method: "POST" }).handler(
     await clearAllPlaySnapshots();
     await wipeHubLibrary();
     return loadHubSnapshot();
-  },
-);
+  });
 
 export const deleteHubCharacterFn = createServerFn({ method: "POST" })
-  .validator(z.object({ id: z.string().min(1).max(80), clerkPin: z.string().max(12) }))
-  .handler(async ({ data }) => {
-    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以刪角色");
+  .middleware([sessionMiddleware])
+  .validator(z.object({ id: z.string().min(1).max(80), clerkPin: z.string().max(80).optional() }))
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureHubLoaded();
     await removeHubCharacter(data.id, true);
     return loadHubSnapshot();
@@ -1033,8 +1051,12 @@ async function listImportTabs() {
 }
 
 export const importHubSheetFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ name: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const want = data.name.trim().toLowerCase();
     const listed = await listImportTabs();
@@ -1058,8 +1080,12 @@ export const importHubSheetFn = createServerFn({ method: "POST" })
     return { id: next.tabId, name: next.name || next.tabId };
   });
 
-export const refreshHubFromSheetFn = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const refreshHubFromSheetFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(
+  async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const listed = await listImportTabs();
     const tabs = listed.tabs;
@@ -1130,8 +1156,12 @@ export const refreshHubFromSheetFn = createServerFn({ method: "POST" }).handler(
   },
 );
 
-export const refreshHubPortraitsFn = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const refreshHubPortraitsFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(
+  async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const listed = await listImportTabs();
     const tabs = listed.tabs;
@@ -1150,6 +1180,7 @@ export const refreshHubPortraitsFn = createServerFn({ method: "POST" }).handler(
 );
 
 export const uploadCharacterPortraitFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
@@ -1193,8 +1224,12 @@ export const uploadCharacterPortraitFn = createServerFn({ method: "POST" })
     };
   });
 
-export const prepareHubSheetPushFn = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const prepareHubSheetPushFn = createServerFn({ method: "POST" }).middleware([sessionMiddleware])
+  .handler(
+  async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const characters = listHubCharacters();
     const jobs: { sheet: string; updates: SheetUpdate[] }[] = [];
@@ -1287,8 +1322,13 @@ export async function pushAllHubData(
 }
 
 export const pushHubDataFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ webhook: z.string().max(500).optional() }))
-  .handler(async ({ data }) => pushAllHubData(data.webhook));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return pushAllHubData(data.webhook);
+  });
 
 export const listHubPortraitSheetsFn = createServerFn({ method: "GET" }).handler(
   async () => {
@@ -1307,8 +1347,12 @@ export const listHubPortraitSheetsFn = createServerFn({ method: "GET" }).handler
 );
 
 export const pushHubPortraitsFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ webhook: z.string().max(500).optional() }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureHubLoaded();
     const webhook =
       asLiveWebhook(data.webhook ?? "") || (await resolveWorkingWebhook());
@@ -1395,7 +1439,7 @@ export const updateStatFn = createServerFn({ method: "POST" })
         stale: true as const,
       };
     }
-    const owns = data.clerkPin === ADMIN_PIN || (Boolean(context.userId) && (await ownsCharacter(context.userId, live.tabId)));
+    const owns = await canWriteCharacter(context.userId, live.tabId);
     let next = live;
     let deniedAll = true;
     for (const change of changes) {
@@ -1486,7 +1530,7 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
         stale: true as const,
       };
     }
-    const allowed = data.clerkPin === ADMIN_PIN || (Boolean(context.userId) && (await ownsCharacter(context.userId, parsed.tabId)));
+    const allowed = await canWriteCharacter(context.userId, parsed.tabId);
     if (!allowed) {
       return {
         character: parsed,
@@ -1553,7 +1597,7 @@ export const pushPlayStateFn = createServerFn({ method: "POST" })
     if (playIsStale(data.seenPulledAt)) {
       return { ok: true as const, denied: false as const, character: live, stale: true as const };
     }
-    if (!(data.clerkPin === ADMIN_PIN || (Boolean(context.userId) && (await ownsCharacter(context.userId, live.tabId))))) {
+    if (!(await canWriteCharacter(context.userId, live.tabId))) {
       return { ok: false as const, denied: true as const, character: live };
     }
     if (!acceptPlaySeq(live.tabId, data.seq)) {
@@ -1786,8 +1830,12 @@ export const getSyncSettings = createServerFn({ method: "GET" }).handler(
 );
 
 export const saveWebhookFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ webhook: z.string().max(500) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const url = asLiveWebhook(data.webhook);
     if (!url) return { ok: false as const };
     mem.__velenkaWebhook__ = { url, at: Date.now() };
@@ -1796,8 +1844,12 @@ export const saveWebhookFn = createServerFn({ method: "POST" })
   });
 
 export const testWebhookFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ webhook: z.string().max(500) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const url = resolveWebhook(data.webhook);
     if (!url) return { ok: false as const, wrote: false, error: "BAD_URL", webhook: "" };
     const probe = await probeWebhook(url);
@@ -1891,8 +1943,12 @@ export const testWebhookFn = createServerFn({ method: "POST" })
   });
 
 export const confirmPingFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ token: z.string().min(4).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const needle = `${PING_PREFIX}${data.token}`;
     try {
       const grid = await fetchGvizGrid(PING_SHEET, SPREADSHEET_ID, {
@@ -2046,6 +2102,7 @@ export const prepPartyFn = createServerFn({ method: "POST" })
   });
 
 export const setAdventureFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       ids: z.array(z.string().min(1).max(80)).max(12),
@@ -2053,7 +2110,10 @@ export const setAdventureFn = createServerFn({ method: "POST" })
       clientWrote: z.boolean().optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const seen = new Set<string>();
     const ids: string[] = [];
     for (const raw of data.ids) {
@@ -2221,6 +2281,7 @@ export const loadPublishedEnemiesFn = createServerFn({ method: "GET" }).handler(
 );
 
 export const setVisibleEnemiesFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       ids: z.array(z.string().min(1).max(80)).max(24),
@@ -2228,7 +2289,10 @@ export const setVisibleEnemiesFn = createServerFn({ method: "POST" })
       clientWrote: z.boolean().optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const seen = new Set<string>();
     const ids: string[] = [];
     for (const raw of data.ids) {

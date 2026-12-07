@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import {
   deleteIntel,
@@ -26,6 +27,7 @@ export const listSharedIntelBriefsFn = createServerFn({ method: "GET" }).handler
 );
 
 export const saveIntelEnemyFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().optional(),
@@ -38,8 +40,11 @@ export const saveIntelEnemyFn = createServerFn({ method: "POST" })
       shared: z.boolean().optional(),
     }),
   )
-  .handler(async ({ data }) =>
-    upsertIntelEnemy({
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return upsertIntelEnemy({
       id: data.id,
       name: data.name,
       hit: data.hit ?? "",
@@ -48,10 +53,11 @@ export const saveIntelEnemyFn = createServerFn({ method: "POST" })
       traits: data.traits ?? "",
       image: data.image,
       shared: data.shared,
-    }),
-  );
+    });
+  });
 
 export const saveIntelBriefFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().optional(),
@@ -60,16 +66,20 @@ export const saveIntelBriefFn = createServerFn({ method: "POST" })
       shared: z.boolean().optional(),
     }),
   )
-  .handler(async ({ data }) =>
-    upsertIntelBrief({
+  .handler(async ({ data, context }) =>
+    {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return upsertIntelBrief({
       id: data.id,
       detail: data.detail,
       image: data.image,
       shared: data.shared,
-    }),
-  );
+    });
+  });
 
 export const shareIntelFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       kind: z.enum(["enemy", "brief"]),
@@ -77,13 +87,22 @@ export const shareIntelFn = createServerFn({ method: "POST" })
       shared: z.boolean(),
     }),
   )
-  .handler(async ({ data }) => setIntelShared(data.kind, data.id, data.shared));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return setIntelShared(data.kind, data.id, data.shared);
+  });
 
 export const deleteIntelFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       kind: z.enum(["enemy", "brief"]),
       id: z.string(),
     }),
   )
-  .handler(async ({ data }) => deleteIntel(data.kind, data.id));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deleteIntel(data.kind, data.id);
+  });

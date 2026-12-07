@@ -14,7 +14,6 @@ import {
   wipeHubLibraryFn,
   deleteHubCharacterFn,
 } from "@/lib/sheet/server";
-import { ADMIN_PIN } from "@/lib/admin-gate";
 import { writeHubDataToSheet, writeHubPortraitsToSheet } from "@/lib/sheet/hub-push";
 import { clearImportedLocalState } from "@/lib/sheet/overlay";
 import { searchHubPages } from "@/lib/hub-search";
@@ -50,6 +49,7 @@ import { StratumDesk } from "@/components/stratum-desk";
 import { TraitDesk } from "@/components/trait-desk";
 import { MapDesk } from "@/components/map-desk";
 import { FoldSection, GraveBin, SectionGraveProvider } from "@/components/fold-section";
+import { DataDownload } from "@/components/data-download";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/hub")({
@@ -212,7 +212,7 @@ function HubDesk({ initial }: { initial: HubView }) {
   });
 
   const dropCard = useMutation({
-    mutationFn: (id: string) => deleteHubCharacterFn({ data: { id, clerkPin: ADMIN_PIN } }),
+    mutationFn: (id: string) => deleteHubCharacterFn({ data: { id, clerkPin: "" } }),
     onSuccess: (next) => {
       queryClient.setQueryData(["hub"], next);
       void queryClient.invalidateQueries({ queryKey: ["roster"] });
@@ -327,6 +327,8 @@ function HubDesk({ initial }: { initial: HubView }) {
           <Settings className="size-5" />
         </button>
       </header>
+
+      <DataDownload />
 
       <label className="mt-4 block">
         <span className="sr-only">搜尋後台文字</span>

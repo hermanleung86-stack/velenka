@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import {
   deleteCutoutFromDb,
@@ -48,6 +49,7 @@ export const listCutoutsFn = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const uploadCutoutFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
@@ -55,7 +57,9 @@ export const uploadCutoutFn = createServerFn({ method: "POST" })
       dataUrl: z.string().min(32).max(14_000_000),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertCharacterWriter } = await import("./access.ts");
+    await assertCharacterWriter(context.userId, data.id);
     const match = data.dataUrl
       .trim()
       .match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
@@ -74,13 +78,16 @@ export const uploadCutoutFn = createServerFn({ method: "POST" })
   });
 
 export const deleteCutoutFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
       kind: Kind,
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertCharacterWriter } = await import("./access.ts");
+    await assertCharacterWriter(context.userId, data.id);
     await deleteCutoutFromDb(data.id, data.kind as CutoutKind);
     return { id: data.id, kind: data.kind };
   });
@@ -96,6 +103,7 @@ export const listCharacterLooksFn = createServerFn({ method: "GET" })
   });
 
 export const saveCharacterLookFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       id: z.string().min(1).max(80),
@@ -103,7 +111,9 @@ export const saveCharacterLookFn = createServerFn({ method: "POST" })
       original: z.boolean().optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertCharacterWriter } = await import("./access.ts");
+    await assertCharacterWriter(context.userId, data.id);
     const match = data.dataUrl
       .trim()
       .match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
@@ -119,8 +129,11 @@ export const saveCharacterLookFn = createServerFn({ method: "POST" })
   });
 
 export const deleteCharacterLookFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), lookId: z.string().min(1).max(40) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertCharacterWriter } = await import("./access.ts");
+    await assertCharacterWriter(context.userId, data.id);
     await deleteCharacterLook(data.id, data.lookId);
     return { id: data.id, lookId: data.lookId };
   });

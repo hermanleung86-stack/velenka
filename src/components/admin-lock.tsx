@@ -43,7 +43,7 @@ export function AdminLock({
           {title}
         </h2>
         <p className="text-sm leading-relaxed text-muted">
-          輸入一次後，這部裝置不用再問。
+          共用密碼已停用。請用已登記的 GM 帳號登入。伺服器沒有 GM 名單時，GM 操作會被拒絕。
         </p>
         <label className="block">
           <span className="kicker">密碼</span>
@@ -61,7 +61,7 @@ export function AdminLock({
           />
         </label>
         {error ? (
-          <p className="text-sm text-weak-fg">密碼不對。</p>
+          <p className="text-sm text-weak-fg">這組密碼不能再解鎖。請用 GM 帳號登入。</p>
         ) : null}
         <div className="flex gap-2">
           {onCancel ? (

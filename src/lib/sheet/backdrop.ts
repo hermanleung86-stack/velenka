@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { sessionMiddleware } from "./session.ts";
 import { z } from "zod";
 import {
   deletePartyBackdrop,
@@ -12,13 +13,17 @@ export const listPartyBackdropsFn = createServerFn({ method: "GET" }).handler(
 );
 
 export const uploadPartyBackdropFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       slot: z.number().int().min(1).max(8),
       dataUrl: z.string().min(32).max(2_400_000),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const match = data.dataUrl
       .trim()
       .match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
@@ -31,14 +36,23 @@ export const uploadPartyBackdropFn = createServerFn({ method: "POST" })
   });
 
 export const deletePartyBackdropFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ slot: z.number().int().min(1).max(8) }))
-  .handler(async ({ data }) => deletePartyBackdrop(data.slot));
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    return deletePartyBackdrop(data.slot);
+  });
 
 export const gachaBackdropFn = createServerFn({ method: "GET" }).handler(async () => readGachaBackdrop());
 
 export const uploadGachaBackdropFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ dataUrl: z.string().min(32).max(2_400_000) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const match = data.dataUrl
       .trim()
       .match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
@@ -50,8 +64,12 @@ export const uploadGachaBackdropFn = createServerFn({ method: "POST" })
   });
 
 export const deleteGachaBackdropFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({}))
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await deletePartyBackdrop(9);
     return readGachaBackdrop();
   });

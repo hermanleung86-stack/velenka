@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { GmailQr } from "@/components/gmail-qr";
-import { ADMIN_PIN } from "@/lib/admin-gate";
 import { listWardrobeFn } from "@/lib/sheet/wardrobe";
 import { folderKey, grantTokensFn, listAccountCastFn, listOwnersFn, listPlayersFn, matchAccountSheetsFn, sendMailFn, setCatMissionFn, setOwnerFn, deleteAccountFn, updateAccountPhoneFn, showBirthday } from "@/lib/sheet/account";
 import { listMissionsFn, setMissionDoneFn } from "@/lib/sheet/missions";
@@ -265,7 +264,7 @@ export function AccountDesk() {
     onError: (error) => toast.error(error instanceof Error ? error.message : "沒有刪除"),
   });
   const mail = useMutation({
-    mutationFn: () => sendMailFn({ data: { clerkPin: ADMIN_PIN, handle: mailTo, title: mailTitle.trim(), body: mailBody.trim() } }),
+    mutationFn: () => sendMailFn({ data: { clerkPin: "", handle: mailTo, title: mailTitle.trim(), body: mailBody.trim() } }),
     onSuccess: (result) => {
       setMailTitle("");
       setMailBody("");

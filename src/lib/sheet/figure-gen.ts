@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { imageGenerationClosed } from "./image-gen-policy.ts";
+import { assertCharacterWriter } from "./access.ts";
+import { sessionMiddleware } from "./session.ts";
 import { readSavedCharacterPortrait } from "./enemy-image.ts";
 import { loadNpcPortrait, saveNpcFigure } from "./npc-db.ts";
 import { listOriginalMeta, loadOriginalFromDb, saveCutoutToDb, saveOriginalToDb } from "./portrait-db.ts";
@@ -81,82 +84,18 @@ export const ensureOriginalFn = createServerFn({ method: "POST" })
   });
 
 export const generateFigureFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), kind: Kind }))
-  .handler(async ({ data }) => {
-    const key = process.env.XAI_API_KEY?.trim();
-    if (!key) throw new Error("這部伺服器還沒有生圖金鑰");
-    const source = (await loadOriginalFromDb(data.id)) ?? (await readSavedCharacterPortrait(data.id));
-    if (!source) throw new Error("沒有原頭像");
-    await ensureHubLoaded();
-    const character = findHubCharacter(data.id);
-    const cm = heightCm(character?.height, character?.gender);
-    const shape = character?.physique?.trim() || "標準體型";
-    const url = `data:${source.type};base64,${Buffer.from(source.bytes).toString("base64")}`;
-    const prompt =
-      data.kind === "body"
-        ? `Turn this into one full-body standing picture of the exact same character. Keep the same face, hair, clothes, and art style. Body shape: ${shape}. Keep that build, but use a standard head size, about one seventh of the body height. Do not make the head tiny or the neck too thin. The character is ${cm} cm tall. Feet near the bottom. A 190 cm person nearly touches the top of the frame; this ${cm} cm person is proportionally shorter, with empty space only above the head. Crisp hard edges. No white outline, no sticker border, no halo, no glow, no blur, no soft shadow, no gray fringe. Hair and clothes must meet the background directly. Background is one flat color #00b140 with no gradient. Do not outline the figure in white or black. One person only. No scenery, no frame, no second panel, no text.`
-        : `Turn this into one waist-up portrait of the exact same character. Keep the same face, hair, clothes, and art style. Body shape note: ${shape}, but keep a normal head size. Frame from the top of the hair down to just above the waist. Include the whole head, neck, shoulders, chest, and upper arms. Do not crop at the neck or shoulders. Do not show the hips, legs, or feet, and do not show the full body. Crisp hard edges. No white outline, no sticker border, no halo, no glow, no blur, no soft shadow, no gray fringe. Hair and clothes must meet the background directly. Background is one flat color #00b140 with no gradient. Do not outline the figure in white or black. One person only. No scenery, no frame, no second panel, no text.`;
-    const resolution = "2k";
-    const quality = "medium";
-    const res = await fetch("https://api.x.ai/v1/images/edits", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "grok-imagine-image-2.0",
-        prompt,
-        image: { url, type: "image_url" },
-        resolution,
-        quality,
-        response_format: "b64_json",
-      }),
-      signal: AbortSignal.timeout(150_000),
-    });
-    const image = await imageResult(res);
-    const bytes = new Uint8Array(Buffer.from(image.b64, "base64"));
-    const at = await saveCutoutToDb(data.id, data.kind as CutoutKind, bytes, image.mime);
-    return {
-      url: characterCutoutPath(data.id, data.kind as CutoutKind, String(at)),
-      at,
-      heightCm: data.kind === "body" ? cm : 0,
-    };
+  .handler(async ({ data, context }) => {
+    await assertCharacterWriter(context.userId, data.id);
+    imageGenerationClosed();
   });
 
 export const generateNpcFigureFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), kind: Kind }))
-  .handler(async ({ data }) => {
-    const key = process.env.XAI_API_KEY?.trim();
-    if (!key) throw new Error("這部伺服器還沒有生圖金鑰");
-    const source = await loadNpcPortrait(data.id);
-    if (!source) throw new Error("先加上 NPC 頭像");
-    const cm = 170;
-    const url = `data:${source.type};base64,${Buffer.from(source.bytes).toString("base64")}`;
-    const prompt =
-      data.kind === "body"
-        ? `Turn this into one full-body standing picture of the exact same character. Keep the same face, hair, clothes, and art style. Use a standard head size, about one seventh of the body height. Feet near the bottom. Crisp hard edges. No white outline, no sticker border, no halo, no glow, no blur. Hair and clothes must meet the background directly. Background is one flat color #00b140 with no gradient. One person only. No scenery, no frame, no text.`
-        : `Turn this into one waist-up portrait of the exact same character. Keep the same face, hair, clothes, and art style. Frame from the top of the hair down to just above the waist. Include the whole head, neck, shoulders, chest, and upper arms. Do not show the hips, legs, or feet. Crisp hard edges. No white outline, no sticker border, no halo, no glow, no blur. Hair and clothes must meet the background directly. Background is one flat color #00b140 with no gradient. One person only. No scenery, no frame, no text.`;
-    const res = await fetch("https://api.x.ai/v1/images/edits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "grok-imagine-image-2.0",
-        prompt,
-        image: { url, type: "image_url" },
-        resolution: "2k",
-        quality: "medium",
-        response_format: "b64_json",
-      }),
-      signal: AbortSignal.timeout(150_000),
-    });
-    const image = await imageResult(res);
-    const bytes = new Uint8Array(Buffer.from(image.b64, "base64"));
-    const raw = Buffer.from(bytes).toString("base64");
-    const saved = await saveNpcFigure(data.id, data.kind, raw, image.mime);
-    return {
-      url: `/api/npc-portrait/${encodeURIComponent(data.id)}?kind=${data.kind}&v=${saved.at}`,
-      at: saved.at,
-      heightCm: data.kind === "body" ? cm : 0,
-    };
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    imageGenerationClosed();
   });

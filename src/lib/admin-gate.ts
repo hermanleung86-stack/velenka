@@ -1,6 +1,6 @@
 const KEY = "velenka-admin-ok-2";
-export const ADMIN_PIN = "NKknight86!";
 
+/** Local display only. It does not authorize any server write. */
 export function isAdminUnlocked(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -10,14 +10,18 @@ export function isAdminUnlocked(): boolean {
   }
 }
 
-export function unlockAdmin(pin: string): boolean {
-  if (pin.trim() !== ADMIN_PIN) return false;
-  if (typeof window === "undefined") return true;
+export function setAdminChrome(on: boolean) {
+  if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(KEY, "1");
+    if (on) window.localStorage.setItem(KEY, "1");
+    else window.localStorage.removeItem(KEY);
     window.dispatchEvent(new Event("velenka-admin"));
   } catch {
     /* ignore */
   }
-  return true;
+}
+
+/** The shared PIN is no longer a credential. */
+export function unlockAdmin(_pin: string): boolean {
+  return false;
 }

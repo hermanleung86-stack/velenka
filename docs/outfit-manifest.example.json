@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "characterId": "qiucheng",
+      "outfitId": "qiucheng-coat",
+      "poseId": "stand",
+      "body": "data:image/png;base64,REPLACE",
+      "head": "data:image/png;base64,REPLACE"
+    }
+  ]
+}

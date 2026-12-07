@@ -8,7 +8,6 @@ import { emptyLedger, normalizeLedger, type PlayerLedger } from "../player-ledge
 import { listGachaPrizes } from "./wardrobe.ts";
 import { HP_FIGURES, figureKept } from "./figures.ts";
 import { readGameRules } from "./rules.ts";
-import { ADMIN_PIN } from "../admin-gate.ts";
 import { sendResetCode } from "../mail.ts";
 
 export type AccountView = {
@@ -134,6 +133,7 @@ async function ensureAccountTables() {
       expires bigint not null
     )`,
   );
+  await sql.query(`alter table password_reset add column if not exists tries integer not null default 0`);
   await sql.query(
     `create table if not exists player_mail (
       id text primary key,
@@ -320,23 +320,7 @@ export const resolveLoginFn = createServerFn({ method: "POST" })
 
 export const lookupRecoveryFn = createServerFn({ method: "POST" })
   .validator(z.object({ login: z.string().min(1).max(120) }))
-  .handler(async ({ data }) => {
-    const email = await emailOfLogin(data.login);
-    await ensureAccountTables();
-    const sql = await getSql();
-    const rows = await sql.query<{ recovery: string; recovery_q: string; whatsapp: string }>(
-      `select recovery, recovery_q, whatsapp from player_profile where lower(email) = $1 limit 1`,
-      [email],
-    );
-    const row = rows[0];
-    const phone = row?.recovery === "phone" && digitsOf(row.whatsapp).length >= 6;
-    const question = row?.recovery === "question" ? row.recovery_q.trim() : "";
-    return {
-      email,
-      method: phone ? ("phone" as const) : question ? ("question" as const) : ("admin" as const),
-      question,
-    };
-  });
+  .handler(async () => ({ ok: true as const }));
 
 export const resetByRecoveryFn = createServerFn({ method: "POST" })
   .validator(
@@ -347,32 +331,8 @@ export const resetByRecoveryFn = createServerFn({ method: "POST" })
       answer: z.string().max(40).optional(),
     }),
   )
-  .handler(async ({ data }) => {
-    const email = data.email.trim().toLowerCase();
-    await ensureAccountTables();
-    const sql = await getSql();
-    const rows = await sql.query<{ recovery: string; recovery_a: string; whatsapp: string }>(
-      `select recovery, recovery_a, whatsapp from player_profile where lower(email) = $1 limit 1`,
-      [email],
-    );
-    const row = rows[0];
-    if (!row) throw new Error("找不到這個電郵");
-    if (row.recovery === "phone") {
-      const given = digitsOf(data.phone || "");
-      const stored = digitsOf(row.whatsapp);
-      if (given.length < 6 || given !== stored) throw new Error("電話不對");
-    } else if (row.recovery === "question") {
-      const answer = normalizeAnswer(data.answer || "");
-      if (answer.length < 2 || !row.recovery_a) throw new Error("答案不對");
-      const { verifyPassword } = await import("better-auth/crypto");
-      const ok = await verifyPassword({ hash: row.recovery_a, password: answer });
-      if (!ok) throw new Error("答案不對");
-    } else {
-      throw new Error("這個帳號只能向 GM 領取安全碼");
-    }
-    await setCredentialPassword(email, data.password);
-    await sql.query(`delete from password_reset where email = $1`, [email]);
-    return { ok: true as const };
+  .handler(async () => {
+    throw new Error("請向 GM 領取安全碼");
   });
 
 const LedgerInput = z.object({
@@ -386,6 +346,9 @@ export const saveLedgerFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(LedgerInput)
   .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     await ensureAccountTables();
     const sql = await getSql();
     const rows = await sql.query<{ ledger: string }>(`select ledger from player_profile where user_id = $1`, [context.userId]);
@@ -405,8 +368,11 @@ export const saveLedgerFn = createServerFn({ method: "POST" })
   });
 
 export const setOwnerFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80), handle: z.string().max(16) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureAccountTables();
     const sql = await getSql();
     const tabId = data.id.trim().toLowerCase();
@@ -442,8 +408,12 @@ export const listAccountCastFn = createServerFn({ method: "GET" }).handler(async
 });
 
 export const matchAccountSheetsFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ handle: z.string().min(2).max(16) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const handle = cleanHandle(data.handle);
     if (!validHandle(handle)) throw new Error("用戶ID不對");
     await ensureHubLoaded();
@@ -483,8 +453,12 @@ export const updateAccountPhoneFn = createServerFn({ method: "POST" })
   });
 
 export const deleteAccountFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ handle: z.string().min(2).max(16) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const handle = cleanHandle(data.handle);
     if (!validHandle(handle)) throw new Error("用戶ID不對");
     await ensureAccountTables();
@@ -613,8 +587,12 @@ export const setAvatarFn = createServerFn({ method: "POST" })
   });
 
 export const grantTokensFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ handle: z.string().min(2).max(16), amount: z.number().int().min(-99).max(99) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const handle = cleanHandle(data.handle);
     const profile = await profileByHandle(handle);
     if (!profile) throw new Error("找不到這個玩家");
@@ -628,6 +606,9 @@ export const setGoodwillFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(z.object({ goodwill: z.number().int().min(0).max(5) }))
   .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const profile = await readProfile(context.userId);
     if (!profile || !validHandle(profile.handle)) throw new Error("先選定用戶ID");
     const ledger = ledgerOf(profile.ledger);
@@ -637,6 +618,7 @@ export const setGoodwillFn = createServerFn({ method: "POST" })
   });
 
 export const setCatMissionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       handle: z.string().min(2).max(16),
@@ -645,7 +627,10 @@ export const setCatMissionFn = createServerFn({ method: "POST" })
       goodwill: z.number().int().min(0).max(5).optional(),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     const profile = await profileByHandle(cleanHandle(data.handle));
     if (!profile) throw new Error("找不到這個玩家");
     const ledger = ledgerOf(profile.ledger);
@@ -705,7 +690,11 @@ export type PlayerRow = {
   recovery: string;
 };
 
-export const listPlayersFn = createServerFn({ method: "GET" }).handler(async (): Promise<PlayerRow[]> => {
+export const listPlayersFn = createServerFn({ method: "GET" })
+  .middleware([sessionMiddleware])
+  .handler(async ({ context }): Promise<PlayerRow[]> => {
+  const { assertGm } = await import("./access.ts");
+  assertGm(context.userId);
   await ensureAccountTables();
   const sql = await getSql();
   const rows = await sql.query<{
@@ -743,38 +732,54 @@ export const listPlayersFn = createServerFn({ method: "GET" }).handler(async ():
 });
 
 export const requestResetFn = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().email().max(120) }))
+  .validator(z.object({ login: z.string().min(1).max(120) }))
   .handler(async ({ data }) => {
-    const email = data.email.trim().toLowerCase();
     await ensureAccountTables();
-    const sql = await getSql();
-    const users = await sql.query<{ id: string }>(`select id from "user" where lower(email) = $1 limit 1`, [email]);
-    if (users[0]) {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      await sql.query(
-        `insert into password_reset (email, code, expires) values ($1, $2, $3)
-         on conflict (email) do update set code = excluded.code, expires = excluded.expires`,
-        [email, code, Date.now() + 30 * 60 * 1000],
-      );
-      const mailed = await sendResetCode(email, code);
-      return { ok: true as const, mailed };
+    try {
+      const email = (await emailOfLogin(data.login)).trim().toLowerCase();
+      const sql = await getSql();
+      const users = await sql.query<{ id: string }>(`select id from "user" where lower(email) = $1 limit 1`, [email]);
+      if (users[0]) {
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        await sql.query(
+          `insert into password_reset (email, code, expires, tries) values ($1, $2, $3, 0)
+           on conflict (email) do update set code = excluded.code, expires = excluded.expires, tries = 0`,
+          [email, code, Date.now() + 30 * 60 * 1000],
+        );
+        await sendResetCode(email, code);
+      }
+    } catch {
+      /* 對外不說明帳號在不在。 */
     }
-    return { ok: true as const, mailed: false };
+    return { ok: true as const };
   });
 
 export const confirmResetFn = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().email().max(120), code: z.string().min(6).max(6), password: z.string().min(8).max(72) }))
+  .validator(z.object({ login: z.string().min(1).max(120), code: z.string().min(6).max(6), password: z.string().min(8).max(72) }))
   .handler(async ({ data }) => {
     if (!/[A-Za-z]/.test(data.password) || !/[0-9]/.test(data.password)) throw new Error("密碼至少 8 位，要有英文字和數字");
-    const email = data.email.trim().toLowerCase();
     await ensureAccountTables();
     const sql = await getSql();
-    const rows = await sql.query<{ code: string; expires: number | string }>(
-      `select code, expires from password_reset where email = $1`,
+    let email = "";
+    try {
+      email = (await emailOfLogin(data.login)).trim().toLowerCase();
+    } catch {
+      throw new Error("重設碼不對或已過期");
+    }
+    const rows = await sql.query<{ code: string; expires: number | string; tries: number | string }>(
+      `select code, expires, tries from password_reset where email = $1`,
       [email],
     );
     const row = rows[0];
-    if (!row || row.code !== data.code.trim() || Number(row.expires) < Date.now()) throw new Error("重設碼不對或已過期");
+    const tries = Number(row?.tries) || 0;
+    const fresh = Boolean(row) && row!.code === data.code.trim() && Number(row!.expires) >= Date.now() && tries < 5;
+    if (!fresh) {
+      if (row) {
+        if (tries + 1 >= 5) await sql.query(`delete from password_reset where email = $1`, [email]);
+        else await sql.query(`update password_reset set tries = $2 where email = $1`, [email, tries + 1]);
+      }
+      throw new Error("重設碼不對或已過期");
+    }
     await setCredentialPassword(email, data.password);
     await sql.query(`delete from password_reset where email = $1`, [email]);
     return { ok: true as const };
@@ -821,16 +826,18 @@ export const readMailFn = createServerFn({ method: "POST" })
   });
 
 export const sendMailFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
-      clerkPin: z.string().max(12),
+      clerkPin: z.string().max(80).optional(),
       handle: z.string().min(1).max(16),
       title: z.string().min(1).max(40),
       body: z.string().min(1).max(400),
     }),
   )
-  .handler(async ({ data }) => {
-    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以發信息");
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
     await ensureAccountTables();
     const sql = await getSql();
     const title = data.title.trim().slice(0, 40);

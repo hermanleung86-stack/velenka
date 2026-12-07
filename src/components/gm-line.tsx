@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLoaderData } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked } from "@/lib/admin-gate";
 import { getRulesFn, setSurfaceFn, type GameRules } from "@/lib/sheet/rules";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +85,7 @@ export function GmLine({
     return () => window.removeEventListener("velenka-edit-line", open);
   }, [id]);
   const save = useMutation({
-    mutationFn: (value: string) => setSurfaceFn({ data: { key: id, value, clerkPin: ADMIN_PIN } }),
+    mutationFn: (value: string) => setSurfaceFn({ data: { key: id, value, clerkPin: "" } }),
     onMutate: (value) => {
       const cache = { ...readSurfaceCache() };
       const nextValue = value.trim();

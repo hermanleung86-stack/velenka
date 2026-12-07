@@ -346,3 +346,12 @@ auth/db: OFF by default — sign-in, @/lib/db or migrations ONLY on an accounts 
 never:   build an app for a greeting/number/question; invent imagine_* calls;
          ask the user to run commands; delete or abandon /workspace/startup.sh
 ```
+
+## VELENKA 操作
+
+- GM 身分只看伺服器環境變數 `GM_USER_IDS`。不要把密碼寫進程式。
+- 新圖片由 GPT 製作再匯入。不要新增 Grok 生圖呼叫。舊圖照舊顯示。
+- 造型套用走 `src/lib/sheet/outfit.ts`。規格在 `docs/gpt-outfit-spec.md`。
+- `npm run build` 不跑資料庫 migration。正式遷移用 `npm run db:migrate`，要另外批准。
+- 狀態表：`docs/velenka-overhaul.md`。
+

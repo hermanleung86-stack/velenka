@@ -4,7 +4,8 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { ADMIN_PIN } from "../admin-gate.ts";
+import { canWriteCharacter } from "./access.ts";
+import { imageGenerationClosed } from "./image-gen-policy.ts";
 import { ownsCharacter, spendUserToken, userTokenCount } from "./account.ts";
 import { sessionMiddleware } from "./session.ts";
 import { loadWardrobeImage } from "./wardrobe.ts";
@@ -152,99 +153,11 @@ export const editWardrobeFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    const admin = data.clerkPin === ADMIN_PIN;
-    const owns = admin || (Boolean(context.userId) && (await ownsCharacter(context.userId, data.tabId)));
-    if (!owns) throw new Error("只有自己的角色能生成");
-    if (!admin) {
-      if (!context.userId) throw new Error("先登入");
-      if ((await userTokenCount(context.userId)) < 1) throw new Error("沒有 Token");
-    }
-    if (!claim(data.ticket)) throw new Error("還沒輪到");
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 120_000);
-    stops.set(data.ticket, stop);
-    const key = process.env.XAI_API_KEY?.trim();
-    if (!key) {
-      finish(data.ticket);
-      throw new Error("這部伺服器還沒有生圖金鑰");
-    }
-    try {
-      const hair = data.hair ? (HAIR[data.hair] ?? data.hair) : "";
-      const wearer = data.wearer === "女" ? "female" : data.wearer === "男" ? "male" : "";
-      const image = data.image.startsWith("data:") ? data.image : `data:image/jpeg;base64,${data.image}`;
-      const design = data.designId ? await loadWardrobeImage(data.designId, false) : null;
-      const designUrl = design
-        ? `data:${design.type};base64,${Buffer.from(design.bytes).toString("base64")}`
-        : "";
-      const prompt = [
-        designUrl
-          ? "The first image is the full-body character. The second image is the clothing design."
-          : "Edit this existing full-body character image.",
-        "Keep the exact same person, face, body, limb proportions, camera angle, and lighting.",
-        "The whole body stays in frame: head, both arms, both hands, both legs and both feet. Do not crop, hide, fade or erase any body part.",
-        "The background must stay one flat light gray. No black background, no dark panel, no letterbox.",
-        data.pose?.trim()
-          ? `Change only the pose to ${data.pose.trim()}.`
-          : "Do not move the character. Do not change the pose.",
-        data.shoes?.trim() ? `Change the shoes to ${data.shoes.trim()}.` : "Do not change the shoes.",
-        data.accessory?.trim()
-          ? `Add this accessory: ${data.accessory.trim()}.`
-          : "Do not add extra accessories.",
-        data.expression?.trim()
-          ? `Change only the facial expression to ${data.expression.trim()}.`
-          : "Keep the exact same facial expression.",
-        data.hat?.trim() ? `Put on this hat: ${data.hat.trim()}.` : "Do not add or change a hat.",
-        data.coat?.trim()
-          ? `Add this outer layer over the clothes: ${data.coat.trim()}.`
-          : "Do not add an extra coat or cloak.",
-        data.clothes
-          ? designUrl
-            ? `Replace only the clothes with the outfit in the second image${wearer ? `, cut for a ${wearer} wearer` : ""}.`
-            : `Only change the clothing to ${data.clothes}.`
-          : "Keep the exact same clothes.",
-        hair ? `Only change the hair to ${hair}.` : "Keep the exact same hair.",
-        "No text, no letters, no watermark.",
-      ].join(" ");
-      const body = designUrl
-        ? {
-            model: "grok-imagine-image-2.0",
-            prompt,
-            images: [
-              { url: image, type: "image_url" },
-              { url: designUrl, type: "image_url" },
-            ],
-            resolution: "2k",
-            quality: "medium",
-            response_format: "b64_json",
-          }
-        : {
-            model: "grok-imagine-image-2.0",
-            prompt,
-            image: { url: image, type: "image_url" },
-            resolution: "2k",
-            quality: "medium",
-            response_format: "b64_json",
-          };
-      const res = await fetch("https://api.x.ai/v1/images/edits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify(body),
-        signal: stop.signal,
-      });
-      const imageResult = await readImageResult(res);
-      if (!admin && context.userId) await spendUserToken(context.userId);
-      if (data.hold) clearTimeout(timer);
-      if (!data.hold) finish(data.ticket);
-      return imageResult;
-    } catch (error) {
-      finish(data.ticket);
-      throw error;
-    } finally {
-      clearTimeout(timer);
-    }
+    imageGenerationClosed();
   });
 
 export const editCloseupFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       image: z.string().min(32).max(6_000_000),
@@ -252,42 +165,7 @@ export const editCloseupFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    if (!claim(data.ticket)) throw new Error("還沒輪到");
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), 120_000);
-    stops.set(data.ticket, stop);
-    const key = process.env.XAI_API_KEY?.trim();
-    if (!key) {
-      finish(data.ticket);
-      throw new Error("這部伺服器還沒有生圖金鑰");
-    }
-    try {
-      const image = data.image.startsWith("data:") ? data.image : `data:image/jpeg;base64,${data.image}`;
-      const prompt = [
-        "Make a sharp bust close-up of this exact character.",
-        "Keep the same face, hair, clothes, expression, and art style.",
-        "The head is large and fills most of the frame. Include the shoulders. Do not show the full body.",
-        "Do not change who this person is.",
-        "Flat light gray background. No black panel, no letterbox, no second picture, no text, no blur.",
-      ].join(" ");
-      const res = await fetch("https://api.x.ai/v1/images/edits", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: "grok-imagine-image-2.0",
-          prompt,
-          image: { url: image, type: "image_url" },
-          resolution: "2k",
-          quality: "medium",
-          response_format: "b64_json",
-        }),
-        signal: stop.signal,
-      });
-      return await readImageResult(res);
-    } finally {
-      clearTimeout(timer);
-      finish(data.ticket);
-    }
+    imageGenerationClosed();
   });
 
 async function toGif(mp4: Uint8Array) {
@@ -317,6 +195,7 @@ async function toGif(mp4: Uint8Array) {
 }
 
 export const editMotionFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(
     z.object({
       image: z.string().min(32).max(2_500_000),
@@ -324,7 +203,10 @@ export const editMotionFn = createServerFn({ method: "POST" })
       ticket: z.string().min(4).max(40),
     }),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { assertGm } = await import("./access.ts");
+    assertGm(context.userId);
+    
     if (!claim(data.ticket)) throw new Error("還沒輪到");
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 150_000);

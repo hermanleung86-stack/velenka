@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as StageRouteImport } from './routes/stage'
 import { Route as ApiDailySheetPushRouteImport } from './routes/api/daily-sheet-push'
 import { Route as ApiScareImageRouteImport } from './routes/api/scare-image'
+import { Route as ApiSiteExportRouteImport } from './routes/api/site-export'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -56,6 +57,11 @@ const ApiDailySheetPushRoute = ApiDailySheetPushRouteImport.update({
 const ApiScareImageRoute = ApiScareImageRouteImport.update({
   id: '/api/scare-image',
   path: '/api/scare-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSiteExportRoute = ApiSiteExportRouteImport.update({
+  id: '/api/site-export',
+  path: '/api/site-export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWardrobeNextRoute = ApiWardrobeNextRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/stage': typeof StageRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
   '/api/scare-image': typeof ApiScareImageRoute
+  '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/stage': typeof StageRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
   '/api/scare-image': typeof ApiScareImageRoute
+  '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/stage': typeof StageRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
   '/api/scare-image': typeof ApiScareImageRoute
+  '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/stage'
     | '/api/daily-sheet-push'
     | '/api/scare-image'
+    | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/api/auth/$'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/stage'
     | '/api/daily-sheet-push'
     | '/api/scare-image'
+    | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/api/auth/$'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/stage'
     | '/api/daily-sheet-push'
     | '/api/scare-image'
+    | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/api/auth/$'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   StageRoute: typeof StageRoute
   ApiDailySheetPushRoute: typeof ApiDailySheetPushRoute
   ApiScareImageRoute: typeof ApiScareImageRoute
+  ApiSiteExportRoute: typeof ApiSiteExportRoute
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/api/scare-image'
       fullPath: '/api/scare-image'
       preLoaderRoute: typeof ApiScareImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/site-export': {
+      id: '/api/site-export'
+      path: '/api/site-export'
+      fullPath: '/api/site-export'
+      preLoaderRoute: typeof ApiSiteExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/wardrobe-next': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   StageRoute: StageRoute,
   ApiDailySheetPushRoute: ApiDailySheetPushRoute,
   ApiScareImageRoute: ApiScareImageRoute,
+  ApiSiteExportRoute: ApiSiteExportRoute,
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
