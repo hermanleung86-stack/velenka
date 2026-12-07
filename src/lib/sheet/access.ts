@@ -13,6 +13,10 @@ export async function canWriteCharacter(userId: string | null | undefined, tabId
   return ownsCharacter(userId, tabId);
 }
 
+export async function canReadOriginal(userId: string | null | undefined, tabId: string) {
+  return canWriteCharacter(userId, tabId);
+}
+
 export async function assertCharacterWriter(userId: string | null | undefined, tabId: string) {
   if (!(await canWriteCharacter(userId, tabId))) throw new Error("只有這個角色的主人或 GM 能改");
 }

@@ -1,4 +1,5 @@
 import { getSql } from "../db.ts";
+import { canReadOriginal } from "./access.ts";
 import { portraitFileKey, type CutoutKind } from "./portrait-url.ts";
 
 function keyOf(id: string) {
@@ -166,6 +167,18 @@ export async function loadOriginalFromDb(id: string) {
   const bytes = b64ToBytes(row.data);
   if (bytes.byteLength < 32) return null;
   return { bytes, type: row.mime || "image/jpeg", updatedAt: Number(row.updated_at) || 0 };
+}
+
+export async function originalImageResponse(userId: string | null | undefined, id: string) {
+  if (!(await canReadOriginal(userId, id))) return new Response("not found", { status: 404 });
+  const image = await loadOriginalFromDb(id);
+  if (!image) return new Response("not found", { status: 404 });
+  return new Response(Buffer.from(image.bytes), {
+    headers: {
+      "content-type": image.type,
+      "cache-control": "private, no-store",
+    },
+  });
 }
 
 export async function saveOriginalToDb(id: string, bytes: Uint8Array, type: string) {

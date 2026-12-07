@@ -60,11 +60,19 @@ async function imageResult(res: Response) {
   throw new Error("生成沒有回圖");
 }
 
-export const listOriginalsFn = createServerFn({ method: "GET" }).handler(async () => listOriginalMeta());
+export const listOriginalsFn = createServerFn({ method: "GET" })
+  .middleware([sessionMiddleware])
+  .handler(async ({ context }) => {
+    const { isConfiguredGm } = await import("../auth/gm-allowlist.ts");
+    if (!isConfiguredGm(context.userId)) return {};
+    return listOriginalMeta();
+  });
 
 export const ensureOriginalFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertCharacterWriter(context.userId, data.id);
     const existing = await loadOriginalFromDb(data.id);
     if (existing) {
       return {

@@ -33,7 +33,7 @@
 
 - 合併 `main`、正式部署、正式 Neon migration。
 - Git 歷史裡的舊密碼和公開 ZIP 副本。這次沒有改歷史。
-- 目前工作區沒有 `public/downloads/velenka-site.zip`。若舊部署或舊 commit 仍有，刪除要另外批准。
+- `public/downloads/velenka-site.zip` 已從開發分支和下載頁移除，下一次建置不會再帶這個檔。Git 歷史、`main`、以及本機 `artifacts/velenka-site.zip` 仍有舊檔。正式清除歷史和 webhook 輪換要另外批准。
 
 ## 第一位 GM
 
