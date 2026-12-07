@@ -18,6 +18,7 @@ import { Route as ApiScareImageRouteImport } from './routes/api/scare-image'
 import { Route as ApiSiteExportRouteImport } from './routes/api/site-export'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
+import { Route as DevLayerClosetRouteImport } from './routes/dev.layer-closet'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCharacterCutoutIdRouteImport } from './routes/api/character-cutout.$id'
 import { Route as ApiCharacterLookIdRouteImport } from './routes/api/character-look.$id'
@@ -72,6 +73,11 @@ const ApiWardrobeNextRoute = ApiWardrobeNextRouteImport.update({
 const CIdRoute = CIdRouteImport.update({
   id: '/c/$id',
   path: '/c/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevLayerClosetRoute = DevLayerClosetRouteImport.update({
+  id: '/dev/layer-closet',
+  path: '/dev/layer-closet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -265,6 +277,7 @@ export interface RootRouteChildren {
   ApiSiteExportRoute: typeof ApiSiteExportRoute
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
+  DevLayerClosetRoute: typeof DevLayerClosetRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCharacterCutoutIdRoute: typeof ApiCharacterCutoutIdRoute
   ApiCharacterLookIdRoute: typeof ApiCharacterLookIdRoute
@@ -340,6 +353,13 @@ declare module '@tanstack/react-router' {
       path: '/c/$id'
       fullPath: '/c/$id'
       preLoaderRoute: typeof CIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/layer-closet': {
+      id: '/dev/layer-closet'
+      path: '/dev/layer-closet'
+      fullPath: '/dev/layer-closet'
+      preLoaderRoute: typeof DevLayerClosetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -425,6 +445,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSiteExportRoute: ApiSiteExportRoute,
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
+  DevLayerClosetRoute: DevLayerClosetRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCharacterCutoutIdRoute: ApiCharacterCutoutIdRoute,
   ApiCharacterLookIdRoute: ApiCharacterLookIdRoute,
