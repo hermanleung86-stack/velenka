@@ -298,6 +298,7 @@ export type Character = {
   attributes: AttributeBlock[];
   weapons: Weapon[];
   armors: Armor[];
+  gear?: import("./gear.ts").GearLoadout;
   elementProficiency: number;
   elementIcon: string;
   elementName: string;
@@ -319,8 +320,12 @@ export type Character = {
   nativeStressMax?: number;
   /** Sheet energy max, before break bonuses. */
   nativeEnergyMax?: number;
-  /** 1 after HP / energy / stress were locked to the site formula. */
+  /** 2 = 舊公式（最大生命 4+靈巧）。3 = 新 HP（6+基本體術）。缺省表示尚未鎖定。 */
   vitalsFormula?: number;
+  /** 防止同一張卡被重複遷移。沒有這欄代表尚未遷移。 */
+  hpMigration?: import("./hp-rules.ts").HpMigrationRecord;
+  /** 新 HP 總生命歸零。只代表瀕死標記，不含瀕死檢定。 */
+  downed?: boolean;
   parts?: BodyParts;
   partMarks?: Partial<Record<BodyPartId, "ok" | "hurt" | "crippled">>;
   citizenId?: string;

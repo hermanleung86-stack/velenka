@@ -16,6 +16,8 @@ export type CharacterDraft = {
   bio: string;
   traits: string[];
   attributes: string[];
+  /** Explicit six-attribute scores from the new creation flow. */
+  attributeScores?: Partial<Record<"體術" | "靈巧" | "感知" | "社交" | "知識" | "精神", number>>;
   bestSkills: string[];
   worstSkill: string;
 };
@@ -319,7 +321,7 @@ const SKILLS = [
   "近戰格鬥",
   "運動/推拉",
   "擒抱/控制",
-  "防禦/承受",
+  "耐力/承受",
   "閃避/反應",
   "潛行/躲藏",
   "巧手/喬裝",
@@ -343,6 +345,7 @@ const SKILLS = [
 ] as const;
 
 const SKILL_ALIAS: Record<string, (typeof SKILLS)[number]> = {
+  "防禦/承受": "耐力/承受",
   危機感知: "危險/預感",
   危機: "危險/預感",
   格鬥: "近戰格鬥",
@@ -426,14 +429,20 @@ function beside(labels: string[], value: string): SheetUpdate {
 }
 
 function attributeUpdates(draft: CharacterDraft): SheetUpdate[] {
+  const scores = draft.attributeScores;
+  const named = scores && ["體術", "靈巧", "感知", "社交", "知識", "精神"].every((name) => Number.isFinite(Number(scores[name as "體術"])));
   const ranked = rankedAttributes(draft.attributes);
-  if (ranked.length === 0) return [];
+  if (!named && ranked.length === 0) return [];
   const updates: SheetUpdate[] = [];
   // Sheet rows are 19, 21, 23, 25, 27, 29. Only column C is the number.
   // Column F is a formula (=C19, =C21, …) and must stay.
   ATTR_ORDER.forEach((name, index) => {
-    const place = ranked.findIndex((item) => item.includes(name));
-    const score = place < 0 ? 2 : attributeScore(ranked.length, place);
+    const score = named
+      ? Math.round(Number(scores?.[name]))
+      : (() => {
+          const place = ranked.findIndex((item) => item.includes(name));
+          return place < 0 ? 2 : attributeScore(ranked.length, place);
+        })();
     updates.push({
       find: "ATTRIBUTES",
       rowOffset: index * 2 + 1,

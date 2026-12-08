@@ -3,6 +3,8 @@
 import { findElement } from "./elements.ts";
 import { canonicalCitizenId, makeCitizenId } from "./citizen.ts";
 import { normalizeMarks, normalizeParts, partsForCharacter } from "./vitals.ts";
+import { readHpMigration } from "./hp-rules.ts";
+import { readGearLoadout } from "./gear.ts";
 import { clearAllBreaks, normalizeStressBreaks, rollStressBreak } from "./stress-break.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
 import type { Character, Resource, RosterEntry } from "./types.ts";
@@ -700,11 +702,14 @@ export function ensureCharacter(character): Character {
 		items: c.items ?? [],
 		weapons: c.weapons ?? [],
 		armors: c.armors ?? [],
+		gear: readGearLoadout(c.gear),
 		sessionLogs: Array.isArray(c.sessionLogs) ? c.sessionLogs : [],
 		downtime: normalizeDowntime(c.downtime),
 		stressBreaks: normalizeStressBreaks(c.stressBreaks),
 		stressTemp: Math.max(0, Math.round(Number(c.stressTemp) || 0)),
-		vitalsFormula: c.vitalsFormula === 2 ? 2 : void 0,
+		vitalsFormula: c.vitalsFormula === 3 ? 3 : c.vitalsFormula === 2 ? 2 : void 0,
+		hpMigration: readHpMigration(c.hpMigration),
+		downed: c.vitalsFormula === 3 ? Boolean(c.downed) : void 0,
 		parts: normalizeParts(c.parts),
 		partMarks: c.partMarks ? normalizeMarks(c.partMarks) : void 0,
 		citizenId: canonicalCitizenId(c.citizenId) || makeCitizenId(c.origin || "", c.tabId || "x"),
@@ -794,7 +799,7 @@ export function sheetRestBaseline(character) {
 export function applyRest(character, baseline): Character {
 	const energyMax = baseline.energyMax;
 	const stressMax = baseline.stressMax;
-	const healed = character.parts || character.vitalsFormula === 2 ? partsForCharacter(character, { heal: true }) : null;
+	const healed = character.vitalsFormula === 3 ? null : character.parts || character.vitalsFormula === 2 ? partsForCharacter(character, { heal: true }) : null;
 	const hpMax = healed ? healed.max : Math.max(0, Math.round(character.hp?.max ?? 0));
 	const hpCurrent = healed ? healed.current : hpMax;
 	return clearAllBreaks({

@@ -37,7 +37,9 @@ import { stablePortraitUrl } from "@/lib/sheet/portrait-url";
 import { cn } from "@/lib/utils";
 import { getAccountFn } from "@/lib/sheet/account";
 import { listWardrobeFn, unlockKind, wardrobePath } from "@/lib/sheet/wardrobe";
-import { armorPenalty, effectiveInitiative, effectiveSkill, formatPenalty } from "@/lib/sheet/catalog";
+import { armorPenalty, formatPenalty } from "@/lib/sheet/catalog";
+import { baseBodyValue, partMaxFromBody } from "@/lib/sheet/hp-rules";
+import { applySheetAction, cardInitiative, cardJump, cardMovement, partApOf } from "@/lib/sheet/sheet-play";
 import { activeElements, applyElement, elementSkill, findElement, installSpellBook } from "@/lib/sheet/elements";
 import { HP_FIGURES, figureForGroup } from "@/lib/sheet/figures";
 import { listMissionsFn, missionSuitable, setMissionDoneFn } from "@/lib/sheet/missions";
@@ -81,6 +83,7 @@ import {
   woundSkillDelta,
 } from "@/lib/sheet/vitals";
 import { BodyHp } from "./body-hp";
+import { HarmDialog } from "./harm-dialog";
 import { ChipEditor, EditableArea, EditableNumber, EditableText } from "./editable";
 import { GearTab } from "./gear-tab";
 import { IntelTab } from "./intel-tab";
@@ -431,6 +434,7 @@ function OverviewTab({
   onOpenLook
 }) {
   const [sceneOpen, setSceneOpen] = useState(false);
+  const [harmPart, setHarmPart] = useState(null);
   const wardrobe = useQuery({
     queryKey: ["wardrobe"],
     queryFn: () => listWardrobeFn(),
@@ -480,7 +484,7 @@ function OverviewTab({
   const partCapsNow = partCaps(bodySkillValue(character), guardSkillValue(character));
   const capKey = `${partCapsNow.head}:${partCapsNow.torso}:${partCapsNow.lhand}:${partCapsNow.rhand}:${partCapsNow.lfoot}:${partCapsNow.rfoot}`;
   useEffect(() => {
-    if (!partsMode || vitalsLocked) return;
+    if (!partsMode || vitalsLocked || character.vitalsFormula === 3) return;
     const fit = partsForCharacter(character);
     if (character.hp.max === fit.max && character.hp.current === fit.current && Boolean(character.parts) && ["head", "torso", "lhand", "rhand", "lfoot", "rfoot"].every(id => character.parts?.[id] === fit.parts[id])) return;
     onPlayPatch(current => {
@@ -497,8 +501,12 @@ function OverviewTab({
       };
     });
   }, [partsMode, vitalsLocked, character, capKey, onPlayPatch]);
-  const penalty = armorPenalty(character.armors);
   const wounds = partDebuff(resolvePartMarks(character.parts, character.hp.current, character.hp.max, character.partMarks, character));
+  const newSkills = Boolean(character.gear) || character.vitalsFormula === 3;
+  const penalty = newSkills ? 0 : armorPenalty(character.armors);
+  const moveShown = cardMovement(character);
+  const jumpShown = cardJump(character, wounds.jump, wounds.jumpZero);
+  const initShown = cardInitiative(character, penalty, wounds.initiative);
   const energyBoost = restBaseline && (character.energy?.max ?? 0) > restBaseline.energyMax ? (character.energy?.max ?? 0) - restBaseline.energyMax : 0;
   return <section className="stagger-in px-4 pt-4"><div id="char-portrait" className="char-anchor"><FileFrame tone="photo" className="char-photo overflow-hidden rounded-[var(--radius-xl)] bg-elevated shadow-[var(--shadow-card)]"><div className="char-photo-plate"><span className="char-tear-rim" aria-hidden /><button type="button" onClick={onOpenLook} className="char-photo-face grid aspect-square w-full grid-cols-2"><span className="relative block h-full overflow-hidden"><img src={sceneShown} alt="" className="absolute inset-0 size-full object-cover object-center" />{character.wornBody || character.bodyPortrait || character.portrait ? <span className={edgeClass}><StickyPortrait priority="high" id={character.tabId} src={character.wornBody || character.bodyPortrait || character.portrait} alt="" fallback={character.name} className="absolute inset-0 size-full origin-center object-contain object-center" style={{
                   transform: `translate(${(place - 50) * .7}%, ${bodyY - 50}%) scale(${bodyScale})`
@@ -523,13 +531,13 @@ function OverviewTab({
         const worn = character.downtime?.titleWorn ?? [];
         const on = worn.includes(title);
         return <button key={title} type="button" disabled={!on && worn.length >= 3} onClick={() => onPlayPatch(current => wearTitles(current, on ? worn.filter(row => row !== title) : [...worn, title]))} className={on ? "stamp" : "stamp opacity-45"}>{title}</button>;
-      })}</div> : null}<div className="mt-5 space-y-2"><div id="char-hp" className="char-anchor">{partsMode ? <BodyHp hp={character.hp} parts={character.parts} armor={character.armor} idles={rules.data?.hpIdles} dances={rules.data?.hpDances} dance={character.dollDance} onDance={vitalsLocked ? undefined : dollDance => onPlayPatch(current => ({ ...current, dollDance }))} joints={rules.data?.hpJoints} lookOn={rules.data?.dollFaceOn !== false} dollStyle={character.dollLook ?? ""} onDollStyle={vitalsLocked ? undefined : dollLook => onPlayPatch(current => ({ ...current, dollLook }))} portrait={stablePortraitUrl(character.tabId, character.wornZoom || character.zoomPortrait || character.portrait) || character.wornZoom || character.zoomPortrait || character.portrait || ""} ownedLooks={[...(account.data?.ledger.looks ?? []), ...(character.downtime?.look?.unlocked ?? [])].filter((id) => !(character.downtime?.look?.blocked ?? []).includes(id) && !(account.data?.ledger.blockedLooks ?? []).includes(id))} blockedLooks={[...(character.downtime?.look?.blocked ?? []), ...(account.data?.ledger.blockedLooks ?? [])]} figure={figureNow} face={character.figureFace} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} locked={vitalsLocked} editing={editing} canEdit={!vitalsLocked} name={character.name} rank={character.origin || character.occupation || ""} lines={character.dollTalk} onLines={vitalsLocked ? undefined : dollTalk => onPlayPatch(current => ({ ...current, dollTalk }))} onFigure={vitalsLocked ? undefined : hpFigure => onPlayPatch(current => ({
+      })}</div> : null}<div className="mt-5 space-y-2"><div id="char-hp" className="char-anchor">{character.vitalsFormula === 3 || partsMode ? <BodyHp hp={character.hp} parts={character.parts} armor={character.armor} idles={rules.data?.hpIdles} dances={rules.data?.hpDances} dance={character.dollDance} onDance={vitalsLocked ? undefined : dollDance => onPlayPatch(current => ({ ...current, dollDance }))} joints={rules.data?.hpJoints} lookOn={rules.data?.dollFaceOn !== false} dollStyle={character.dollLook ?? ""} onDollStyle={vitalsLocked ? undefined : dollLook => onPlayPatch(current => ({ ...current, dollLook }))} portrait={stablePortraitUrl(character.tabId, character.wornZoom || character.zoomPortrait || character.portrait) || character.wornZoom || character.zoomPortrait || character.portrait || ""} ownedLooks={[...(account.data?.ledger.looks ?? []), ...(character.downtime?.look?.unlocked ?? [])].filter((id) => !(character.downtime?.look?.blocked ?? []).includes(id) && !(account.data?.ledger.blockedLooks ?? []).includes(id))} blockedLooks={[...(character.downtime?.look?.blocked ?? []), ...(account.data?.ledger.blockedLooks ?? [])]} figure={figureNow} face={character.figureFace} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} locked={vitalsLocked} editing={editing} canEdit={!vitalsLocked} name={character.name} rank={character.origin || character.occupation || ""} lines={character.dollTalk} onLines={vitalsLocked ? undefined : dollTalk => onPlayPatch(current => ({ ...current, dollTalk }))} onFigure={vitalsLocked ? undefined : hpFigure => onPlayPatch(current => ({
           ...current,
           hpFigure
         }))} onFace={figureFace => onPlayPatch(current => ({
           ...current,
           figureFace
-        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={partCapsNow} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
+        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={character.vitalsFormula === 3 ? partMaxFromBody(baseBodyValue(character)) : partCapsNow} parallelTotal={character.vitalsFormula === 3 ? { current: character.hp.current, max: character.hp.max } : undefined} partAp={character.vitalsFormula === 3 ? partApOf(character) : undefined} onMinus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => setHarmPart(id) : undefined} onPlus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => { const action = { kind: "restore", id: `restore-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, part: id }; onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); } : undefined} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
           ...currentCharacter,
           parts,
           partMarks: marks,
@@ -542,20 +550,20 @@ function OverviewTab({
             ...character.knowledge,
             label: "知識點",
             max: knowledgePointMax(character) || character.knowledge.max || 99
-          }} tone="knowledge" editing={editing} locked={vitalsLocked} dense fullText="已用完" onChange={v => setResource("knowledge", v)} /></div></div></div>{breakPick && onBreakPick ? <StressBreakChooser onPick={onBreakPick} onCancel={onBreakCancel ?? (() => {})} /> : null}<SpecialPools character={character} locked={vitalsLocked} onPlayPatch={onPlayPatch} />{!editing ? <StressSnapBanner tabId={character.tabId} locked={vitalsLocked} onFail={() => setResource("stress", character.stress.current + 1)} /> : null}{!editing ? <StressBreakPanel character={character} locked={vitalsLocked} onPlayPatch={onPlayPatch} /> : null}{!editing ? <StatusBoard character={character} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} /> : null}<div className="mt-3 grid grid-cols-2 gap-2 text-sm text-fg"><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.move" fallback="移動力" /></span><EditableNumber editing={editing} value={character.move ?? 0} onChange={move => onPatch(c => ({
+          }} tone="knowledge" editing={editing} locked={vitalsLocked} dense fullText="已用完" onChange={v => setResource("knowledge", v)} /></div></div></div>{breakPick && onBreakPick ? <StressBreakChooser onPick={onBreakPick} onCancel={onBreakCancel ?? (() => {})} /> : null}<SpecialPools character={character} locked={vitalsLocked} onPlayPatch={onPlayPatch} />{!editing ? <StressSnapBanner tabId={character.tabId} locked={vitalsLocked} onFail={() => setResource("stress", character.stress.current + 1)} /> : null}{!editing ? <StressBreakPanel character={character} locked={vitalsLocked} onPlayPatch={onPlayPatch} /> : null}{!editing ? <StatusBoard character={character} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} /> : null}<div className="mt-3 grid grid-cols-2 gap-2 text-sm text-fg"><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.move" fallback="移動力" />{moveShown.zone ? <span className="mt-0.5 block text-xs text-subtle">1 Zone</span> : null}</span><EditableNumber editing={editing && !moveShown.zone} value={moveShown.value} onChange={move => onPatch(c => ({
           ...c,
           move
-        }))} displayClassName="text-fg" /></label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.jump" fallback="跳躍" />{!editing && (wounds.jumpZero || wounds.jump !== 0) ? <span className="mt-0.5 block text-xs text-weak-fg">{wounds.jumpZero ? "雙腳重傷" : `部位 ${formatPenalty(wounds.jump)}`}</span> : null}</span><EditableNumber editing={editing} value={editing ? character.jump : wounds.jumpZero ? 0 : Math.max(0, character.jump + wounds.jump)} onChange={jump => onPatch(c => ({
+        }))} displayClassName="text-fg" /></label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.jump" fallback="跳躍" />{!editing && !newSkills && (wounds.jumpZero || wounds.jump !== 0) ? <span className="mt-0.5 block text-xs text-weak-fg">{wounds.jumpZero ? "雙腳重傷" : `部位 ${formatPenalty(wounds.jump)}`}</span> : null}</span><EditableNumber editing={editing} value={editing ? character.jump : jumpShown} onChange={jump => onPatch(c => ({
           ...c,
           jump
         }))} displayClassName="text-fg" /></label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.lead" fallback="領導" /></span>{editing ? <span className="flex items-center gap-1 text-fg"><EditableNumber editing value={character.leadership.current} aria-label="現在領導" onChange={current => onPatch(c => applyResource(c, "leadership", {
             current
           }))} className="w-14" displayClassName="text-fg" /><span className="text-subtle">/</span><EditableNumber editing value={character.leadership.max} aria-label="最大領導" onChange={max => onPatch(c => applyResource(c, "leadership", {
             max
-          }))} className="w-14" displayClassName="text-fg" /></span> : <span className="font-serif text-base tabular-nums text-fg">{character.leadership.current}<span className="text-sm text-subtle">/{character.leadership.max}</span></span>}</label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.init" fallback="先攻" />{(penalty !== 0 || wounds.initiative !== 0) && <span className="mt-0.5 block text-xs text-weak-fg">{penalty !== 0 ? `靈巧 ${formatPenalty(penalty)}` : ""}{wounds.initiative !== 0 ? ` 部位 ${formatPenalty(wounds.initiative)}` : ""}</span>}</span>{editing ? <EditableNumber editing value={character.initiative} onChange={initiative => onPatch(c => ({
+          }))} className="w-14" displayClassName="text-fg" /></span> : <span className="font-serif text-base tabular-nums text-fg">{character.leadership.current}<span className="text-sm text-subtle">/{character.leadership.max}</span></span>}</label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.init" fallback="先攻" />{initShown.source === "dodge" ? <span className="mt-0.5 block text-xs text-subtle">閃避／反應</span> : (penalty !== 0 || wounds.initiative !== 0) && <span className="mt-0.5 block text-xs text-weak-fg">{penalty !== 0 ? `靈巧 ${formatPenalty(penalty)}` : ""}{wounds.initiative !== 0 ? ` 部位 ${formatPenalty(wounds.initiative)}` : ""}</span>}</span>{editing && initShown.source !== "dodge" ? <EditableNumber editing value={character.initiative} onChange={initiative => onPatch(c => ({
           ...c,
           initiative
-        }))} displayClassName="text-fg" /> : <span className="font-serif text-base tabular-nums text-fg">{effectiveInitiative(character.initiative, penalty) + wounds.initiative}{penalty !== 0 || wounds.initiative !== 0 ? <span className="ml-1 text-xs text-subtle">{character.initiative}{penalty !== 0 ? formatPenalty(penalty) : ""}{wounds.initiative !== 0 ? formatPenalty(wounds.initiative) : ""}</span> : null}</span>}</label></div>{(character.traits.length > 0 || editing) && <div id="identity-traits" className="mt-5"><SectionLabel>性格</SectionLabel>{!editing && character.traits.length > 0 && <div className="mt-2 grid grid-cols-2 gap-2">{character.traits.map((t, i) => <article key={t} className={cn("slip", character.traits.length === 1 && "col-span-2")}><p className="font-serif text-base leading-snug text-fg">{t}</p></article>)}</div>}<ChipEditor items={character.traits} editing={editing} placeholder="新增性格" onChange={traits => onPatch(c => ({
+        }))} displayClassName="text-fg" /> : <span className="font-serif text-base tabular-nums text-fg">{initShown.value}{initShown.source !== "dodge" && (penalty !== 0 || wounds.initiative !== 0) ? <span className="ml-1 text-xs text-subtle">{character.initiative}{penalty !== 0 ? formatPenalty(penalty) : ""}{wounds.initiative !== 0 ? formatPenalty(wounds.initiative) : ""}</span> : null}</span>}</label></div>{(character.traits.length > 0 || editing) && <div id="identity-traits" className="mt-5"><SectionLabel>性格</SectionLabel>{!editing && character.traits.length > 0 && <div className="mt-2 grid grid-cols-2 gap-2">{character.traits.map((t, i) => <article key={t} className={cn("slip", character.traits.length === 1 && "col-span-2")}><p className="font-serif text-base leading-snug text-fg">{t}</p></article>)}</div>}<ChipEditor items={character.traits} editing={editing} placeholder="新增性格" onChange={traits => onPatch(c => ({
         ...c,
         traits
       }))} /></div>}{(character.bio || editing) && <div id="identity-bio" className="mt-5"><SectionLabel>背景</SectionLabel><article className="slip mt-2"><div className="border-l border-border-strong pl-3"><EditableArea editing={editing} value={character.bio} aria-label="背景" displayClassName="font-serif text-base text-fg" onChange={bio => onPatch(c => ({
@@ -573,20 +581,20 @@ function OverviewTab({
       }))} />}</div><div className="mt-4"><SectionLabel>弱點 · −3</SectionLabel><div className="mt-2 flex flex-wrap gap-1.5">{weaknessNames(character).length === 0 && <p className="text-sm text-subtle">無</p>}{weaknessNames(character).map(name => <SkillChip key={name} label={skillLabel(name)} tone="weak" />)}</div>{editing && <ChipEditor items={weaknessNames(character)} editing placeholder="新增弱點" onChange={names => onPatch(c => ({
             ...c,
             ...packWeakness(names)
-          }))} />}</div>{!editing && restBaseline ? <RestFold character={character} locked={vitalsLocked} rested={isRested(character, restBaseline)} onRest={onRest} /> : null}</section>;
+          }))} />}</div>{!editing && restBaseline ? <RestFold character={character} locked={vitalsLocked} rested={isRested(character, restBaseline)} onRest={onRest} /> : null}{harmPart ? <HarmDialog character={character} part={harmPart} onClose={() => setHarmPart(null)} onCommit={async (action) => { onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); }} /> : null}</section>;
 }
 function StatsTab({
   character,
   editing,
   onPatch
 }) {
-  const penalty = armorPenalty(character.armors);
+  const penalty = character.gear || character.vitalsFormula === 3 ? 0 : armorPenalty(character.armors);
   const marks = resolvePartMarks(character.parts, character.hp.current, character.hp.max, character.partMarks, character);
   const woundLines = partDebuffLines(marks);
   const localNotes = partLocalNotes(marks);
   const [ledger, setLedger] = useState(true);
   const showLedger = ledger;
-  return <section className="stagger-in space-y-3 px-4 pt-4"><div className="grid grid-cols-2 gap-1 rounded-[var(--radius-sm)] bg-elevated p-1"><button type="button" aria-pressed={showLedger} onClick={() => setLedger(true)} className={cn("h-11 rounded-[var(--radius-xs)] font-serif text-sm transition-colors", showLedger ? "bg-surface text-fg shadow-[var(--shadow-border)]" : "text-muted")}>技能總表</button><button type="button" aria-pressed={!showLedger} onClick={() => setLedger(false)} className={cn("h-11 rounded-[var(--radius-xs)] font-serif text-sm transition-colors", !showLedger ? "bg-surface text-fg shadow-[var(--shadow-border)]" : "text-muted")}>行動分類</button></div>{penalty !== 0 && <p className="rounded-[var(--radius-md)] bg-weak px-3 py-2 text-xs leading-relaxed text-weak-fg">防具令體術、靈巧 {formatPenalty(penalty)}</p>}{localNotes.yellow.length > 0 ? <p className="rounded-[var(--radius-md)] bg-elevated px-3 py-2 text-xs leading-relaxed text-[#a88420]">部位：{localNotes.yellow.join("、")}</p> : null}{localNotes.red.length > 0 || woundLines.length > 0 ? <p className="rounded-[var(--radius-md)] bg-elevated px-3 py-2 text-xs leading-relaxed text-[#b4232a]">{[...localNotes.red, ...woundLines].join("、")}</p> : null}{editing && showLedger && <p className="text-xs leading-relaxed text-muted">點技能可切換：平常 → 專長 +3 → 弱點 −3。編輯的是基礎值，防具懲罰另外加算。</p>}{showLedger ? <SkillLedger character={character} penalty={penalty} editing={editing} onPatch={onPatch} /> : <ActionGuide />}</section>;
+  return <section className="stagger-in space-y-3 px-4 pt-4"><div className="grid grid-cols-2 gap-1 rounded-[var(--radius-sm)] bg-elevated p-1"><button type="button" aria-pressed={showLedger} onClick={() => setLedger(true)} className={cn("h-11 rounded-[var(--radius-xs)] font-serif text-sm transition-colors", showLedger ? "bg-surface text-fg shadow-[var(--shadow-border)]" : "text-muted")}>技能總表</button><button type="button" aria-pressed={!showLedger} onClick={() => setLedger(false)} className={cn("h-11 rounded-[var(--radius-xs)] font-serif text-sm transition-colors", !showLedger ? "bg-surface text-fg shadow-[var(--shadow-border)]" : "text-muted")}>行動分類</button></div>{penalty !== 0 && !character.gear && character.vitalsFormula !== 3 && <p className="rounded-[var(--radius-md)] bg-weak px-3 py-2 text-xs leading-relaxed text-weak-fg">防具令體術、靈巧 {formatPenalty(penalty)}</p>}{localNotes.yellow.length > 0 ? <p className="rounded-[var(--radius-md)] bg-elevated px-3 py-2 text-xs leading-relaxed text-[#a88420]">部位：{localNotes.yellow.join("、")}</p> : null}{localNotes.red.length > 0 || woundLines.length > 0 ? <p className="rounded-[var(--radius-md)] bg-elevated px-3 py-2 text-xs leading-relaxed text-[#b4232a]">{[...localNotes.red, ...woundLines].join("、")}</p> : null}{editing && showLedger && <p className="text-xs leading-relaxed text-muted">點技能可切換：平常 → 專長 +3 → 弱點 −3。編輯的是基礎值，防具懲罰另外加算。</p>}{showLedger ? <SkillLedger character={character} penalty={penalty} editing={editing} onPatch={onPatch} /> : <ActionGuide />}</section>;
 }
 function ActionGuide() {
   return <div className="space-y-4"><p className="text-sm leading-relaxed text-muted">這裡是全部行動。六種能力，每種下面四項。檢定時用對上的那一項。</p>{ACTION_GUIDE.map(group => <section key={group.attr}><p className="font-serif text-lg">{group.attr}</p><p className="mt-1 text-sm leading-relaxed text-muted">{group.about}</p><ul className="mt-2 space-y-2">{group.actions.map(action => <li key={action.name} className="slip"><p className="font-serif text-base">{action.name}</p><p className="mt-1 text-sm leading-relaxed text-muted">{action.about}</p></li>)}</ul></section>)}</div>;

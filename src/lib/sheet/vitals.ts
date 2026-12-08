@@ -1,4 +1,5 @@
 import type { BodyParts, Character } from "./types.ts";
+import { baseBodyValue, clampPartsToCaps, HP_MIGRATION_VERSION, HP_RULES_BATCH1, partMaxFromBody, totalHpFromBody } from "./hp-rules.ts";
 
 export const VITALS_FORMULA = 2;
 
@@ -29,7 +30,7 @@ function skillNumber(row: { skillValue: number; value: number }) {
 
 function isGuardSkill(name: string) {
   const key = name.trim().replace(/[／]/g, "/").replace(/\s+/g, "");
-  return key === "防禦/承受";
+  return key === "防禦/承受" || key === "耐力/承受";
 }
 
 function guardAdjust(character: Character) {
@@ -67,15 +68,16 @@ function bar(
   return { current: next, max, label };
 }
 
-/** HP = 4 + 靈巧, energy = 3 + 感知, stress = 2 + 精神. Missing attribute keeps the old max. */
+/** Legacy: HP = 4 + 靈巧. Batch 1 (vitalsFormula 3): HP = 6 + base 體術. Energy and stress stay 3+感知 and 2+精神. */
 export function applyFormulaVitals(character: Character): Character {
   const dex = attrValue(character, "靈巧");
   const sense = attrValue(character, "感知");
   const spirit = attrValue(character, "精神");
+  const batch1 = character.vitalsFormula === HP_RULES_BATCH1;
   const hp = bar(
     character.hp?.current ?? 0,
     character.hp?.max ?? 0,
-    dex == null ? (character.hp?.max ?? 0) : 4 + dex,
+    batch1 ? totalHpFromBody(baseBodyValue(character)) : dex == null ? (character.hp?.max ?? 0) : 4 + dex,
     "生命",
   );
   const energy = bar(
@@ -97,10 +99,32 @@ export function applyFormulaVitals(character: Character): Character {
     stress,
     nativeEnergyMax: energy.max,
     nativeStressMax: stress.max,
-    vitalsFormula: VITALS_FORMULA,
+    vitalsFormula: batch1 ? HP_RULES_BATCH1 : VITALS_FORMULA,
   };
-  if (character.parts) next.parts = alignParts(character.parts, hp.current, hp.max);
+  if (batch1) {
+    const caps = partMaxFromBody(baseBodyValue(character));
+    next.parts = character.parts ? clampPartsToCaps(character.parts, caps) : caps;
+    next.downed = hp.current <= 0;
+  } else if (character.parts) next.parts = alignParts(character.parts, hp.current, hp.max);
   return next;
+}
+
+/** New characters only. Callers must not use this while reading an old card. */
+export function sealBatch1Vitals(character: Character): Character {
+  const next = applyFormulaVitals({ ...character, vitalsFormula: HP_RULES_BATCH1 });
+  if (next.hpMigration?.version === HP_MIGRATION_VERSION) return next;
+  return {
+    ...next,
+    hpMigration: {
+      version: HP_MIGRATION_VERSION,
+      rules: HP_RULES_BATCH1,
+      status: "created",
+      oldMax: null,
+      oldCurrent: null,
+      newMax: next.hp.max,
+      suggestedCurrent: next.hp.current,
+    },
+  };
 }
 
 export type PartMark = "ok" | "hurt" | "crippled";
@@ -315,6 +339,11 @@ export function resolvePartMarks(
   stored?: Partial<PartMarks> | null,
   character?: Character,
 ): PartMarks {
+  if (character?.vitalsFormula === HP_RULES_BATCH1) {
+    const caps = partMaxFromBody(baseBodyValue(character));
+    const shown = parts ? clampPartsToCaps(parts, caps) : caps;
+    return marksForCaps(shown, caps);
+  }
   if (formulaOn && character) {
     const caps = partCaps(bodySkillValue(character), guardSkillValue(character));
     return marksForCaps(alignToCaps(parts, current, caps), caps);

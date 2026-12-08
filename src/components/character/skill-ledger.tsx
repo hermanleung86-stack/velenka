@@ -1,7 +1,7 @@
 import type { Character } from "@/lib/sheet/types";
-import { effectiveSkill } from "@/lib/sheet/catalog";
+import { armorAffectsSkill, formatPenalty } from "@/lib/sheet/catalog";
 import { breakPenaltyFor, hasBurstAdvantage } from "@/lib/sheet/stress-break";
-import { resolvePartMarks, woundSkillDelta } from "@/lib/sheet/vitals";
+import { baseAttributeValue } from "@/lib/sheet/hp-rules";
 import {
   cycleSkillTone,
   formatMod,
@@ -9,6 +9,7 @@ import {
   skillTone,
   skillTotal,
 } from "@/lib/sheet/skills";
+import { attributeSkillPool, tempForAttribute, usesBaseAttributeSkills } from "@/lib/sheet/sheet-play";
 import { cn } from "@/lib/utils";
 import { EditableNumber } from "./editable";
 
@@ -23,18 +24,23 @@ export function SkillLedger({
   editing: boolean;
   onPatch: (updater: (current: Character) => Character) => void;
 }) {
-  const marks = resolvePartMarks(character.parts, character.hp.current, character.hp.max, character.partMarks, character);
+  const newSkills = usesBaseAttributeSkills(character);
   const groups = character.attributes.map((attr) => {
     const skillName = attr.skillName || attr.name;
-    const shown = effectiveSkill(attr.skillName, attr.skillValue, penalty) + woundSkillDelta(attr.skillName, marks);
+    const gearTemp = newSkills ? tempForAttribute(character, skillName) : 0;
+    const legacy = newSkills ? 0 : penalty;
+    const temp = newSkills ? gearTemp : armorAffectsSkill(skillName) ? legacy : 0;
+    const shown = attributeSkillPool(character, attr, legacy);
     const burst = breakPenaltyFor(skillLabel(skillName), character.stressBreaks);
     return {
       key: skillName,
       title: attr.name,
       skill: skillLabel(skillName),
       base: attr.skillValue,
+      attrBase: baseAttributeValue(attr),
       value: shown + burst,
       burst,
+      temp,
       tone: skillTone(skillName, character),
       specs: attr.specialties.map((s) => {
         const tone = skillTone(s, character);
@@ -58,6 +64,7 @@ export function SkillLedger({
       {editing ? <p className="mb-2 text-sm leading-relaxed text-muted">點技能切換：平常、專長 +3、弱點 −3。弱點可以有多個。數字是基礎值。</p> : null}
       {groups.map((group) => {
         const mod = formatMod(group.tone);
+        const tempChip = group.temp ? formatPenalty(group.temp) : "";
         return (
           <section key={group.key} className="skill-ledger-group">
             <div className={cn("skill-ledger-attr", group.tone === "strong" && "is-strong", group.tone === "weak" && "is-weak")}>
@@ -67,6 +74,7 @@ export function SkillLedger({
               </button>
               <p className="skill-ledger-value">
                 {mod ? <span className="skill-ledger-mod">{mod}</span> : null}
+                {tempChip ? <span className="skill-ledger-mod">{tempChip}</span> : null}
                 {group.burst < 0 ? <span className="skill-ledger-mod">爆{group.burst}</span> : null}
                 {editing ? (
                   <EditableNumber
@@ -82,7 +90,7 @@ export function SkillLedger({
                     }
                   />
                 ) : (
-                  group.value
+                  newSkills ? group.attrBase : group.value
                 )}
               </p>
             </div>
@@ -101,6 +109,7 @@ export function SkillLedger({
                       <p className="skill-ledger-name">{row.name}</p>
                       <p className="skill-ledger-value">
                         {specMod ? <span className="skill-ledger-mod">{specMod}</span> : null}
+                        {tempChip ? <span className="skill-ledger-mod">{tempChip}</span> : null}
                         {row.burst < 0 ? <span className="skill-ledger-mod">爆{row.burst}</span> : null}
                         {row.adv ? <span className="skill-ledger-mod">優</span> : null}
                         {row.value}

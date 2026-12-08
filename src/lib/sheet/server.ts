@@ -39,7 +39,9 @@ import { loadPlaySnapshots, savePlaySnapshot, clearPlaySnapshots, clearAllPlaySn
 import { listGraveIds } from "./grave.ts";
 import { ADMIN_PIN } from "../admin-gate.ts";
 import { readGameRules } from "./rules.ts";
-import { partsForCharacter } from "./vitals.ts";
+import { partsForCharacter, sealBatch1Vitals } from "./vitals.ts";
+import { stampAttributeScores } from "./hp-rules.ts";
+import { starterGear } from "./sheet-play.ts";
 import { fetchGvizGrid, listCharacterSheetTabs, listSheetTabs } from "./gviz.ts";
 import { APPS_SCRIPT_SOURCE } from "./apps-script.ts";
 import { diffUpdates, isPortraitUpdate, livePlayUpdates, mergeUpdates, resourceUpdate, type SheetUpdate } from "./write.ts";
@@ -1033,7 +1035,18 @@ async function listImportTabs() {
 }
 
 export const importHubSheetFn = createServerFn({ method: "POST" })
-  .validator(z.object({ name: z.string().min(1).max(80) }))
+  .validator(z.object({
+    name: z.string().min(1).max(80),
+    hpRules: z.literal("batch1").optional(),
+    attributeScores: z.object({
+      體術: z.number().int().min(0).max(12).optional(),
+      靈巧: z.number().int().min(0).max(12).optional(),
+      感知: z.number().int().min(0).max(12).optional(),
+      社交: z.number().int().min(0).max(12).optional(),
+      知識: z.number().int().min(0).max(12).optional(),
+      精神: z.number().int().min(0).max(12).optional(),
+    }).optional(),
+  }))
   .handler(async ({ data }) => {
     await ensureHubLoaded();
     const want = data.name.trim().toLowerCase();
@@ -1052,7 +1065,12 @@ export const importHubSheetFn = createServerFn({ method: "POST" })
       nativeStressMax: parsed.stress.max,
       nativeEnergyMax: parsed.energy.max,
     };
-    writeHubCharacter(next, "sheet", at);
+    const written = writeHubCharacter(next, "sheet", at);
+    if (!prev && data.hpRules === "batch1") {
+      const scored = stampAttributeScores(written, data.attributeScores);
+      const sealed = sealBatch1Vitals(scored);
+      writeHubCharacter({ ...sealed, gear: sealed.gear ?? starterGear() }, "play", at + 1, { replaceCard: true });
+    }
     await flushHub();
     await persistImportedHub();
     return { id: next.tabId, name: next.name || next.tabId };

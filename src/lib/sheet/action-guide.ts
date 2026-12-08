@@ -9,7 +9,7 @@ export const ACTION_GUIDE: ActionGuideGroup[] = [
       { name: "近戰格鬥", about: "用拳頭、刀或近身武器打。" },
       { name: "運動/推拉", about: "跑、跳、搬，或把東西推開。" },
       { name: "擒抱/控制", about: "抓住人，或把人按住不讓動。" },
-      { name: "防禦/承受", about: "挨打、擋下、硬撐過去。" },
+      { name: "耐力/承受", about: "瀕死、撞擊、疲勞和惡劣環境。不拿來格擋，也不改變最大生命。" },
     ],
   },
   {

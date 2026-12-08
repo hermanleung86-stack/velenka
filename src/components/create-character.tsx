@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { JobBar, useJobProgress } from "@/components/job-bar";
 import { pushFromBrowser, spawnSheetFromBrowser } from "@/lib/sheet/client-sync";
 import { applyLifeDefaults, draftSheetUpdates, type CharacterDraft } from "@/lib/sheet/character-draft";
+import { ATTR_NAMES, assignmentFits, formatAssignment, parseAssignment, poolFor, remainingValues } from "@/lib/sheet/hp-rules";
 import { getCreationFlowFn, setCreationFlowFn, type CreationFlow, type FlowChoice, type FlowStep } from "@/lib/sheet/creation-flow";
 import { backgroundSamples } from "@/lib/sheet/bio-samples";
 import { readWebhook } from "@/lib/sheet/overlay";
@@ -54,7 +55,6 @@ function visibleSteps(steps: FlowStep[], answers: Record<string, string>) {
     if (item.id === "affiliation" && hasSeries) return false;
     if (item.id === "caster" && (answers.series === "術士學生" || answers.series === "術士學院")) return false;
     if (item.id === "boon" && mage) return false;
-    if (item.id === "attr3" && mage) return false;
     return true;
   });
   const bio = filtered.find((item) => item.id === "bio");
@@ -157,6 +157,10 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         if (next === "術士學生" || next === "術士學院") updated.caster = "是";
         else if (current.series === "術士學生" || current.series === "術士學院") updated.caster = "";
       }
+      if (step.id === "series" || step.id === "caster") {
+        const mage = isMage(updated);
+        if (!assignmentFits(parseAssignment(updated.attrs ?? ""), mage)) updated.attrs = "";
+      }
       return updated;
     });
   }
@@ -202,6 +206,12 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         }
       }
       const mage = isMage(answers);
+      const scores = parseAssignment(answers.attrs ?? "");
+      if (!assignmentFits(scores, mage)) {
+        toast.error("六項能力要剛好用完這組數字");
+        setBusy(false);
+        return;
+      }
       const personality = splitPicks(answers.traits ?? "").map((item) => (item === "其他" ? (answers.traitNote ?? "").trim() : item));
       const draft: CharacterDraft = applyLifeDefaults({
         sheetName: sheet,
@@ -218,9 +228,8 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         wealth: "",
         bio: answers.bio ?? "",
         traits: [...(mage ? [] : [answers.boon ?? ""]), ...personality].map((item) => item.trim()).filter(Boolean).slice(0, 4),
-        attributes: (mage ? [answers.attr1, answers.attr2] : [answers.attr1, answers.attr2, answers.attr3])
-          .map((item) => item?.trim() ?? "")
-          .filter(Boolean),
+        attributes: [...ATTR_NAMES],
+        attributeScores: scores,
         bestSkills: [answers.skill1, answers.skill2].map((item) => item?.trim() ?? "").filter(Boolean),
         worstSkill: (answers.weak ?? "").trim(),
       });
@@ -229,6 +238,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         name: draft.sheetName,
         updates,
         attributes: draft.attributes,
+        attributeScores: scores,
         bestSkills: draft.bestSkills,
         worstSkill: draft.worstSkill,
       });
@@ -250,7 +260,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         }
       }
       try {
-        const added = await importHubSheetFn({ data: { name: draft.sheetName } });
+        const added = await importHubSheetFn({ data: { name: draft.sheetName, hpRules: "batch1", attributeScores: scores } });
         await claimOwnSheetFn({ data: { id: draft.sheetName } }).catch(() => undefined);
         void queryClient.invalidateQueries({ queryKey: ["roster"] });
         void queryClient.invalidateQueries({ queryKey: ["account"] });
@@ -317,7 +327,9 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
           ? Boolean(answers.physique) && (answers.physique !== "其他" || Boolean(answers.physiqueNote?.trim()))
           : step.id === "traits"
             ? traitPicks.length === 2 && traitNoteOk
-            : step.id === "skill1"
+            : step.id === "attrs"
+              ? assignmentFits(parseAssignment(answers.attrs ?? ""), isMage(answers))
+              : step.id === "skill1"
               ? skillPicks.length === 2
               : Boolean(value.trim());
   function patchStep(id: string, part: Partial<FlowStep>) {
@@ -418,6 +430,8 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
               onToggle={(label) => toggleLimited("traits", label, 2)}
               onNote={(next) => setAnswers((current) => ({ ...current, traitNote: next }))}
             />
+          ) : step.id === "attrs" ? (
+            <AttributeAssign mage={isMage(answers)} raw={answers.attrs ?? ""} onChange={(next) => setAnswers((current) => ({ ...current, attrs: next }))} />
           ) : step.id === "skill1" || step.id === "weak" ? (
             <div className="mt-4">
               <p className="text-xs text-muted">{step.id === "skill1" ? "請選擇兩個" : "請選擇一個"}</p>
@@ -655,6 +669,41 @@ function TraitGrid({
   );
 }
 
+function AttributeAssign({ mage, raw, onChange }: { mage: boolean; raw: string; onChange: (next: string) => void }) {
+  const scores = parseAssignment(raw);
+  const pool = poolFor(mage);
+  return (
+    <div className="mt-4 space-y-3">
+      <p className="text-xs text-muted">這組數字是 {pool.join("、")}。每個數字用一次。</p>
+      {ATTR_NAMES.map((name) => {
+        const options = remainingValues(mage, scores, name);
+        const current = scores[name];
+        const picked = options.findIndex((value) => value === current);
+        return (
+          <div key={name}>
+            <p className="text-xs text-muted">{name}</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {options.map((value, index) => {
+                const on = index === picked;
+                return (
+                  <button
+                    key={`${name}-${value}-${index}`}
+                    type="button"
+                    onClick={() => onChange(formatAssignment({ ...scores, [name]: value }))}
+                    className={on ? "h-10 min-w-10 rounded-[var(--radius-sm)] border border-fg bg-elevated px-3 text-sm" : "h-10 min-w-10 rounded-[var(--radius-sm)] border border-border px-3 text-sm"}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function TraitChip({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
     <button type="button" onClick={onToggle} className={on ? "rounded-[var(--radius-sm)] border border-fg bg-elevated px-1 py-2 text-center text-sm" : "rounded-[var(--radius-sm)] border border-border px-1 py-2 text-center text-sm"}>
@@ -676,6 +725,10 @@ function shownAnswer(id: string, answers: Record<string, string>) {
       .join("，") || "—";
   }
   if (id === "skill1") return [answers.skill1, answers.skill2].filter(Boolean).join("，") || "—";
+  if (id === "attrs") {
+    const scores = parseAssignment(answers.attrs ?? "");
+    return ATTR_NAMES.map((name) => `${name} ${scores[name] ?? "—"}`).join("，");
+  }
   return answers[id]?.trim() || "—";
 }
 
