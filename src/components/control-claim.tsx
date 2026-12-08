@@ -44,6 +44,7 @@ export function ControlClaim() {
   const { user } = useCurrentUserState();
   const { on, clerk } = useGmEdit();
   if (!tabId || !ready) return null;
+  if (tabId.startsWith("sheetlab-")) return null;
   if (on) return <span className="mr-3 text-xs text-muted">GM 編輯已開</span>;
   if (clerk) return <span className="mr-3 text-xs text-muted">後台還沒打開編輯</span>;
   if (!user) {

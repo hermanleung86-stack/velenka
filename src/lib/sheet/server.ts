@@ -842,6 +842,12 @@ export const loadPartyLiveFn = createServerFn({ method: "GET" }).handler(
 export const loadCharacterFn = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string().min(1).max(80) }))
   .handler(async ({ data }): Promise<Character> => {
+    if (data.id.trim().startsWith("sheetlab-")) {
+      const { loadSheetForPage } = await import("./sheet-lab-store.ts");
+      const card = await loadSheetForPage(data.id.trim());
+      if (!card) throw new Error("找不到測試角色");
+      return ensureCharacter(card);
+    }
     try {
       const live = await resolveCharacter(data.id.trim());
       return ensureCharacter(live);
@@ -1522,6 +1528,16 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
+    if (data.id.trim().startsWith("sheetlab-")) {
+      const { loadSheetForPage } = await import("./sheet-lab-store.ts");
+      const card = await loadSheetForPage(data.id.trim());
+      return {
+        character: card ?? (data.character as Character),
+        sheetWritten: false,
+        wrote: 0,
+        denied: true as const,
+      };
+    }
     await ensureHubLoaded();
     await hydrateControl();
     const parsed = await resolveCharacter(data.id.trim());

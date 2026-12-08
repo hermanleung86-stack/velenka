@@ -17,7 +17,8 @@ import {
   type EquipCatalog,
 } from "@/lib/sheet/catalog";
 import { loadCatalog } from "@/lib/sheet/server";
-import { gearTemps, weaponById } from "@/lib/sheet/gear";
+import { PlayGear, commitLocalGear } from "./play-gear";
+import { skillAdjust, type SheetAction } from "@/lib/sheet/sheet-play";
 import { ChipEditor, EditableText } from "./editable";
 
 type PickerKind = "weapon" | "armor" | "item";
@@ -42,12 +43,14 @@ export function GearTab({
   locked = false,
   onPatch,
   onGear,
+  onLab,
 }: {
   character: Character;
   editing: boolean;
   locked?: boolean;
   onPatch: (updater: (c: Character) => Character) => void;
   onGear: (updater: (c: Character) => Character) => void;
+  onLab?: (action: SheetAction) => Promise<{ error?: string } | void> | { error?: string } | void;
 }) {
   const catalog = useQuery({
     queryKey: ["equip-catalog"],
@@ -96,25 +99,16 @@ export function GearTab({
     change((c) => ({ ...c, items: [...c.items, label].slice(0, 40) }));
   }
 
-  const penalty = armorPenalty(character.armors);
+  const penalty = character.gear ? skillAdjust(character).body : armorPenalty(character.armors);
   const armorSlots = normalizeArmorSlots(character.armors);
 
   return (
     <section className="stagger-in space-y-4 px-4 pt-4">
-      {character.gear ? (
-        <article className="slip px-3 py-2">
-          <p className="kicker">新裝備模型</p>
-          <p className="mt-1 text-sm leading-relaxed">
-            體術／靈巧 Temp {gearTemps(character.gear).body}。這列用和戰鬥同一套算法，不加進舊護甲懲罰，也不改最大生命。
-            {character.gear.hands.map((row) => weaponById(row.templateId)?.name).filter(Boolean).join("、") || "手上沒有新武器"}。
-          </p>
-        </article>
-      ) : null}
       <div className="grid grid-cols-2 gap-2">
         <div className="slip px-3 py-2">
           <p className="kicker">總護甲</p>
           <p className="mt-1 font-serif text-2xl tabular-nums leading-none">
-            {character.armor}
+            {character.gear ? (character.gear.armor?.equipped ? character.gear.armor.ap : 0) : character.armor}
           </p>
         </div>
         <div className="slip px-3 py-2">
@@ -130,7 +124,21 @@ export function GearTab({
           </p>
         </div>
       </div>
+      {character.gear ? (
+        <PlayGear
+          character={character}
+          locked={locked}
+          onCommit={(action) => {
+            if (onLab) return onLab(action);
+            const result = commitLocalGear(character, action);
+            if ("error" in result) return result;
+            change(() => result.character);
+          }}
+        />
+      ) : null}
 
+      {character.gear ? null : (
+      <>
       <h2 className="flex items-center gap-2 text-sm tracking-wide text-subtle">
         <Swords className="size-3.5" /> 武器
       </h2>
@@ -413,6 +421,8 @@ export function GearTab({
         />
       )}
 
+      </>
+      )}
       {picker && (
         <CatalogPicker
           kind={picker.kind}

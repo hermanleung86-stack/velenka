@@ -60,15 +60,20 @@ export function remainingValues(mage: boolean, scores: Partial<Record<string, nu
   return left;
 }
 
-/** Column C on the 體術 row. Ignores armor, wounds, and skillValue training. */
-export function baseBodyValue(character: Character) {
-  const row = (character.attributes ?? []).find((item) => item.skillName.trim() === "體術" || item.name.trim() === "體術");
+/** Attribute column. Not skill training, not armor Temp. HP and the skill header share this. */
+export function baseAttributeValue(row: { value?: number; skillValue?: number } | null | undefined) {
   if (!row) return 0;
   const base = Math.round(Number(row.value));
   if (Number.isFinite(base) && base > 0) return base;
   const skill = Math.round(Number(row.skillValue));
   if ((!Number.isFinite(base) || base <= 0) && Number.isFinite(skill) && skill > 0) return skill;
   return Number.isFinite(base) ? Math.max(0, base) : 0;
+}
+
+/** Column C on the 體術 row. Ignores armor, wounds, and skillValue training. */
+export function baseBodyValue(character: Character) {
+  const row = (character.attributes ?? []).find((item) => item.skillName.trim() === "體術" || item.name.trim() === "體術");
+  return baseAttributeValue(row);
 }
 
 export function totalHpFromBody(body: number) {

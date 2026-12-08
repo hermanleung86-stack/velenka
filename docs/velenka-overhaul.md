@@ -35,6 +35,19 @@
 
 結算仍走 `previewFight` 和 `commitFight`。預覽不寫檔。確認用同一結算 ID，版本不符就整筆取消。
 
+## 規則 Batch 3.6
+
+分支 `dev/rules-batch-3-6`。沒有合併 `main`，沒有部署，沒有改正式資料庫，也沒有改正式角色。
+
+原有角色卡路由 `/c/$id` 接上 Batch 1 的平行 HP 和 Batch 2 的武器、護甲、盾、背包。沒有改版面。紙娃娃和部位加減都還在。Encounter Lab 和 Combat Desk 仍是獨立測試頁，玩家不用先建場或輸入骰值。
+
+- 總生命 = 6 + 基本體術。六個部位用 `partMaxFromBody`，分開顯示，不是總和。減號打開傷害窗。普通傷害走 `recordedHarm`（同一套 `strike`）。直接傷害只走 `applyHpDamage`，不扣耐久。加號只加該部位 1 點，不改總生命。
+- 有新裝備欄，或生命公式已是 3 時，24 項技能從屬性基本值加 Temp（只限體術、靈巧），再加強項或弱點。不再讀 skillValue。舊卡仍用 skillValue 加舊護甲懲罰。先攻等於閃避／反應這個數，不再用舊先攻欄加靈巧懲罰。移動力顯示已確認的 1 Zone，不受靈巧加減。跳躍沒有已確認的新公式，新卡只顯示原欄，不套舊傷勢。
+- 新裝備單據只顯示新武器、護甲、盾和背包。舊武器骰和舊裝備操作留在資料裡，不畫在這張單據上。護甲列已分配和剩餘 AP。耐久按既有比例上色，0 顯示失效。
+- 隔離測試卡 `sheetlab-lin` 存在 `.data/sheet-lab.json`。首頁「規則測試卡」可直接打開。建議表在 `docs/sheet-lab.sql`，未執行，也不在 `migrations/`。
+- 測試主人憑證只放在瀏覽器 `sessionStorage`，只對這個隔離 id 有效。正式 `updateCharacterFn` 對 `sheetlab-` 直接拒絕，不寫正式資料。
+
+
 
 
 ## 已完成

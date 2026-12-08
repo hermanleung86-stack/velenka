@@ -1,0 +1,134 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { ARMOR_TABLE, SHIELDS, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
+import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
+import type { Character } from "@/lib/sheet/types";
+import { cn } from "@/lib/utils";
+
+function newId(prefix: string) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function durabilityTone(current: number, max: number | null) {
+  if (max == null || max <= 0) return "";
+  if (current <= 0) return "text-weak-fg";
+  const ratio = current / max;
+  if (ratio > 0.5) return "";
+  if (ratio > 0.25) return "text-[#a88420]";
+  return "text-weak-fg";
+}
+
+export function PlayGear({
+  character,
+  locked,
+  onCommit,
+}: {
+  character: Character;
+  locked?: boolean;
+  onCommit: (action: SheetAction) => Promise<{ error?: string } | void> | { error?: string } | void;
+}) {
+  const gear = character.gear;
+  const [groups, setGroups] = useState<ArmorGroups | null>(null);
+  if (!gear) return null;
+  const shown = groups ?? gear.armor?.groups ?? { head: 0, torso: 0, hands: 0, feet: 0 };
+  const slots = packLine(gear);
+  const groupLabel = { head: "頭", torso: "軀幹", hands: "雙手", feet: "雙腳" } as const;
+  const armor = gear.armor;
+  const shield = gear.shield;
+  const used = shown.head + shown.torso + shown.hands + shown.feet;
+  const armorMax = armor ? qualityMaxDurability(armor.quality) : null;
+  const left = (armor?.ap ?? 0) - used;
+
+  async function run(action: SheetAction) {
+    if (locked) {
+      toast.error("只有這個角色的主人或 GM 能改");
+      return;
+    }
+    const result = await onCommit(action);
+    if (result && "error" in result && result.error) toast.error(result.error);
+    else setGroups(null);
+  }
+
+  function step(key: keyof ArmorGroups, delta: number) {
+    setGroups((current) => {
+      const base = current ?? gear?.armor?.groups ?? { head: 0, torso: 0, hands: 0, feet: 0 };
+      return { ...base, [key]: Math.max(0, base[key] + delta) };
+    });
+  }
+
+  return (
+    <div className="space-y-3">
+      <h2 className="text-sm tracking-wide text-subtle">武器</h2>
+      {gear.hands.map((row) => {
+        const template = weaponById(row.templateId);
+        const dead = template?.kind !== "unarmed" && row.durability <= 0;
+        const max = template?.kind === "unarmed" ? null : qualityMaxDurability(row.quality);
+        const tone = durabilityTone(row.durability, max);
+        return (
+          <article key={row.id} className="slip">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className={cn("font-serif text-base", dead && "text-weak-fg")}>{template?.name ?? row.templateId}{dead ? " · 失效" : ""}</h3>
+              {template?.kind === "unarmed" ? <p className="text-sm tabular-nums text-muted">耐久 —</p> : (
+                <p className={cn("flex items-center gap-1 text-sm tabular-nums", tone)}>
+                  <span>耐久 {row.durability}{max != null ? `/${max}` : ""}</span>
+                  <button type="button" aria-label={`扣${template?.name ?? "武器"}耐久`} disabled={locked || dead} onClick={() => void run({ kind: "wear", id: newId("wear"), handId: row.id })} className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] bg-elevated text-fg disabled:text-subtle">−</button>
+                </p>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              傷害 {template?.damage ?? "—"} · 破甲 {template?.pierce ?? 0} · 距離 {template?.zone ?? "—"} · 攻擊 {template?.attacks ?? 1}
+            </p>
+          </article>
+        );
+      })}
+      <h2 className="text-sm tracking-wide text-subtle">護甲</h2>
+      {armor ? (
+        <article className="slip">
+          <p className="font-serif text-base">AP {armor.ap} · {armor.equipped ? "穿上" : "卸下"} · <span className={durabilityTone(armor.durability, armorMax)}>耐久 {armor.durability}{armorMax != null ? `/${armorMax}` : ""}{armor.durability <= 0 ? " · 失效" : ""}</span></p>
+          <div className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
+            {(["head", "torso", "hands", "feet"] as const).map((key) => (
+              <div key={key}>
+                <p>{groupLabel[key]}</p>
+                <div className="mt-1 flex items-center justify-center gap-1">
+                  <button type="button" aria-label={`減少${groupLabel[key]}護甲`} onClick={() => step(key, -1)} className="flex size-8 items-center justify-center bg-elevated">−</button>
+                  <p className="w-4 font-serif text-base tabular-nums">{shown[key]}</p>
+                  <button type="button" aria-label={`增加${groupLabel[key]}護甲`} onClick={() => step(key, 1)} className="flex size-8 items-center justify-center bg-elevated">+</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className={cn("mt-2 text-sm tabular-nums", left < 0 && "text-weak-fg")}>已分配 {used} · 剩餘 {left}</p>
+          <button type="button" aria-label="確認護甲分配" disabled={locked} onClick={() => void run({ kind: "allocate", id: newId("alloc"), groups: shown })} className="mt-2 h-8 w-full rounded-[var(--radius-sm)] bg-elevated text-sm">確認分配</button>
+          <label className="mt-2 block text-xs text-muted">護甲
+            <select aria-label="換成護甲" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value={armor.ap} onChange={(event) => void run({ kind: "armor", id: newId("armor"), ap: Number(event.target.value) })}>
+              {ARMOR_TABLE.map((row) => <option key={row.ap} value={row.ap}>AP {row.ap} · {row.temp}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} className="mt-2 h-8 w-full text-sm text-muted">{armor.equipped ? "卸下護甲" : "穿上護甲"}</button>
+        </article>
+      ) : <p className="text-sm text-muted">沒有護甲。</p>}
+      <h2 className="text-sm tracking-wide text-subtle">盾牌</h2>
+      {shield ? (
+        <article className="slip">
+          <div className="flex items-center justify-between gap-2">
+            <p className={cn("font-serif text-base", durabilityTone(shield.durability, SHIELDS[shield.size].durability))}>{shieldSizeLabel(shield.size)} · 耐久 {shield.durability}/{SHIELDS[shield.size].durability}{shield.durability <= 0 ? " · 失效" : ""}</p>
+            <button type="button" aria-label="切換持盾" onClick={() => void run({ kind: "equip", id: newId("sh"), piece: "shield", equipped: !shield.equipped })} className="h-8 shrink-0 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm text-fg">{shield.equipped ? "卸下" : "持盾"}</button>
+          </div>
+        </article>
+      ) : <p className="text-sm text-muted">沒有盾。</p>}
+      <h2 className="text-sm tracking-wide text-subtle">背包</h2>
+      <article className="slip">
+        <p className="font-serif text-base tabular-nums">{slots.used}/{slots.max}</p>
+        <ul className="mt-1 space-y-1 text-sm">
+          {gear.pack.map((item) => (
+            <li key={item.id}>{item.name} · {item.slots == null ? "—" : item.slots} · {item.ownership === "issued" ? "組織配發" : "私人"}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  );
+}
+
+export function commitLocalGear(character: Character, action: SheetAction) {
+  return applySheetAction(character, action, {});
+}

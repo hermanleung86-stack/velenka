@@ -8,3 +8,4 @@ dist
 .env
 .env.*
 .data/encounter-lab.json
+.data/sheet-lab.json

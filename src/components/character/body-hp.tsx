@@ -1802,6 +1802,10 @@ export function BodyHp({
   portrait: _portrait = "",
   ownedLooks = [],
   blockedLooks = [],
+  parallelTotal,
+  partAp,
+  onMinus,
+  onPlus,
 }: {
   hp: Resource;
   parts?: BodyParts;
@@ -1839,10 +1843,18 @@ export function BodyHp({
   portrait?: string;
   ownedLooks?: string[];
   blockedLooks?: string[];
+  parallelTotal?: { current: number; max: number };
+  partAp?: Partial<Record<BodyPartId, number>>;
+  onMinus?: (id: BodyPartId) => void;
+  onPlus?: (id: BodyPartId) => void;
 }) {
   const caps = givenCaps ?? partMaxes(hp.max);
   const pool = sumParts(caps);
-  const shown = givenCaps ? alignToCaps(parts, hp.current, caps) : alignParts(parts, hp.current, hp.max);
+  const shown = parallelTotal
+    ? Object.fromEntries(PART_IDS.map((id) => [id, Math.min(caps[id], Math.max(0, Math.round(parts?.[id] ?? caps[id])))])) as BodyParts
+    : givenCaps
+      ? alignToCaps(parts, hp.current, caps)
+      : alignParts(parts, hp.current, hp.max);
   const live = normalizeMarks(
     Object.fromEntries(PART_IDS.map((id) => [id, markForPart(id, shown[id], caps[id])])),
   );
@@ -1937,7 +1949,9 @@ export function BodyHp({
   const danceOn = openList.some((item) => item.id === dance) ? dance : "";
   const playing = danceOn ? [danceOn] : idles;
   const wear = fxHp ? wearOf(shown, caps) : wearOf(caps, caps);
-  const hpRatio = pool > 0 ? sumParts(shown) / pool : 1;
+  const hpRatio = parallelTotal
+    ? parallelTotal.max > 0 ? parallelTotal.current / parallelTotal.max : 1
+    : pool > 0 ? sumParts(shown) / pool : 1;
   const stance = !fxHp ? "ok" : hpRatio <= 0 ? "down" : hpRatio <= 0.5 ? "hurt" : "ok";
   const stressMax = Math.max(0, Math.round(stress?.max ?? 0));
   const stressNow = Math.max(0, Math.round(stress?.current ?? 0));
@@ -1953,12 +1967,12 @@ export function BodyHp({
   return (
     <div className="slip">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-xs font-medium tracking-wide text-muted">生命 · 部位</span>
+        <span className="text-xs font-medium tracking-wide text-muted">{parallelTotal ? "生命" : "生命 · 部位"}</span>
         <span className="flex items-center gap-3 font-serif text-xl tabular-nums leading-none">
-          <span className="text-base" title="護甲">🛡️ {armor}</span>
+          {parallelTotal ? null : <span className="text-base" title="護甲">🛡️ {armor}</span>}
           <span>
-            {sumParts(shown)}
-            <span className="text-sm text-subtle">/{pool}</span>
+            {parallelTotal ? parallelTotal.current : sumParts(shown)}
+            <span className="text-sm text-subtle">/{parallelTotal ? parallelTotal.max : pool}</span>
           </span>
         </span>
       </div>
@@ -2190,21 +2204,22 @@ export function BodyHp({
               <button
                 type="button"
                 aria-label={`減少${PART_LABEL[id]}`}
-                disabled={locked || shown[id] <= 0}
-                onClick={() => bump(id, -1)}
+                disabled={locked || (!onMinus && shown[id] <= 0)}
+                onClick={() => (onMinus ? onMinus(id) : bump(id, -1))}
                 className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] bg-surface disabled:text-subtle"
               >
                 <Minus className="size-3.5" />
               </button>
-              <span className="w-10 text-center font-serif text-sm tabular-nums">
+              <span className="min-w-10 text-center font-serif text-sm tabular-nums leading-none">
                 {shown[id]}
                 <span className="text-[10px] text-subtle">/{caps[id]}</span>
+                {partAp ? <span className="ml-1 text-[10px] text-muted">AP{partAp[id] ?? 0}</span> : null}
               </span>
               <button
                 type="button"
                 aria-label={`增加${PART_LABEL[id]}`}
                 disabled={locked || shown[id] >= caps[id]}
-                onClick={() => bump(id, 1)}
+                onClick={() => (onPlus ? onPlus(id) : bump(id, 1))}
                 className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] bg-surface disabled:text-subtle"
               >
                 <Plus className="size-3.5" />

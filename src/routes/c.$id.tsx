@@ -16,6 +16,8 @@ import {
 } from "@/lib/sheet/server";
 import type { Character, StatField } from "@/lib/sheet/types";
 import { applyStat, ensureCharacter } from "@/lib/sheet/parse";
+import { commitSheetLabFn, sheetLabAccessFn } from "@/lib/sheet/sheet-lab-api";
+import type { SheetAction } from "@/lib/sheet/sheet-play";
 import { withArmorTotal } from "@/lib/sheet/catalog";
 import { readWebhook } from "@/lib/sheet/overlay";
 import { readPilotId } from "@/lib/control/pilot";
@@ -71,7 +73,19 @@ function CharacterPage() {
   const statBusy = useRef(0);
   const appliedSeq = useRef(0);
   useControl();
-  const liveTick = useLiveInterval(PLAY_SYNC_MS, draft === null);
+  const lab = id.startsWith("sheetlab-");
+  const access = useQuery({
+    queryKey: ["sheet-lab-access", id],
+    queryFn: () => {
+      if (lab) window.sessionStorage.setItem("velenka-sheet-lab", "lab-sheet-owner");
+      return sheetLabAccessFn({
+        data: { id, ticket: window.sessionStorage.getItem("velenka-sheet-lab") ?? "" },
+      });
+    },
+    enabled: lab,
+  });
+  const revRef = useRef(0);
+  const liveTick = useLiveInterval(PLAY_SYNC_MS, draft === null && !lab);
 
   const query = useQuery({
     queryKey: ["character", id],
@@ -80,6 +94,12 @@ function CharacterPage() {
         await loadCharacterFn({ data: { id } }),
       );
       const local = queryClient.getQueryData<Character>(["character", id]);
+      if (lab) {
+        const localRev = Number((local as { sheetLabRev?: number } | undefined)?.sheetLabRev) || 0;
+        const remoteRev = Number((remote as { sheetLabRev?: number }).sheetLabRev) || 0;
+        if (local && localRev > remoteRev) return local;
+        return remote;
+      }
       if (!local) return remote;
       if (
         (Number(remote.sheetPulledAt) || 0) < (Number(local.sheetPulledAt) || 0)
@@ -124,13 +144,18 @@ function CharacterPage() {
     placeholderData: (prev) => prev ?? ensureCharacter(initial),
     staleTime: 0,
     refetchOnMount: "always",
-    refetchInterval: draft === null ? liveTick : false,
-    refetchIntervalInBackground: false,
+    refetchInterval: lab ? 1000 : draft === null ? liveTick : false,
+    refetchIntervalInBackground: lab,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     gcTime: 30 * 60 * 1000,
   });
   latest.current = draft ?? query.data ?? null;
+  useEffect(() => {
+    const fromCard = Number((query.data as { sheetLabRev?: number } | undefined)?.sheetLabRev) || 0;
+    const fromAccess = access.data?.rev ?? 0;
+    revRef.current = Math.max(revRef.current, fromCard, fromAccess);
+  }, [access.data, query.data]);
   const rules = useGameRules();
   const openedFor = useRef("");
   const editPaused = useRef(false);
@@ -139,11 +164,11 @@ function CharacterPage() {
     openedFor.current = "";
   }, [id]);
   useEffect(() => {
-    if (!rules.data?.gmEdit || !isAdminUnlocked() || !query.data) return;
+    if (lab || !rules.data?.gmEdit || !isAdminUnlocked() || !query.data) return;
     if (editPaused.current || openedFor.current === id) return;
     openedFor.current = id;
     setDraft((current) => current ?? query.data);
-  }, [id, rules.data?.gmEdit, query.data]);
+  }, [lab, id, rules.data?.gmEdit, query.data]);
 
   const mutate = useMutation({
     mutationFn: async (change: { field: StatField; value: number; seq: number }) => {
@@ -437,6 +462,20 @@ function CharacterPage() {
         onZoom={(dataUrl: string) => zoom.mutate(dataUrl)}
         onMotion={(dataUrl: string) => motion.mutate(dataUrl)}
         footer={draft ? undefined : <PartyStrip selfId={id} selfCharacter={character} />}
+        labMine={Boolean(access.data?.mine)}
+        onLab={lab ? async (action: SheetAction) => {
+          const result = await commitSheetLabFn({
+            data: { id, rev: revRef.current, action, ticket: window.sessionStorage.getItem("velenka-sheet-lab") ?? "" },
+          });
+          if (typeof result.rev === "number") revRef.current = Math.max(revRef.current, result.rev);
+          if (result.character) {
+            const next = ensureCharacter(result.character);
+            queryClient.setQueryData(["character", id], next);
+            setDraft((current) => (current ? next : current));
+          }
+          if (result.error) toast.error(result.error);
+          return result;
+        } : undefined}
       />
     </>
   );

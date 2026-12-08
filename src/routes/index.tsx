@@ -338,6 +338,18 @@ function Home() {
         ) : null}
       </header>
 
+      <Link
+        to="/c/$id"
+        params={{ id: "sheetlab-lin" }}
+        className="mt-4 flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-3"
+      >
+        <span>
+          <span className="block font-serif text-base">規則測試卡</span>
+          <span className="mt-0.5 block text-xs text-muted">林測</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-muted" />
+      </Link>
+
       <form
         className="relative mt-4"
         onSubmit={(event) => {

@@ -542,6 +542,46 @@ function strike(
   return { hp: dealt.hp, parts: dealt.parts, trauma, actual, raw, shield, ap, pierce: pierceValue, effectiveAp };
 }
 
+/** Sheet recording uses the same strike. No dice, no target, no turn budget. */
+export function recordedHarm(input: {
+  damage: number;
+  pierce: number;
+  part: PartKey;
+  block: boolean;
+  hp: { current: number; max: number };
+  parts: TestFighter["parts"];
+  gear: GearLoadout | null;
+}) {
+  const gear = input.gear ? structuredClone(input.gear) : null;
+  const hp = { current: input.hp.current, max: input.hp.max };
+  const parts = { ...input.parts };
+  if (!Number.isFinite(input.damage) || input.damage < 1) {
+    return { ok: false as const, note: "傷害至少是 1。", hp, parts, gear, raw: 0, shield: 0, ap: 0, pierce: 0, effectiveAp: 0, actual: 0 };
+  }
+  if (input.block) {
+    if (!gear?.shield?.equipped) {
+      return { ok: false as const, note: "沒有持盾，不能 Block。", hp, parts, gear, raw: 0, shield: 0, ap: 0, pierce: 0, effectiveAp: 0, actual: 0 };
+    }
+    if (gear.shield.durability <= 0) {
+      return { ok: false as const, note: "盾牌耐久是 0，不能 Block。", hp, parts, gear, raw: 0, shield: 0, ap: 0, pierce: 0, effectiveAp: 0, actual: 0 };
+    }
+  }
+  const dealt = strike(input.damage, input.pierce, input.part, gear, hp, parts, input.block);
+  return {
+    ok: true as const,
+    note: "",
+    hp: dealt.hp,
+    parts: dealt.parts,
+    gear,
+    raw: dealt.raw,
+    shield: dealt.shield,
+    ap: dealt.ap,
+    pierce: dealt.pierce,
+    effectiveAp: dealt.effectiveAp,
+    actual: dealt.actual,
+  };
+}
+
 export function commitFight(fighter: TestFighter, preview: FightPreview) {
   if (!preview.ok || fighter.applied[preview.id]) {
     return { fighter, targetHp: preview.targetHp, targetParts: preview.targetParts, targetGear: preview.targetGear, applied: false };
