@@ -4,6 +4,7 @@ import { findElement } from "./elements.ts";
 import { canonicalCitizenId, makeCitizenId } from "./citizen.ts";
 import { normalizeMarks, normalizeParts, partsForCharacter } from "./vitals.ts";
 import { readHpMigration } from "./hp-rules.ts";
+import { readGearLoadout } from "./gear.ts";
 import { clearAllBreaks, normalizeStressBreaks, rollStressBreak } from "./stress-break.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
 import type { Character, Resource, RosterEntry } from "./types.ts";
@@ -701,6 +702,7 @@ export function ensureCharacter(character): Character {
 		items: c.items ?? [],
 		weapons: c.weapons ?? [],
 		armors: c.armors ?? [],
+		gear: readGearLoadout(c.gear),
 		sessionLogs: Array.isArray(c.sessionLogs) ? c.sessionLogs : [],
 		downtime: normalizeDowntime(c.downtime),
 		stressBreaks: normalizeStressBreaks(c.stressBreaks),

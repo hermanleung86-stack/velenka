@@ -15,7 +15,18 @@
 
 ## 規則 Batch 2
 
-分支 `dev/rules-batch-2`。武器 V6、統一護甲 V4、盾牌 V7、品質耐久、維修、10 Slot 背包和 L0–L4。Playtest Baseline。舊武器和護甲欄不自動轉換。試算畫面在裝備頁。攻擊自動扣耐久、Block 和盾擊留到下一批。
+分支 `dev/rules-batch-2`。武器 V6、統一護甲 V4、盾牌 V7、品質耐久、維修、10 Slot 背包和 L0–L4。Playtest Baseline。舊武器和護甲欄不自動轉換。試算畫面在裝備頁。
+
+## 規則 Batch 3
+
+分支 `dev/rules-batch-3`。沒有合併，沒有部署，沒有改正式角色。戰鬥結算在測試頁，和角色卡共用 Batch 2 的裝備函式，也共用 Batch 1 的平行 HP。Energy 公式和精神壓力公式沒有改。術式、衣櫃、正式 Apps Script、正式資料庫都沒有動。
+
+- 檢定＝骰值＋屬性＋Origin＋同類 Training 最高一項＋狀態＋情境。優勢和劣勢按來源抵消。Experience 只當一個優勢來源。App 不代擲。
+- 玩家先攻是骰值加上閃避／反應。NPC 先攻由 GM 填固定值。Main、Bonus、移動、Reaction 分開記。Reaction 在自己回合開始恢復。基本移動 1 Zone。
+- 玩家打 NPC 對固定防禦 DC。NPC 打玩家時先選 Dodge 或 Block。Dodge 不耗 Reaction。Block 耗 Reaction、不擲骰，盾 1:1 吸收後才進護甲。
+- 固定傷害，不擲傷害骰。自然 20 和命中質量的加傷不疊加。遠程每 Main 扣 1 耐久；近戰每次打中扣 1；徒手沒有耐久；雙持不自動扣。
+- 總 HP 到 0 進入瀕死，三次失敗才標死亡，不刪角色。重創、故障、部位歸零只提示，不套用還沒確認的懲罰。
+
 
 ## 已完成
 

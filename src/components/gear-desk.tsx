@@ -288,6 +288,8 @@ export function GearDesk() {
 
       <p className="mt-6 text-sm">
         <Link to="/dev/hp-migrate" className="underline">HP 遷移預覽</Link>
+        <span className="mx-2 text-muted">·</span>
+        <Link to="/dev/combat" className="underline">戰鬥結算預覽</Link>
       </p>
     </div>
   );

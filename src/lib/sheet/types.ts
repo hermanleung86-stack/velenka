@@ -298,6 +298,7 @@ export type Character = {
   attributes: AttributeBlock[];
   weapons: Weapon[];
   armors: Armor[];
+  gear?: import("./gear.ts").GearLoadout;
   elementProficiency: number;
   elementIcon: string;
   elementName: string;

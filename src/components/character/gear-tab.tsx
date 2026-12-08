@@ -17,6 +17,7 @@ import {
   type EquipCatalog,
 } from "@/lib/sheet/catalog";
 import { loadCatalog } from "@/lib/sheet/server";
+import { gearTemps, weaponById } from "@/lib/sheet/gear";
 import { ChipEditor, EditableText } from "./editable";
 
 type PickerKind = "weapon" | "armor" | "item";
@@ -100,6 +101,15 @@ export function GearTab({
 
   return (
     <section className="stagger-in space-y-4 px-4 pt-4">
+      {character.gear ? (
+        <article className="slip px-3 py-2">
+          <p className="kicker">新裝備模型</p>
+          <p className="mt-1 text-sm leading-relaxed">
+            體術／靈巧 Temp {gearTemps(character.gear).body}。這列用和戰鬥同一套算法，不加進舊護甲懲罰，也不改最大生命。
+            {character.gear.hands.map((row) => weaponById(row.templateId)?.name).filter(Boolean).join("、") || "手上沒有新武器"}。
+          </p>
+        </article>
+      ) : null}
       <div className="grid grid-cols-2 gap-2">
         <div className="slip px-3 py-2">
           <p className="kicker">總護甲</p>

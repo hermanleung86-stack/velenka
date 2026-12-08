@@ -249,6 +249,40 @@ export function hpAfterGearTemp(baseBody: number, loadout: GearLoadout) {
   return { maxHp: totalHpFromBody(baseBody), baseBody, temps };
 }
 
+export function partGroup(part: "head" | "torso" | "lhand" | "rhand" | "lfoot" | "rfoot"): keyof ArmorGroups {
+  if (part === "head" || part === "torso") return part;
+  if (part === "lhand" || part === "rhand") return "hands";
+  return "feet";
+}
+
+/** Worn armor that still has durability. A spent suit keeps its burden, but its AP is already gone. */
+export function livePartAp(armor: WornArmor | null | undefined, part: "head" | "torso" | "lhand" | "rhand" | "lfoot" | "rfoot") {
+  if (!armor?.equipped || armor.durability <= 0) return 0;
+  return Math.max(0, Math.round(Number(armor.groups[partGroup(part)]) || 0));
+}
+
+/** Natural faces that jam. Null means this quality is not on the confirmed table. */
+export function jamCeiling(quality: GearQuality, current: number, max: number | null) {
+  if (quality === "special" || max == null || max <= 0 || current <= 0) return null;
+  const ratio = current / max;
+  const band = ratio > 0.5 ? "ok" : ratio > 0.25 ? "worn" : "severe";
+  const table = {
+    poor: { ok: 1, worn: 2, severe: 3 },
+    standard: { ok: 1, worn: 2, severe: 3 },
+    fine: { ok: 0, worn: 1, severe: 2 },
+    professional: { ok: 0, worn: 0, severe: 1 },
+  } as const;
+  return table[quality][band];
+}
+
+export function readGearLoadout(raw: unknown): GearLoadout | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const row = raw as Partial<GearLoadout>;
+  if (row.model !== GEAR_MODEL) return undefined;
+  if (!Array.isArray(row.hands) || !Array.isArray(row.pack)) return undefined;
+  return row as GearLoadout;
+}
+
 export function durabilityMax(kind: "weapon" | "armor" | "shield", quality: GearQuality, shield?: HeldShield["size"]) {
   if (kind === "shield") return shield ? SHIELDS[shield].durability : 0;
   return qualityMaxDurability(quality);
