@@ -16,6 +16,16 @@ async function ready() {
   return sql;
 }
 
+export async function peekGraveIds(): Promise<string[]> {
+  try {
+    const sql = await getSql();
+    const rows = await sql.query<{ tab_id: string }>(`select tab_id from character_grave`);
+    return rows.map((row) => row.tab_id);
+  } catch {
+    return [];
+  }
+}
+
 export async function listGraveIds(): Promise<string[]> {
   try {
     const sql = await ready();

@@ -1,10 +1,15 @@
+export const APPS_SCRIPT_REV = "batch1-attrs-1";
+
 export const APPS_SCRIPT_SOURCE = `/**
  * VELENKA 角色卡雙向同步
  * 擴充功能 → Apps Script → 全部取代貼上 → 部署 → 新增部署 → 網頁應用程式
  * 執行身分：我
  * 存取對象：任何人（匿名也可以。不要選「任何 Google 帳戶」）
  * 每次改腳本都要「新增部署」，舊網址不會自動更新。
+ * 版本 ${"batch1-attrs-1"}：建角可帶六項 attributeScores。舊的前三高排序仍然接受。
+ * 這份來源只放在程式裡，沒有部署到正式試算表。
  */
+var VELENKA_SCRIPT_REV = "batch1-attrs-1";
 function doGet(e) {
   return respond_(e, dispatch_(e));
 }
@@ -17,7 +22,7 @@ function dispatch_(e) {
   try {
     var body = readBody_(e);
     if (body.action === "ping") {
-      return { ok: true, write: true, applied: 0, ping: true };
+      return { ok: true, write: true, applied: 0, ping: true, rev: VELENKA_SCRIPT_REV };
     }
     if (body.action === "tabs") {
       return handleTabs_(body);

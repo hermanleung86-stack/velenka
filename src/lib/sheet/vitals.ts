@@ -1,5 +1,5 @@
 import type { BodyParts, Character } from "./types.ts";
-import { baseBodyValue, clampPartsToCaps, HP_RULES_BATCH1, partMaxFromBody, totalHpFromBody } from "./hp-rules.ts";
+import { baseBodyValue, clampPartsToCaps, HP_MIGRATION_VERSION, HP_RULES_BATCH1, partMaxFromBody, totalHpFromBody } from "./hp-rules.ts";
 
 export const VITALS_FORMULA = 2;
 
@@ -111,7 +111,20 @@ export function applyFormulaVitals(character: Character): Character {
 
 /** New characters only. Callers must not use this while reading an old card. */
 export function sealBatch1Vitals(character: Character): Character {
-  return applyFormulaVitals({ ...character, vitalsFormula: HP_RULES_BATCH1 });
+  const next = applyFormulaVitals({ ...character, vitalsFormula: HP_RULES_BATCH1 });
+  if (next.hpMigration?.version === HP_MIGRATION_VERSION) return next;
+  return {
+    ...next,
+    hpMigration: {
+      version: HP_MIGRATION_VERSION,
+      rules: HP_RULES_BATCH1,
+      status: "created",
+      oldMax: null,
+      oldCurrent: null,
+      newMax: next.hp.max,
+      suggestedCurrent: next.hp.current,
+    },
+  };
 }
 
 export type PartMark = "ok" | "hurt" | "crippled";

@@ -128,50 +128,195 @@ export function applyHpDamage(
   };
 }
 
-/** Full bars stay full. Otherwise keep the same missing HP, never below 0. */
+/** Full bars stay full. Injured bars keep the same missing HP. Callers handle 0 and missing data. */
 export function suggestMigratedCurrent(oldCurrent: number, oldMax: number, newMax: number) {
   const current = Math.max(0, Math.round(oldCurrent));
   const previous = Math.max(0, Math.round(oldMax));
   const next = Math.max(0, Math.round(newMax));
-  if (previous <= 0 || current >= previous) return next;
+  if (current >= previous) return next;
   return Math.max(0, Math.min(next, next - (previous - current)));
 }
+
+/** Stamped on a card only when a migration is explicitly committed, or when a new card is sealed. */
+export const HP_MIGRATION_VERSION = 1;
+
+export type HpMigrationStatus =
+  | "created"
+  | "already"
+  | "full"
+  | "wounded"
+  | "zero"
+  | "dead"
+  | "anomaly"
+  | "gm-confirm";
+
+export type HpMigrationRecord = {
+  version: number;
+  rules: number;
+  status: Exclude<HpMigrationStatus, "already">;
+  oldMax: number | null;
+  oldCurrent: number | null;
+  newMax: number;
+  suggestedCurrent: number | null;
+};
 
 export type HpMigrationPreview = {
   id: string;
   name: string;
   rules: "old" | "new";
   body: number;
-  oldMax: number;
-  oldCurrent: number;
+  oldMax: number | null;
+  oldCurrent: number | null;
   newMax: number;
-  suggestedCurrent: number;
+  suggestedCurrent: number | null;
   oldParts: BodyParts | null;
   newPartMax: BodyParts;
+  status: HpMigrationStatus;
+  version: number;
+  dead: boolean;
+  /** Always false from the preview. Committing is a separate call and is not wired to storage. */
+  writable: false;
   note: string;
 };
 
-export function previewHpMigration(character: Character): HpMigrationPreview {
+function hpPair(character: Character) {
+  const hp = character.hp;
+  if (!hp || typeof hp !== "object") return { current: null as number | null, max: null as number | null, missing: true };
+  const current = Number(hp.current);
+  const max = Number(hp.max);
+  if (!Number.isFinite(current) || !Number.isFinite(max)) return { current: null, max: null, missing: true };
+  return { current: Math.round(current), max: Math.round(max), missing: false };
+}
+
+export function readHpMigration(raw: unknown): HpMigrationRecord | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const row = raw as Partial<HpMigrationRecord>;
+  if (row.version !== HP_MIGRATION_VERSION) return undefined;
+  if (row.rules !== HP_RULES_BATCH1) return undefined;
+  const status = row.status;
+  if (status !== "created" && status !== "full" && status !== "wounded" && status !== "zero" && status !== "dead" && status !== "anomaly" && status !== "gm-confirm") {
+    return undefined;
+  }
+  return {
+    version: HP_MIGRATION_VERSION,
+    rules: HP_RULES_BATCH1,
+    status,
+    oldMax: Number.isFinite(Number(row.oldMax)) ? Math.round(Number(row.oldMax)) : null,
+    oldCurrent: Number.isFinite(Number(row.oldCurrent)) ? Math.round(Number(row.oldCurrent)) : null,
+    newMax: Math.max(0, Math.round(Number(row.newMax) || 0)),
+    suggestedCurrent: Number.isFinite(Number(row.suggestedCurrent)) ? Math.round(Number(row.suggestedCurrent)) : null,
+  };
+}
+
+export function migrationRecorded(character: Character) {
+  return character.vitalsFormula === HP_RULES_BATCH1 && character.hpMigration?.version === HP_MIGRATION_VERSION;
+}
+
+export function planHpMigration(character: Character, opts?: { dead?: boolean }): HpMigrationPreview {
+  const dead = Boolean(opts?.dead);
   const body = baseBodyValue(character);
   const newMax = totalHpFromBody(body);
   const newPartMax = partMaxFromBody(body);
-  const oldMax = Math.max(0, Math.round(character.hp?.max ?? 0));
-  const oldCurrent = Math.max(0, Math.round(character.hp?.current ?? 0));
-  const already = character.vitalsFormula === HP_RULES_BATCH1;
+  const pair = hpPair(character);
   const oldParts = character.parts ? { ...character.parts } : null;
+  const recorded = migrationRecorded(character);
+  let status: HpMigrationStatus = "wounded";
+  let suggested: number | null = null;
+  let note = "";
+  if (recorded) {
+    status = "already";
+    suggested = pair.current;
+    note = "已有 HP 規則版本和遷移紀錄，不會再遷移一次。";
+  } else if (dead) {
+    status = "dead";
+    suggested = pair.current;
+    note = "已死亡。保留死亡狀態和現有生命，不會因遷移復活。沒有部位紀錄就不推測。這列沒有寫入。";
+  } else if (pair.missing || pair.max == null || pair.max <= 0) {
+    status = "anomaly";
+    suggested = null;
+    note = "舊最大生命是 0，或生命資料缺失。標成異常，交由 GM 處理。不推測部位現值。這列沒有寫入。";
+  } else if ((pair.current ?? 0) <= 0) {
+    status = "zero";
+    suggested = 0;
+    note = "原本生命是 0。遷移後維持 0，不會復活。沒有部位紀錄就不推測。這列沒有寫入。";
+  } else if ((pair.current ?? 0) >= pair.max) {
+    status = "full";
+    suggested = newMax;
+    note = "原本滿血。遷移後維持滿血。沒有部位紀錄就不推測現值。這列沒有寫入。";
+  } else {
+    const kept = newMax - (pair.max - (pair.current ?? 0));
+    if (kept <= 0) {
+      status = "gm-confirm";
+      suggested = 0;
+      note = "保留已損失生命會讓仍存活的角色變成 0。必須由 GM 確認後才可以套用。現在沒有寫入。";
+    } else {
+      status = "wounded";
+      suggested = Math.min(newMax, kept);
+      note = "保留已損失的總生命。沒有部位紀錄就不推測。這列沒有寫入。";
+    }
+  }
+  if (!recorded && character.vitalsFormula === HP_RULES_BATCH1) {
+    note = `已是新 HP 公式，但沒有遷移紀錄。不會自動補寫。${note}`;
+  }
   return {
     id: character.tabId,
     name: character.name || character.tabId,
-    rules: already ? "new" : "old",
+    rules: character.vitalsFormula === HP_RULES_BATCH1 ? "new" : "old",
     body,
-    oldMax,
-    oldCurrent,
+    oldMax: pair.max,
+    oldCurrent: pair.current,
     newMax,
-    suggestedCurrent: already ? oldCurrent : suggestMigratedCurrent(oldCurrent, oldMax, newMax),
+    suggestedCurrent: suggested,
     oldParts,
     newPartMax,
-    note: already
-      ? "已是新公式。這列只對照，不會再改。"
-      : "尚未寫入。建議保留已損失的總生命；原本滿血就維持滿血。部位若原本沒有紀錄，不推測現值。",
+    status,
+    version: HP_MIGRATION_VERSION,
+    dead,
+    writable: false,
+    note,
   };
+}
+
+/** Pure transform. Storage callers must not use this until a migration run is approved. */
+export function commitHpMigration(
+  character: Character,
+  opts?: { dead?: boolean; gmConfirmZero?: boolean },
+): { character: Character; plan: HpMigrationPreview; applied: boolean } {
+  const plan = planHpMigration(character, { dead: opts?.dead });
+  const needsConfirm = plan.status === "gm-confirm" && !opts?.gmConfirmZero;
+  const blocked =
+    plan.status === "already" ||
+    plan.status === "dead" ||
+    plan.status === "anomaly" ||
+    needsConfirm ||
+    plan.suggestedCurrent == null;
+  if (blocked) return { character, plan, applied: false };
+  const status = plan.status === "gm-confirm" ? "gm-confirm" : plan.status;
+  const next: Character = {
+    ...character,
+    vitalsFormula: HP_RULES_BATCH1,
+    hp: {
+      current: plan.suggestedCurrent ?? 0,
+      max: plan.newMax,
+      label: character.hp?.label || "生命",
+    },
+    energy: character.energy,
+    stress: character.stress,
+    parts: character.parts ? { ...character.parts } : undefined,
+    downed: plan.suggestedCurrent === 0 ? true : character.downed,
+    hpMigration: {
+      version: HP_MIGRATION_VERSION,
+      rules: HP_RULES_BATCH1,
+      status: status === "already" ? "created" : status,
+      oldMax: plan.oldMax,
+      oldCurrent: plan.oldCurrent,
+      newMax: plan.newMax,
+      suggestedCurrent: plan.suggestedCurrent,
+    },
+  };
+  return { character: next, plan, applied: true };
+}
+
+export function previewHpMigration(character: Character, opts?: { dead?: boolean }): HpMigrationPreview {
+  return planHpMigration(character, opts);
 }

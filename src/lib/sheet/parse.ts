@@ -3,6 +3,7 @@
 import { findElement } from "./elements.ts";
 import { canonicalCitizenId, makeCitizenId } from "./citizen.ts";
 import { normalizeMarks, normalizeParts, partsForCharacter } from "./vitals.ts";
+import { readHpMigration } from "./hp-rules.ts";
 import { clearAllBreaks, normalizeStressBreaks, rollStressBreak } from "./stress-break.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
 import type { Character, Resource, RosterEntry } from "./types.ts";
@@ -705,6 +706,7 @@ export function ensureCharacter(character): Character {
 		stressBreaks: normalizeStressBreaks(c.stressBreaks),
 		stressTemp: Math.max(0, Math.round(Number(c.stressTemp) || 0)),
 		vitalsFormula: c.vitalsFormula === 3 ? 3 : c.vitalsFormula === 2 ? 2 : void 0,
+		hpMigration: readHpMigration(c.hpMigration),
 		downed: c.vitalsFormula === 3 ? Boolean(c.downed) : void 0,
 		parts: normalizeParts(c.parts),
 		partMarks: c.partMarks ? normalizeMarks(c.partMarks) : void 0,

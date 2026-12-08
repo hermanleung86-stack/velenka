@@ -8,6 +8,8 @@ import {
   assignmentFits,
   applyHpDamage,
   baseBodyValue,
+  commitHpMigration,
+  HP_MIGRATION_VERSION,
   ORDINARY_POOL,
   partMaxFromBody,
   poolTotal,
@@ -226,5 +228,63 @@ describe("migration preview", () => {
     assert.equal(preview.newPartMax.torso, 7);
     assert.equal(preview.newPartMax.lhand, 5);
     assert.equal(preview.newPartMax.lfoot, 5);
+    assert.equal(preview.status, "wounded");
+    assert.equal(preview.version, HP_MIGRATION_VERSION);
+    assert.equal(preview.writable, false);
+  });
+
+  it("keeps zero and dead characters down, and flags bad data", () => {
+    const zero = previewHpMigration(card({ 體術: 5 }, { hp: { current: 0, max: 8, label: "生命" } }));
+    assert.equal(zero.status, "zero");
+    assert.equal(zero.suggestedCurrent, 0);
+    const dead = previewHpMigration(card({ 體術: 5 }, { hp: { current: 0, max: 8, label: "生命" } }), { dead: true });
+    assert.equal(dead.status, "dead");
+    assert.equal(dead.suggestedCurrent, 0);
+    const anomaly = previewHpMigration(card({ 體術: 5 }, { hp: { current: 3, max: 0, label: "生命" } }));
+    assert.equal(anomaly.status, "anomaly");
+    assert.equal(anomaly.suggestedCurrent, null);
+    const missing = previewHpMigration(card({ 體術: 5 }, { hp: undefined as never }));
+    assert.equal(missing.status, "anomaly");
+    const drop = previewHpMigration(card({ 體術: 5 }, { hp: { current: 1, max: 20, label: "生命" } }));
+    assert.equal(drop.status, "gm-confirm");
+    assert.equal(drop.suggestedCurrent, 0);
+    const full = previewHpMigration(card({ 體術: 5 }, { hp: { current: 6, max: 6, label: "生命" } }));
+    assert.equal(full.status, "full");
+    assert.equal(full.suggestedCurrent, 11);
+  });
+
+  it("can commit a copy once and does not touch energy, stress, or missing parts", () => {
+    const source = card({ 體術: 5, 靈巧: 2, 感知: 4, 精神: 3 }, {
+      vitalsFormula: 2,
+      hp: { current: 2, max: 6, label: "生命" },
+      energy: { current: 3, max: 7, label: "能量" },
+      stress: { current: 4, max: 5, label: "壓力" },
+    });
+    const before = JSON.stringify(source);
+    const held = commitHpMigration(card({ 體術: 5 }, { hp: { current: 1, max: 20, label: "生命" } }));
+    assert.equal(held.applied, false);
+    const confirmed = commitHpMigration(held.character, { gmConfirmZero: true });
+    assert.equal(confirmed.applied, true);
+    assert.equal(confirmed.character.hp.current, 0);
+    const again = commitHpMigration(confirmed.character, { gmConfirmZero: true });
+    assert.equal(again.applied, false);
+    assert.equal(again.character, confirmed.character);
+    const moved = commitHpMigration(source);
+    assert.equal(JSON.stringify(source), before);
+    assert.equal(moved.applied, true);
+    assert.equal(moved.character.hp.current, 7);
+    assert.equal(moved.character.hp.max, 11);
+    assert.equal(moved.character.energy.current, 3);
+    assert.equal(moved.character.energy.max, 7);
+    assert.equal(moved.character.stress.current, 4);
+    assert.equal(moved.character.stress.max, 5);
+    assert.equal(moved.character.parts, undefined);
+    assert.equal(moved.character.hpMigration?.version, HP_MIGRATION_VERSION);
+    const zero = commitHpMigration(card({ 體術: 5 }, { hp: { current: 0, max: 8, label: "生命" }, energy: { current: 1, max: 4, label: "能量" } }));
+    assert.equal(zero.applied, true);
+    assert.equal(zero.character.hp.current, 0);
+    assert.equal(zero.character.energy.current, 1);
+    const dead = commitHpMigration(card({ 體術: 5 }, { hp: { current: 0, max: 8, label: "生命" } }), { dead: true });
+    assert.equal(dead.applied, false);
   });
 });
