@@ -13,6 +13,10 @@
 - 畫面上的「防禦／承受」改稱「耐力／承受」。舊專長和 Training 原文還在。
 - Apps Script 來源版本 `batch1-attrs-1` 只放在程式裡，沒有部署到正式試算表。
 
+## 規則 Batch 2
+
+分支 `dev/rules-batch-2`。武器 V6、統一護甲 V4、盾牌 V7、品質耐久、維修、10 Slot 背包和 L0–L4。Playtest Baseline。舊武器和護甲欄不自動轉換。試算畫面在裝備頁。攻擊自動扣耐久、Block 和盾擊留到下一批。
+
 ## 已完成
 
 - GM 不再用共用密碼。伺服器只認環境變數 `GM_USER_IDS` 裡的登入 user id。名單是空的就拒絕 GM 操作。

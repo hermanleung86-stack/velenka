@@ -18,6 +18,7 @@ import { Route as ApiScareImageRouteImport } from './routes/api/scare-image'
 import { Route as ApiSiteExportRouteImport } from './routes/api/site-export'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
+import { Route as DevGearRouteImport } from './routes/dev.gear'
 import { Route as DevHpMigrateRouteImport } from './routes/dev.hp-migrate'
 import { Route as DevLayerClosetRouteImport } from './routes/dev.layer-closet'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -74,6 +75,11 @@ const ApiWardrobeNextRoute = ApiWardrobeNextRouteImport.update({
 const CIdRoute = CIdRouteImport.update({
   id: '/c/$id',
   path: '/c/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevGearRoute = DevGearRouteImport.update({
+  id: '/dev/gear',
+  path: '/dev/gear',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevHpMigrateRoute = DevHpMigrateRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
@@ -289,6 +301,7 @@ export interface RootRouteChildren {
   ApiSiteExportRoute: typeof ApiSiteExportRoute
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
+  DevGearRoute: typeof DevGearRoute
   DevHpMigrateRoute: typeof DevHpMigrateRoute
   DevLayerClosetRoute: typeof DevLayerClosetRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/c/$id'
       fullPath: '/c/$id'
       preLoaderRoute: typeof CIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/gear': {
+      id: '/dev/gear'
+      path: '/dev/gear'
+      fullPath: '/dev/gear'
+      preLoaderRoute: typeof DevGearRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/hp-migrate': {
@@ -465,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSiteExportRoute: ApiSiteExportRoute,
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
+  DevGearRoute: DevGearRoute,
   DevHpMigrateRoute: DevHpMigrateRoute,
   DevLayerClosetRoute: DevLayerClosetRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
