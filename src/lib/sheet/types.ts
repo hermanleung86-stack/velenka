@@ -319,8 +319,10 @@ export type Character = {
   nativeStressMax?: number;
   /** Sheet energy max, before break bonuses. */
   nativeEnergyMax?: number;
-  /** 1 after HP / energy / stress were locked to the site formula. */
+  /** 2 = 舊公式（最大生命 4+靈巧）。3 = 新 HP（6+基本體術）。缺省表示尚未鎖定。 */
   vitalsFormula?: number;
+  /** 新 HP 總生命歸零。只代表瀕死標記，不含瀕死檢定。 */
+  downed?: boolean;
   parts?: BodyParts;
   partMarks?: Partial<Record<BodyPartId, "ok" | "hurt" | "crippled">>;
   citizenId?: string;

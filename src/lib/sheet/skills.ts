@@ -19,12 +19,16 @@ export function skillKey(value: string): string {
   ) {
     return "危險/預感";
   }
+  if (key === "防禦/承受" || key === "耐力/承受") return "耐力/承受";
   return key.toLowerCase();
 }
 
 /** 危機感知、危險/感知 都當成 危險/預感，數值才跟同一條技能走。 */
 export function skillLabel(value: string): string {
-  return skillKey(value) === "危險/預感" ? "危險/預感" : value;
+  const key = skillKey(value);
+  if (key === "危險/預感") return "危險/預感";
+  if (key === "耐力/承受") return "耐力/承受";
+  return value;
 }
 
 export function sameSkill(a: string, b: string): boolean {

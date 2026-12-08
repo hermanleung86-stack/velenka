@@ -419,6 +419,7 @@ async function refitPartCharacters() {
   await ensureHubLoaded();
   const at = Date.now();
   for (const character of listHubCharacters()) {
+    if (character.vitalsFormula === 3) continue;
     const fit = partsForCharacter(character);
     const next = {
       ...character,

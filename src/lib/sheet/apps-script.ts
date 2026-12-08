@@ -309,7 +309,7 @@ function handleSpawn_(body) {
     sheet: name,
     updates: body.updates || []
   });
-  tuneAttributes_(copy, body.attributes || []);
+  tuneAttributes_(copy, body.attributes || [], body.attributeScores || null);
   writeBeside_(copy, ["强項1", "強項1", "專長1"], (body.bestSkills || [])[0] || "");
   writeBeside_(copy, ["強項2", "强項2", "專長2"], (body.bestSkills || [])[1] || "");
   writeBeside_(copy, ["弱點1", "弱點"], body.worstSkill || "");
@@ -331,16 +331,19 @@ function writeBeside_(sheet, labels, value) {
   setRange_(sheet.getRange(found.row, found.col + 2), value);
 }
 
-function tuneAttributes_(sheet, chosen) {
+function tuneAttributes_(sheet, chosen, scores) {
+  var keys = ["體術", "靈巧", "感知", "社交", "知識", "精神"];
+  var useScores = scores && typeof scores === "object";
   var ranked = [];
-  for (var i = 0; i < chosen.length && ranked.length < 3; i++) {
-    var key = String(chosen[i] || "").replace(/\\s+/g, "");
-    if (key) ranked.push(key);
+  if (!useScores) {
+    for (var i = 0; i < chosen.length && ranked.length < 3; i++) {
+      var key = String(chosen[i] || "").replace(/\\s+/g, "");
+      if (key) ranked.push(key);
+    }
   }
   var rank = ranked.length >= 3 ? [5, 4, 3] : ranked.length === 2 ? [4, 3] : ranked.length === 1 ? [4] : [];
   var scoreOf = {};
   for (var j = 0; j < ranked.length; j++) scoreOf[ranked[j]] = rank[j];
-  var keys = ["體術", "靈巧", "感知", "社交", "知識", "精神"];
   var values = sheet.getDataRange().getValues();
   for (var r = 0; r < values.length; r++) {
     for (var c = 2; c < values[r].length; c++) {
@@ -352,7 +355,8 @@ function tuneAttributes_(sheet, chosen) {
       if (!hit) continue;
       var attrValue = values[r][c - 2];
       if (attrValue === "" || isNaN(Number(attrValue))) continue;
-      var score = scoreOf[hit] || 2;
+      var score = useScores ? Number(scores[hit]) : scoreOf[hit] || 2;
+      if (useScores && !isFinite(score)) continue;
       sheet.getRange(r + 1, c - 1).setValue(score);
     }
   }

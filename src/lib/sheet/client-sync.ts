@@ -188,6 +188,7 @@ export async function spawnSheetFromBrowser(
     name: string;
     updates: SheetUpdate[];
     attributes: string[];
+    attributeScores?: Partial<Record<string, number>>;
     bestSkills?: string[];
     worstSkill?: string;
   },
@@ -201,6 +202,7 @@ export async function spawnSheetFromBrowser(
     template: "template-01",
     name: input.name,
     attributes: input.attributes,
+    attributeScores: input.attributeScores ?? null,
     bestSkills: input.bestSkills ?? [],
     worstSkill: input.worstSkill ?? "",
   };

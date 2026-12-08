@@ -39,7 +39,7 @@ import { loadPlaySnapshots, savePlaySnapshot, clearPlaySnapshots, clearAllPlaySn
 import { listGraveIds } from "./grave.ts";
 import { canWriteCharacter, assertCharacterWriter } from "./access.ts";
 import { readGameRules } from "./rules.ts";
-import { partsForCharacter } from "./vitals.ts";
+import { partsForCharacter, sealBatch1Vitals } from "./vitals.ts";
 import { fetchGvizGrid, listCharacterSheetTabs, listSheetTabs } from "./gviz.ts";
 import { APPS_SCRIPT_SOURCE } from "./apps-script.ts";
 import { diffUpdates, isPortraitUpdate, livePlayUpdates, mergeUpdates, resourceUpdate, type SheetUpdate } from "./write.ts";
@@ -1052,7 +1052,7 @@ async function listImportTabs() {
 
 export const importHubSheetFn = createServerFn({ method: "POST" })
   .middleware([sessionMiddleware])
-  .validator(z.object({ name: z.string().min(1).max(80) }))
+  .validator(z.object({ name: z.string().min(1).max(80), hpRules: z.literal("batch1").optional() }))
   .handler(async ({ data, context }) => {
     const { assertGm } = await import("./access.ts");
     assertGm(context.userId);
@@ -1074,7 +1074,11 @@ export const importHubSheetFn = createServerFn({ method: "POST" })
       nativeStressMax: parsed.stress.max,
       nativeEnergyMax: parsed.energy.max,
     };
-    writeHubCharacter(next, "sheet", at);
+    const written = writeHubCharacter(next, "sheet", at);
+    if (!prev && data.hpRules === "batch1") {
+      const sealed = sealBatch1Vitals(written);
+      writeHubCharacter(sealed, "play", at + 1, { replaceCard: true });
+    }
     await flushHub();
     await persistImportedHub();
     return { id: next.tabId, name: next.name || next.tabId };

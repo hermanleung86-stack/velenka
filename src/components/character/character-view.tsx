@@ -82,6 +82,7 @@ import {
   woundSkillDelta,
 } from "@/lib/sheet/vitals";
 import { BodyHp } from "./body-hp";
+import { ParallelHp } from "./parallel-hp";
 import { ChipEditor, EditableArea, EditableNumber, EditableText } from "./editable";
 import { GearTab } from "./gear-tab";
 import { IntelTab } from "./intel-tab";
@@ -481,7 +482,7 @@ function OverviewTab({
   const partCapsNow = partCaps(bodySkillValue(character), guardSkillValue(character));
   const capKey = `${partCapsNow.head}:${partCapsNow.torso}:${partCapsNow.lhand}:${partCapsNow.rhand}:${partCapsNow.lfoot}:${partCapsNow.rfoot}`;
   useEffect(() => {
-    if (!partsMode || vitalsLocked) return;
+    if (!partsMode || vitalsLocked || character.vitalsFormula === 3) return;
     const fit = partsForCharacter(character);
     if (character.hp.max === fit.max && character.hp.current === fit.current && Boolean(character.parts) && ["head", "torso", "lhand", "rhand", "lfoot", "rfoot"].every(id => character.parts?.[id] === fit.parts[id])) return;
     onPlayPatch(current => {
@@ -524,7 +525,7 @@ function OverviewTab({
         const worn = character.downtime?.titleWorn ?? [];
         const on = worn.includes(title);
         return <button key={title} type="button" disabled={!on && worn.length >= 3} onClick={() => onPlayPatch(current => wearTitles(current, on ? worn.filter(row => row !== title) : [...worn, title]))} className={on ? "stamp" : "stamp opacity-45"}>{title}</button>;
-      })}</div> : null}<div className="mt-5 space-y-2"><div id="char-hp" className="char-anchor">{partsMode ? <BodyHp hp={character.hp} parts={character.parts} armor={character.armor} idles={rules.data?.hpIdles} dances={rules.data?.hpDances} dance={character.dollDance} onDance={vitalsLocked ? undefined : dollDance => onPlayPatch(current => ({ ...current, dollDance }))} joints={rules.data?.hpJoints} lookOn={rules.data?.dollFaceOn !== false} dollStyle={character.dollLook ?? ""} onDollStyle={vitalsLocked ? undefined : dollLook => onPlayPatch(current => ({ ...current, dollLook }))} portrait={stablePortraitUrl(character.tabId, cardHeadSrc(character)) || cardHeadSrc(character) || ""} ownedLooks={[...(account.data?.ledger.looks ?? []), ...(character.downtime?.look?.unlocked ?? [])].filter((id) => !(character.downtime?.look?.blocked ?? []).includes(id) && !(account.data?.ledger.blockedLooks ?? []).includes(id))} blockedLooks={[...(character.downtime?.look?.blocked ?? []), ...(account.data?.ledger.blockedLooks ?? [])]} figure={figureNow} face={character.figureFace} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} locked={vitalsLocked} editing={editing} canEdit={!vitalsLocked} name={character.name} rank={character.origin || character.occupation || ""} lines={character.dollTalk} onLines={vitalsLocked ? undefined : dollTalk => onPlayPatch(current => ({ ...current, dollTalk }))} onFigure={vitalsLocked ? undefined : hpFigure => onPlayPatch(current => ({
+      })}</div> : null}<div className="mt-5 space-y-2"><div id="char-hp" className="char-anchor">{character.vitalsFormula === 3 ? <ParallelHp character={character} locked={vitalsLocked} onPlayPatch={onPlayPatch} /> : partsMode ? <BodyHp hp={character.hp} parts={character.parts} armor={character.armor} idles={rules.data?.hpIdles} dances={rules.data?.hpDances} dance={character.dollDance} onDance={vitalsLocked ? undefined : dollDance => onPlayPatch(current => ({ ...current, dollDance }))} joints={rules.data?.hpJoints} lookOn={rules.data?.dollFaceOn !== false} dollStyle={character.dollLook ?? ""} onDollStyle={vitalsLocked ? undefined : dollLook => onPlayPatch(current => ({ ...current, dollLook }))} portrait={stablePortraitUrl(character.tabId, cardHeadSrc(character)) || cardHeadSrc(character) || ""} ownedLooks={[...(account.data?.ledger.looks ?? []), ...(character.downtime?.look?.unlocked ?? [])].filter((id) => !(character.downtime?.look?.blocked ?? []).includes(id) && !(account.data?.ledger.blockedLooks ?? []).includes(id))} blockedLooks={[...(character.downtime?.look?.blocked ?? []), ...(account.data?.ledger.blockedLooks ?? [])]} figure={figureNow} face={character.figureFace} hurtNote={rules.data?.hurtDebuff} crippleNote={rules.data?.crippleDebuff} locked={vitalsLocked} editing={editing} canEdit={!vitalsLocked} name={character.name} rank={character.origin || character.occupation || ""} lines={character.dollTalk} onLines={vitalsLocked ? undefined : dollTalk => onPlayPatch(current => ({ ...current, dollTalk }))} onFigure={vitalsLocked ? undefined : hpFigure => onPlayPatch(current => ({
           ...current,
           hpFigure
         }))} onFace={figureFace => onPlayPatch(current => ({

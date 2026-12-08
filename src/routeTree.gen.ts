@@ -18,6 +18,7 @@ import { Route as ApiScareImageRouteImport } from './routes/api/scare-image'
 import { Route as ApiSiteExportRouteImport } from './routes/api/site-export'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
+import { Route as DevHpMigrateRouteImport } from './routes/dev.hp-migrate'
 import { Route as DevLayerClosetRouteImport } from './routes/dev.layer-closet'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiCharacterCutoutIdRouteImport } from './routes/api/character-cutout.$id'
@@ -73,6 +74,11 @@ const ApiWardrobeNextRoute = ApiWardrobeNextRouteImport.update({
 const CIdRoute = CIdRouteImport.update({
   id: '/c/$id',
   path: '/c/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevHpMigrateRoute = DevHpMigrateRouteImport.update({
+  id: '/dev/hp-migrate',
+  path: '/dev/hp-migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevLayerClosetRoute = DevLayerClosetRouteImport.update({
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/api/site-export': typeof ApiSiteExportRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
+  '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/api/site-export'
     | '/api/wardrobe-next'
     | '/c/$id'
+    | '/dev/hp-migrate'
     | '/dev/layer-closet'
     | '/api/auth/$'
     | '/api/character-cutout/$id'
@@ -277,6 +289,7 @@ export interface RootRouteChildren {
   ApiSiteExportRoute: typeof ApiSiteExportRoute
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
+  DevHpMigrateRoute: typeof DevHpMigrateRoute
   DevLayerClosetRoute: typeof DevLayerClosetRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCharacterCutoutIdRoute: typeof ApiCharacterCutoutIdRoute
@@ -353,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/c/$id'
       fullPath: '/c/$id'
       preLoaderRoute: typeof CIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/hp-migrate': {
+      id: '/dev/hp-migrate'
+      path: '/dev/hp-migrate'
+      fullPath: '/dev/hp-migrate'
+      preLoaderRoute: typeof DevHpMigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/layer-closet': {
@@ -445,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSiteExportRoute: ApiSiteExportRoute,
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
+  DevHpMigrateRoute: DevHpMigrateRoute,
   DevLayerClosetRoute: DevLayerClosetRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCharacterCutoutIdRoute: ApiCharacterCutoutIdRoute,

@@ -210,7 +210,8 @@ function playPatch(prev, incoming) {
 	if (Array.isArray(incoming.dollTalk)) next.dollTalk = cleanDollTalk(incoming.dollTalk);
 	if (typeof incoming.dollDance === "string") next.dollDance = cleanDollDance(incoming.dollDance) || void 0;
 	if (typeof incoming.dollLook === "string") next.dollLook = cleanDollLook(incoming.dollLook) || void 0;
-	if (incoming.vitalsFormula === 2) next.vitalsFormula = 2;
+	if (incoming.vitalsFormula === 3 || prev.vitalsFormula === 3) next.vitalsFormula = 3;
+	else if (incoming.vitalsFormula === 2) next.vitalsFormula = 2;
 	if (Number.isFinite(incoming.nativeStressMax)) next.nativeStressMax = incoming.nativeStressMax;
 	if (Number.isFinite(incoming.nativeEnergyMax)) next.nativeEnergyMax = incoming.nativeEnergyMax;
 	if (!emptyResource(incoming.knowledge) || emptyResource(prev.knowledge)) next.knowledge = incoming.knowledge ?? prev.knowledge;
@@ -317,6 +318,10 @@ function parseHub(raw) {
 	} catch {
 		return null;
 	}
+}
+export async function loadStoredCharactersForPreview(): Promise<Character[]> {
+	const store = await readStoreHub();
+	return Object.values(store.entries).map((row) => row.character);
 }
 export function peekHub(): HubState {
 	g.__velenkaHub__ ??= emptyHub();
@@ -441,7 +446,8 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 	} else {
 		if (prev && Number.isFinite(prev.nativeStressMax) && !Number.isFinite(copy.nativeStressMax)) copy.nativeStressMax = prev.nativeStressMax;
 		if (prev && Number.isFinite(prev.nativeEnergyMax) && !Number.isFinite(copy.nativeEnergyMax)) copy.nativeEnergyMax = prev.nativeEnergyMax;
-		if (prev?.vitalsFormula === 2) copy.vitalsFormula = 2;
+		if (copy.vitalsFormula === 3 || prev?.vitalsFormula === 3) copy.vitalsFormula = 3;
+		else if (prev?.vitalsFormula === 2) copy.vitalsFormula = 2;
 		if (!copy.parts && prev?.parts) copy.parts = prev.parts;
 	}
 	if (opts?.replacePortrait && incomingPortrait) copy.portrait = incomingPortrait;
@@ -747,7 +753,10 @@ var vitalsLocking = false;
 async function lockFormulaVitals() {
 	if (vitalsLocking) return;
 	const hub = peekHub();
-	const pending = Object.values(hub.entries).filter((row) => row.character.vitalsFormula !== 2);
+	const pending = Object.values(hub.entries).filter((row) => {
+		const rule = row.character.vitalsFormula;
+		return rule !== 2 && rule !== 3;
+	});
 	if (pending.length === 0) return;
 	vitalsLocking = true;
 	try {

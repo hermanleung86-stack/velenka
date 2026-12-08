@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -112,7 +113,13 @@ export function HpDesk() {
   return (
     <FoldSection title="血量 2.0" className="mt-6">
       <p className="text-sm leading-relaxed text-muted">
-        切換普通血量或按部位計算。每個部位的上限是：底數 + 體術 × 百分比（向下取整）+ 防禦／承受 × 比率（向下取整）。剩下的血量到達黃色那個數就變黃，掉到 0 變紅。健身、守勢、扎馬這三個人仔會跟著改姿勢。
+        這是舊的部位模式：底數 + 體術 × 百分比 + 耐力／承受 × 比率。它不會套用到新 HP。新角色的總生命是 6 + 基本體術，和六個部位分開計算。
+      </p>
+      <p className="text-sm">
+        <Link to="/dev/hp-migrate" className="underline">
+          看遷移預覽
+        </Link>
+        。預覽不寫入角色。
       </p>
       <div className="flex gap-2">
         <button
@@ -429,7 +436,7 @@ function PartBaseFields({ bases, onChange }: { bases: PartHpBase; onChange: (nex
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs leading-relaxed text-muted">底數每個部位可以不同。黃色是剩下多少點會變黃，可以高過底數，因為體術和防禦還會加上去。填 0 就不會自動變黃。掉到 0 一定是紅色。</p>
+      <p className="text-xs leading-relaxed text-muted">底數每個部位可以不同。黃色是剩下多少點會變黃，可以高過底數，因為體術和耐力還會加上去。填 0 就不會自動變黃。掉到 0 一定是紅色。這組底數只用於舊部位模式。</p>
       {(["torso", "head", "lhand", "rhand", "lfoot", "rfoot"] as const).map((id) => (
         <div key={id} className="grid grid-cols-[4.5rem_1fr_1fr] items-center gap-2">
           <span className="text-sm">{PART_LABEL[id]}</span>
@@ -455,7 +462,7 @@ function PartRateFields({ rates, onChange }: { rates: PartRates; onChange: (next
   return (
     <div className="space-y-2">
       <p className="text-xs leading-relaxed text-muted">
-        每個部位都加上同一筆。體術 5、百分比 40，就是向下取整 2 點。防禦／承受用它自己的技能數，專長 +3、弱點 −3。沒有這條技能就當 0。
+        每個部位都加上同一筆。體術 5、百分比 40，就是向下取整 2 點。耐力／承受用它自己的技能數，專長 +3、弱點 −3。沒有這條技能就當 0。這個比率只影響舊部位模式，不改變新的最大生命。
       </p>
       <div className="grid grid-cols-2 gap-2">
         <label className="text-[11px] text-muted">
@@ -463,7 +470,7 @@ function PartRateFields({ rates, onChange }: { rates: PartRates; onChange: (next
           <input type="number" min={0} max={300} value={rates.bodyPercent} onChange={(event) => setRate("bodyPercent", event.target.value)} className={`${field} mt-1`} />
         </label>
         <label className="text-[11px] text-muted">
-          防禦／承受比率
+          耐力／承受比率
           <input type="number" min={0} max={300} value={rates.guardPercent} onChange={(event) => setRate("guardPercent", event.target.value)} className={`${field} mt-1`} />
         </label>
       </div>
