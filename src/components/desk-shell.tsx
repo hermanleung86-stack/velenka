@@ -82,7 +82,7 @@ export function DeskShell({ children }: { children: ReactNode }) {
         </div>
         <div className="desk-body">
           {children}
-          {archive || tabId || pathname === "/dev/layer-closet" || pathname === "/dev/hp-migrate" || pathname === "/dev/gear" || pathname === "/dev/combat" ? null : (
+          {archive || tabId || pathname === "/dev/layer-closet" || pathname === "/dev/hp-migrate" || pathname === "/dev/gear" || pathname === "/dev/combat" || pathname === "/dev/encounter" ? null : (
             <div className="desk-weather" aria-hidden>
               <div className="city-glass" />
             </div>

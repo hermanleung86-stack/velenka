@@ -206,6 +206,8 @@ export type FightInput = {
   skillAttr: "body" | "dex" | "other";
   dc: number;
   swings: SwingInput[];
+  /** GM situational modifiers. Empty for every existing caller. */
+  extra?: ModLine[];
   fighter: TestFighter;
   target: { hp: { current: number; max: number }; parts: TestFighter["parts"]; armor: TestFighter["gear"] };
 };
@@ -388,7 +390,7 @@ export function previewFight(input: FightInput): FightPreview {
     if (opposed.mode !== "normal" && swing.otherDie == null) return { ...blank, note: "優勢或劣勢要兩粒骰。App 不代擲。" };
     const die = keptDie(opposed.mode, swing.die, swing.otherDie);
     if (die == null) return { ...blank, note: "骰值要是 1 到 20。App 不代擲。" };
-    const situation: ModLine[] = [];
+    const situation: ModLine[] = [...(input.extra ?? [])];
     if (range.flat) situation.push({ source: "距離", value: range.flat });
     if (cover.flat) situation.push({ source: "掩體", value: cover.flat });
     if (swing.called) situation.push({ source: "指定部位", value: calledModifier(swing.part) });

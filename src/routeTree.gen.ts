@@ -19,6 +19,7 @@ import { Route as ApiSiteExportRouteImport } from './routes/api/site-export'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
 import { Route as DevCombatRouteImport } from './routes/dev.combat'
+import { Route as DevEncounterRouteImport } from './routes/dev.encounter'
 import { Route as DevGearRouteImport } from './routes/dev.gear'
 import { Route as DevHpMigrateRouteImport } from './routes/dev.hp-migrate'
 import { Route as DevLayerClosetRouteImport } from './routes/dev.layer-closet'
@@ -81,6 +82,11 @@ const CIdRoute = CIdRouteImport.update({
 const DevCombatRoute = DevCombatRouteImport.update({
   id: '/dev/combat',
   path: '/dev/combat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevEncounterRoute = DevEncounterRouteImport.update({
+  id: '/dev/encounter',
+  path: '/dev/encounter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevGearRoute = DevGearRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/dev/combat': typeof DevCombatRoute
+  '/dev/encounter': typeof DevEncounterRoute
   '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/dev/combat': typeof DevCombatRoute
+  '/dev/encounter': typeof DevEncounterRoute
   '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/dev/combat': typeof DevCombatRoute
+  '/dev/encounter': typeof DevEncounterRoute
   '/dev/gear': typeof DevGearRoute
   '/dev/hp-migrate': typeof DevHpMigrateRoute
   '/dev/layer-closet': typeof DevLayerClosetRoute
@@ -238,6 +247,7 @@ export interface FileRouteTypes {
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/dev/combat'
+    | '/dev/encounter'
     | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/dev/combat'
+    | '/dev/encounter'
     | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/dev/combat'
+    | '/dev/encounter'
     | '/dev/gear'
     | '/dev/hp-migrate'
     | '/dev/layer-closet'
@@ -314,6 +326,7 @@ export interface RootRouteChildren {
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
   DevCombatRoute: typeof DevCombatRoute
+  DevEncounterRoute: typeof DevEncounterRoute
   DevGearRoute: typeof DevGearRoute
   DevHpMigrateRoute: typeof DevHpMigrateRoute
   DevLayerClosetRoute: typeof DevLayerClosetRoute
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/combat'
       fullPath: '/dev/combat'
       preLoaderRoute: typeof DevCombatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/encounter': {
+      id: '/dev/encounter'
+      path: '/dev/encounter'
+      fullPath: '/dev/encounter'
+      preLoaderRoute: typeof DevEncounterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/gear': {
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
   DevCombatRoute: DevCombatRoute,
+  DevEncounterRoute: DevEncounterRoute,
   DevGearRoute: DevGearRoute,
   DevHpMigrateRoute: DevHpMigrateRoute,
   DevLayerClosetRoute: DevLayerClosetRoute,

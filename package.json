@@ -17,7 +17,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --import ./scripts/register-alias.mjs --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/gm-allowlist.test.ts src/lib/sheet/outfit-catalog.test.ts src/lib/sheet/qiucheng-outfit-flow.test.ts src/lib/sheet/original-access.test.ts src/lib/sheet/hp-rules.test.ts src/lib/sheet/apps-script.test.ts src/lib/sheet/gear.test.ts src/lib/sheet/combat.test.ts src/lib/layer-closet.test.ts src/lib/sheet/vitals.test.ts src/lib/sheet/character-draft.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --import ./scripts/register-alias.mjs --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/gm-allowlist.test.ts src/lib/sheet/outfit-catalog.test.ts src/lib/sheet/qiucheng-outfit-flow.test.ts src/lib/sheet/original-access.test.ts src/lib/sheet/hp-rules.test.ts src/lib/sheet/apps-script.test.ts src/lib/sheet/gear.test.ts src/lib/sheet/combat.test.ts src/lib/sheet/encounter.test.ts src/lib/layer-closet.test.ts src/lib/sheet/vitals.test.ts src/lib/sheet/character-draft.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
