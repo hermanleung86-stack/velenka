@@ -16,6 +16,7 @@ import {
 } from "@/lib/sheet/catalog";
 import { loadCatalog } from "@/lib/sheet/server";
 import { PlayGear, commitLocalGear } from "./play-gear";
+import type { PackAddition } from "@/lib/sheet/pack-purchase";
 import type { SheetAction } from "@/lib/sheet/sheet-play";
 import { ChipEditor, EditableText } from "./editable";
 
@@ -41,6 +42,7 @@ export function GearTab({
   locked = false,
   onPatch,
   onGear,
+  onPackAdd,
   onLab,
 }: {
   character: Character;
@@ -48,6 +50,7 @@ export function GearTab({
   locked?: boolean;
   onPatch: (updater: (c: Character) => Character) => void;
   onGear: (updater: (c: Character) => Character) => void;
+  onPackAdd?: (request: PackAddition) => Promise<void>;
   onLab?: (action: SheetAction) => Promise<{ error?: string } | void> | { error?: string } | void;
 }) {
   const catalog = useQuery({
@@ -106,6 +109,7 @@ export function GearTab({
         <PlayGear
           character={character}
           locked={locked}
+          onPackAdd={onPackAdd}
           onCommit={(action) => {
             if (onLab) return onLab(action);
             const result = commitLocalGear(character, action);

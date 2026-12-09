@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getSql } from "../db.ts";
+import { commitPackAddition } from "./pack-purchase.ts";
 import {
   ADVENTURE_CELL,
   ADVENTURE_PREFIX,
@@ -1474,6 +1476,38 @@ export const updateStatFn = createServerFn({ method: "POST" })
     };
   }));
 
+export const addCatalogPackItemFn = createServerFn({ method: "POST" })
+  .middleware([sessionMiddleware])
+  .validator(z.object({
+    id: z.string().trim().min(1).max(80),
+    purchaseId: z.string().min(1).max(80),
+    name: z.string().min(1).max(80),
+    payment: z.enum(["paid", "free"]),
+  }))
+  .handler(async ({ data, context }) => {
+    await ensureHubLoaded();
+    const card = readHubCharacter(data.id)?.character;
+    if (!card || !context.userId || !(await ownsCharacter(context.userId, card.tabId))) {
+      throw new Error("只有角色主人能加入道具");
+    }
+    const key = card.tabId.trim().toLowerCase();
+    return enqueuePlay(key, async () => {
+      const sql = await getSql();
+      const saved = await commitPackAddition(sql, key, data);
+      const hub = peekHub();
+      const cached = hub.entries[key];
+      if (!cached || (cached.character.packRevision ?? 0) < (saved.character.packRevision ?? 0)
+        || cached.updatedAt <= saved.updatedAt) hub.entries[key] = saved;
+      const current = hub.entries[key] ?? saved;
+      return {
+        gear: current.character.gear,
+        cash: current.character.downtime?.cash ?? 0,
+        packRevision: current.character.packRevision ?? 0,
+        playUpdatedAt: current.updatedAt,
+      };
+    });
+  });
+
 const CharacterDraft = z
   .object({
     tabId: z.string().min(1).max(80),
@@ -1495,12 +1529,13 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
       seenPulledAt: z.number().int().nonnegative().optional(),
     }),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }) => enqueuePlay(data.id, async () => {
     await ensureHubLoaded();
     await hydrateControl();
     const parsed = await resolveCharacter(data.id.trim());
     const incoming = data.character as Character;
-    if (playIsStale(data.seenPulledAt) || !acceptPlaySeq(parsed.tabId, data.seq)) {
+    if ((incoming.packRevision ?? 0) !== (parsed.packRevision ?? 0)
+      || playIsStale(data.seenPulledAt) || !acceptPlaySeq(parsed.tabId, data.seq)) {
       return {
         character: parsed,
         sheetWritten: false,
@@ -1522,6 +1557,7 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
       ...incoming,
       tabId: parsed.tabId,
       portrait: parsed.portrait,
+      downtime: { ...downtimeOf(parsed), ...incoming.downtime, cash: parsed.downtime?.cash ?? 0, cashInitialized: true },
     };
     const updates = diffUpdates(parsed, next);
     fullMap().set(parsed.tabId, { character: next, base: parsed });
@@ -1543,7 +1579,7 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
       sheetWritten: false,
       wrote: updates.length,
     };
-  });
+  }));
 
 const PlayResource = z.object({
   current: z.number().int().min(0).max(99),

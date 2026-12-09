@@ -183,6 +183,7 @@ export type Downtime = {
   intel: DowntimeNote[];
   clues: DowntimeNote[];
   cash: number;
+  cashInitialized?: boolean;
   blackMarketKnown: boolean;
   blackMarketAccess: boolean;
   secondaryElement: string;
@@ -351,6 +352,7 @@ export type Character = {
   motionPortrait?: string | null;
   sheetPulledAt?: number;
   playUpdatedAt?: number;
+  packRevision?: number;
 };
 
 export type RosterEntry = {

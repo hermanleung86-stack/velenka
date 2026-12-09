@@ -5,6 +5,8 @@ import { ARMOR_TABLE, SHIELDS, WEAPONS, allocationOk, armorAttributeTemp, armorG
 import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
+import { cashBalance } from "@/lib/sheet/cash";
+import type { PackAddition } from "@/lib/sheet/pack-purchase";
 import { PackPicker } from "./pack-picker";
 
 function newId(prefix: string) {
@@ -31,9 +33,11 @@ export function PlayGear({
   character,
   locked,
   onCommit,
+  onPackAdd,
 }: {
   character: Character;
   locked?: boolean;
+  onPackAdd?: (request: PackAddition) => Promise<void>;
   onCommit: (action: SheetAction) => Promise<{ error?: string } | void> | { error?: string } | void;
 }) {
   const gear = character.gear;
@@ -205,7 +209,10 @@ export function PlayGear({
       )}
       <h2 className="text-sm tracking-wide text-subtle">背包</h2>
       <article className="slip">
-        <p className="font-serif text-base tabular-nums">{slots.used}/{slots.max}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-serif text-base tabular-nums">{slots.used}/{slots.max}</p>
+          <p className="text-sm tabular-nums">現金 {cashBalance(character)}</p>
+        </div>
         <ul className="mt-1 space-y-1 text-sm">
           {gear.pack.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-2">
@@ -214,11 +221,8 @@ export function PlayGear({
             </li>
           ))}
         </ul>
-        {!locked && (
-          <PackPicker remaining={slots.max - slots.used} onAdd={({ name, slots }) => {
-            const id = newId("pack");
-            void run({ kind: "pack-add", id, item: { id, name, slots, ownership: "personal" } });
-          }} />
+        {!locked && onPackAdd && (
+          <PackPicker remaining={slots.max - slots.used} cash={cashBalance(character)} onAdd={onPackAdd} />
         )}
       </article>
     </div>

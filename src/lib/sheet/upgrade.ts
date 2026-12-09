@@ -1,3 +1,4 @@
+import { cashBalance } from "./cash.ts";
 import { activeElements, elementSkill, findElement } from "./elements.ts";
 import type { Character, Downtime, DowntimeNote, Relationship, Spell } from "./types.ts";
 
@@ -21,7 +22,8 @@ export function downtimeOf(character: Character): Downtime {
   return {
     intel: character.downtime?.intel ?? [],
     clues: character.downtime?.clues ?? [],
-    cash: Math.max(0, Math.round(Number(character.downtime?.cash) || 0)),
+    cash: cashBalance(character),
+    cashInitialized: true,
     blackMarketKnown: Boolean(character.downtime?.blackMarketKnown),
     blackMarketAccess: Boolean(character.downtime?.blackMarketAccess),
     secondaryElement: character.downtime?.secondaryElement ?? "",

@@ -11,10 +11,12 @@ import { useControl } from "@/components/control-claim";
 import { uploadCutoutFn } from "@/lib/sheet/cutout";
 import {
   loadCharacterFn,
+  addCatalogPackItemFn,
   updateCharacterFn,
   updateStatFn,
   uploadCharacterPortraitFn,
 } from "@/lib/sheet/server";
+import type { PackAddition } from "@/lib/sheet/pack-purchase";
 import type { Character, StatField } from "@/lib/sheet/types";
 import { applyStat, ensureCharacter } from "@/lib/sheet/parse";
 import { needsCoreRebuild } from "@/lib/sheet/core-rebuild";
@@ -83,6 +85,9 @@ function CharacterPage() {
       );
       const local = queryClient.getQueryData<Character>(["character", id]);
       if (!local || needsCoreRebuild(local) !== needsCoreRebuild(remote)) return remote;
+      const revision = (remote.packRevision ?? 0) - (local.packRevision ?? 0);
+      if (revision > 0) return remote;
+      if (revision < 0) return local;
       if (
         (Number(remote.sheetPulledAt) || 0) < (Number(local.sheetPulledAt) || 0)
       ) {
@@ -424,6 +429,23 @@ function CharacterPage() {
           if (!draft) return;
           playGen.current += 1;
           saveAll.mutate(draft);
+        }}
+        onPackAdd={async (request: PackAddition) => {
+          await queryClient.cancelQueries({ queryKey: ["character", id] });
+          const result = await addCatalogPackItemFn({ data: { id: character.tabId, ...request } });
+          playGen.current += 1;
+          const apply = (current: Character) => {
+            if (!current.downtime || (current.packRevision ?? 0) > result.packRevision) return current;
+            return {
+              ...current,
+              downtime: { ...current.downtime, cash: result.cash, cashInitialized: true },
+              gear: current.gear && result.gear ? { ...current.gear, pack: result.gear.pack } : result.gear,
+              packRevision: result.packRevision,
+              playUpdatedAt: Math.max(current.playUpdatedAt ?? 0, result.playUpdatedAt),
+            };
+          };
+          queryClient.setQueryData<Character>(["character", id], (current) => apply(current ?? character));
+          setDraft((current) => current ? apply(current) : current);
         }}
         onGear={(fn: (current: Character) => Character) => {
           const current = draft ?? queryClient.getQueryData<Character>(["character", id]) ?? character;

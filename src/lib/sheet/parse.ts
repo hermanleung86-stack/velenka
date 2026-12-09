@@ -4,6 +4,7 @@ import { findElement } from "./elements.ts";
 import { canonicalCitizenId, makeCitizenId } from "./citizen.ts";
 import { normalizeMarks, normalizeParts, partsForCharacter } from "./vitals.ts";
 import { readHpMigration } from "./hp-rules.ts";
+import { cashBalance } from "./cash.ts";
 import { readGearLoadout, starterGear } from "./gear.ts";
 import { clearAllBreaks, normalizeStressBreaks, rollStressBreak } from "./stress-break.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
@@ -611,11 +612,12 @@ function normalizeLook(raw) {
 		rendered: rendered.startsWith("data:image") && rendered.length < 7e5 ? rendered : ""
 	};
 }
-function normalizeDowntime(raw) {
+function normalizeDowntime(raw, cash) {
 	return {
 		intel: notesOf(raw?.intel),
 		clues: notesOf(raw?.clues),
-		cash: Math.max(0, Math.round(Number(raw?.cash) || 0)),
+		cash,
+		cashInitialized: true,
 		blackMarketKnown: Boolean(raw?.blackMarketKnown),
 		blackMarketAccess: Boolean(raw?.blackMarketAccess),
 		secondaryElement: String(raw?.secondaryElement ?? "").slice(0, 20),
@@ -704,7 +706,7 @@ export function ensureCharacter(character): Character {
 		armors: c.armors ?? [],
 		gear: readGearLoadout(c.gear) ?? (c.coreRebuild === 1 ? starterGear() : undefined),
 		sessionLogs: Array.isArray(c.sessionLogs) ? c.sessionLogs : [],
-		downtime: normalizeDowntime(c.downtime),
+		downtime: normalizeDowntime(c.downtime, cashBalance(c)),
 		stressBreaks: normalizeStressBreaks(c.stressBreaks),
 		stressTemp: Math.max(0, Math.round(Number(c.stressTemp) || 0)),
 		vitalsFormula: c.vitalsFormula === 3 ? 3 : c.vitalsFormula === 2 ? 2 : void 0,
@@ -870,7 +872,7 @@ export function toRosterEntry(character): RosterEntry {
 		occupation: character.occupation ?? "",
 		affiliation: character.affiliation ?? "",
 		portrait: character.portrait ?? null,
-		cash: Math.max(0, Math.round(Number(character.downtime?.cash) || 0)),
+		cash: cashBalance(character),
 		citizenId: character.citizenId,
 		titles: character.downtime?.titleUnlocked ?? [],
 		hp: character.hp,
