@@ -10,6 +10,7 @@ import {
   claimIssued,
   emptyGroups,
   emptyLoadout,
+  gearPenaltyLabel,
   gearTemps,
   handsUsed,
   knownSlots,
@@ -46,6 +47,7 @@ export type SheetAction =
   | { kind: "hold"; id: string; templateId: string }
   | { kind: "unhold"; id: string; handId: string }
   | { kind: "shield"; id: string; size: HeldShield["size"] }
+  | { kind: "shield-discard"; id: string }
   | { kind: "pack-add"; id: string; item: PackItem }
   | { kind: "pack-remove"; id: string; itemId: string }
   | { kind: "claim"; id: string; itemId: string };
@@ -132,12 +134,12 @@ export function skillAdjust(character: Character) {
   const lines: string[] = [];
   if (character.gear.armor?.equipped) {
     const temp = armorAttributeTemp(character.gear.armor.ap);
-    lines.push(`護甲 AP${character.gear.armor.ap} Temp ${formatPenalty(temp ?? 0)}`);
-  } else lines.push("護甲未穿，Temp 0");
+    lines.push(`護甲 AP${character.gear.armor.ap} · ${gearPenaltyLabel(temp ?? 0)}`);
+  } else lines.push("護甲未穿，無能力扣值");
   if (character.gear.shield?.equipped) {
     const shield = SHIELDS[character.gear.shield.size];
     const label = character.gear.shield.size === "small" ? "小盾" : character.gear.shield.size === "medium" ? "中盾" : "大盾";
-    lines.push(`${label} Temp ${formatPenalty(shield.temp)}`);
+    lines.push(`${label} · ${gearPenaltyLabel(shield.temp)}`);
   }
   if (legacy) lines.push(`舊護甲 ${formatPenalty(legacy)} 不重複計算`);
   return { mode: "gear" as const, body: temps.body, dex: temps.dex, legacy, lines };
@@ -313,6 +315,11 @@ export function applySheetAction(
     if (taken.character === character) return { error: taken.note };
     next = taken.character;
     note = taken.note;
+  } else if (action.kind === "shield-discard") {
+    const gear = character.gear;
+    if (!gear?.shield) return { error: "沒有可丟棄的盾牌。" };
+    next = { ...character, gear: { ...gear, shield: null } };
+    note = "已丟棄盾牌。";
   } else if (action.kind === "pack-add") {
     if (!character.gear) return { error: "沒有背包模型。" };
     const item = { ...action.item, slots: knownSlots(action.item.name) };

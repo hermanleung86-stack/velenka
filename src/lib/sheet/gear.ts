@@ -98,11 +98,11 @@ export const ARMOR_TABLE = [
   { ap: 1, cap: 1, temp: 0, price: 50, legality: "L0" },
   { ap: 2, cap: 1, temp: 0, price: 120, legality: "L0" },
   { ap: 3, cap: 1, temp: 0, price: 250, legality: "L0" },
-  { ap: 4, cap: 2, temp: 0, price: 400, legality: "L0" },
+  { ap: 4, cap: 2, temp: -1, price: 400, legality: "L0" },
   { ap: 5, cap: 2, temp: -1, price: 650, legality: "L1" },
-  { ap: 6, cap: 3, temp: -1, price: 1000, legality: "L1" },
+  { ap: 6, cap: 3, temp: -2, price: 1000, legality: "L1" },
   { ap: 7, cap: 3, temp: -2, price: 1500, legality: "L2" },
-  { ap: 8, cap: 4, temp: -2, price: 2200, legality: "L2" },
+  { ap: 8, cap: 4, temp: -3, price: 2200, legality: "L2" },
   { ap: 9, cap: 4, temp: -3, price: 3200, legality: "L3" },
   { ap: 10, cap: 5, temp: -3, price: 4500, legality: "L3" },
   { ap: 11, cap: 5, temp: -4, price: 6500, legality: "L4" },
@@ -188,6 +188,10 @@ export function weaponById(id: string) {
   return WEAPONS.find((row) => row.id === id) ?? null;
 }
 
+export function gearPenaltyLabel(value: number) {
+  return value < 0 ? `體術 −${-value}、靈巧 −${-value}` : "無能力扣值";
+}
+
 export function armorGroupCap(ap: number) {
   const total = Math.max(0, Math.round(ap));
   if (total <= 0) return 0;
@@ -197,12 +201,7 @@ export function armorGroupCap(ap: number) {
 export function armorAttributeTemp(ap: number) {
   const total = Math.round(ap);
   if (total <= 0) return 0;
-  if (total > 12) return null;
-  if (total <= 4) return 0;
-  if (total <= 6) return -1;
-  if (total <= 8) return -2;
-  if (total <= 10) return -3;
-  return -4;
+  return armorRow(total)?.temp ?? null;
 }
 
 export function armorRow(ap: number) {

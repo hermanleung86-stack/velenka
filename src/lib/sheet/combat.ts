@@ -260,7 +260,7 @@ function burdenLines(gear: GearLoadout | null, skillAttr: FightInput["skillAttr"
   const temps = gearTemps(gear);
   const value = skillAttr === "body" ? temps.body : temps.dex;
   if (!value) return [];
-  return [{ source: "護甲／盾 Temp", value }];
+  return [{ source: skillAttr === "body" ? "護甲／盾：體術" : "護甲／盾：靈巧", value }];
 }
 
 function canBlock(gear: GearLoadout | null, turn: TurnBudget) {
