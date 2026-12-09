@@ -39,7 +39,8 @@ import { getAccountFn } from "@/lib/sheet/account";
 import { listWardrobeFn, unlockKind, wardrobePath } from "@/lib/sheet/wardrobe";
 import { armorPenalty, formatPenalty } from "@/lib/sheet/catalog";
 import { baseBodyValue, partMaxFromBody } from "@/lib/sheet/hp-rules";
-import { applySheetAction, cardInitiative, cardJump, cardMovement, partApOf } from "@/lib/sheet/sheet-play";
+import { SHIELDS } from "@/lib/sheet/gear";
+import { applySheetAction, cardInitiative, cardJump, cardMovement, partApOf, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import { activeElements, applyElement, elementSkill, findElement, installSpellBook } from "@/lib/sheet/elements";
 import { HP_FIGURES, figureForGroup } from "@/lib/sheet/figures";
 import { listMissionsFn, missionSuitable, setMissionDoneFn } from "@/lib/sheet/missions";
@@ -85,7 +86,6 @@ import {
 import { BodyHp } from "./body-hp";
 import { HarmPanel } from "./harm-panel";
 import type { PartKey } from "@/lib/sheet/hp-rules";
-import type { SheetAction } from "@/lib/sheet/sheet-play";
 import { ChipEditor, EditableArea, EditableNumber, EditableText } from "./editable";
 import { cashBalance } from "@/lib/sheet/cash";
 import { GearTab } from "./gear-tab";
@@ -438,6 +438,10 @@ function OverviewTab({
   onOpenLook
 }) {
   const [sceneOpen, setSceneOpen] = useState(false);
+  const shield = character.gear?.shield;
+  const shieldDurability = shield
+    ? `${shieldSizeLabel(shield.size)}耐久 ${shield.durability}/${SHIELDS[shield.size].durability}${shield.equipped ? "" : " · 已卸下"}`
+    : undefined;
   const [harmPart, setHarmPart] = useState<PartKey | null>(null);
   const selectedPart = character.vitalsFormula === 3 && !vitalsLocked ? harmPart : null;
 
@@ -552,7 +556,7 @@ function OverviewTab({
         }))} onFace={figureFace => onPlayPatch(current => ({
           ...current,
           figureFace
-        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={character.vitalsFormula === 3 ? partMaxFromBody(baseBodyValue(character)) : partCapsNow} parallelTotal={character.vitalsFormula === 3 ? { current: character.hp.current, max: character.hp.max } : undefined} partAp={character.vitalsFormula === 3 ? partApOf(character) : undefined} selectedPart={selectedPart} damagePanel={selectedPart && <HarmPanel key={selectedPart} character={character} part={selectedPart} onClose={() => setHarmPart(null)} onCommit={commitHarm} />} onMinus={character.vitalsFormula === 3 && !vitalsLocked ? setHarmPart : undefined} onPlus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => { const action = { kind: "restore", id: `restore-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, part: id }; onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); } : undefined} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
+        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={character.vitalsFormula === 3 ? partMaxFromBody(baseBodyValue(character)) : partCapsNow} parallelTotal={character.vitalsFormula === 3 ? { current: character.hp.current, max: character.hp.max } : undefined} shieldDurability={shieldDurability} partAp={character.vitalsFormula === 3 ? partApOf(character) : undefined} selectedPart={selectedPart} damagePanel={selectedPart && <HarmPanel key={selectedPart} character={character} part={selectedPart} onClose={() => setHarmPart(null)} onCommit={commitHarm} />} onMinus={character.vitalsFormula === 3 && !vitalsLocked ? setHarmPart : undefined} onPlus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => { const action = { kind: "restore", id: `restore-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, part: id }; onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); } : undefined} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
           ...currentCharacter,
           parts,
           partMarks: marks,

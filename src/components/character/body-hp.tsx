@@ -1804,6 +1804,7 @@ export function BodyHp({
   ownedLooks = [],
   blockedLooks = [],
   parallelTotal,
+  shieldDurability,
   partAp,
   selectedPart,
   damagePanel,
@@ -1847,6 +1848,7 @@ export function BodyHp({
   ownedLooks?: string[];
   blockedLooks?: string[];
   parallelTotal?: { current: number; max: number };
+  shieldDurability?: string;
   partAp?: Partial<Record<BodyPartId, number>>;
   selectedPart?: BodyPartId | null;
   damagePanel?: ReactNode;
@@ -1974,7 +1976,9 @@ export function BodyHp({
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-xs font-medium tracking-wide text-muted">{parallelTotal ? "生命" : "生命 · 部位"}</span>
         <span className="flex items-center gap-3 font-serif text-xl tabular-nums leading-none">
-          {parallelTotal ? null : <span className="text-base" title="護甲">🛡️ {armor}</span>}
+          {parallelTotal ? (
+            shieldDurability && <span className="font-sans text-xs font-normal text-muted">{shieldDurability}</span>
+          ) : <span className="text-base" title="護甲">🛡️ {armor}</span>}
           <span>
             {parallelTotal ? parallelTotal.current : sumParts(shown)}
             <span className="text-sm text-subtle">/{parallelTotal ? parallelTotal.max : pool}</span>
