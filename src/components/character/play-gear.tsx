@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { ARMOR_TABLE, SHIELDS, WEAPONS, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
+import { ARMOR_TABLE, KNOWN_SLOTS, SHIELDS, WEAPONS, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
 import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
@@ -78,13 +78,16 @@ export function PlayGear({
             <p className="mt-1 text-sm text-muted">
               傷害 {template?.damage ?? "—"} · 破甲 {template?.pierce ?? 0} · 距離 {template?.zone ?? "—"} · 攻擊 {template?.attacks ?? 1}
             </p>
+            {template?.kind !== "unarmed" && !locked && (
+              <button type="button" className="mt-2 h-8 text-sm text-muted" onClick={() => void run({ kind: "unhold", id: newId("unhold"), handId: row.id })}>卸下{template?.name ?? "武器"}</button>
+            )}
           </article>
         );
       })}
-      <label className="block text-xs text-muted">加上已確認武器
-        <select aria-label="加上武器" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const templateId = event.target.value; if (templateId) void run({ kind: "hold", id: newId("hold"), templateId }); }}>
+      <label className="block text-xs text-muted">選擇武器
+        <select aria-label="加上武器" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const templateId = event.target.value; if (templateId) void run({ kind: "hold", id: newId("hold"), templateId }); }}>
           <option value="">選擇</option>
-          {WEAPONS.filter((row) => row.kind !== "unarmed").map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+          {WEAPONS.filter((row) => row.kind !== "unarmed").map((row) => <option key={row.id} value={row.id}>{row.name} · 傷害 {row.damage} · 破甲 {row.pierce} · {row.hands} 手</option>)}
         </select>
       </label>
       <h2 className="text-sm tracking-wide text-subtle">護甲</h2>
@@ -105,14 +108,15 @@ export function PlayGear({
           </div>
           <p className={cn("mt-2 text-sm tabular-nums", left < 0 && "text-weak-fg")}>已分配 {used} · 剩餘 {left}</p>
           <button type="button" aria-label="確認護甲分配" disabled={locked} onClick={() => void run({ kind: "allocate", id: newId("alloc"), groups: shown })} className="mt-2 h-8 w-full rounded-[var(--radius-sm)] bg-elevated text-sm">確認分配</button>
-          <label className="mt-2 block text-xs text-muted">護甲
-            <select aria-label="換成護甲" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value={armor.ap} onChange={(event) => void run({ kind: "armor", id: newId("armor"), ap: Number(event.target.value) })}>
-              {ARMOR_TABLE.map((row) => <option key={row.ap} value={row.ap}>AP {row.ap} · {row.temp}</option>)}
-            </select>
-          </label>
           <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} className="mt-2 h-8 w-full text-sm text-muted">{armor.equipped ? "卸下護甲" : "穿上護甲"}</button>
         </article>
       ) : <p className="text-sm text-muted">沒有護甲。</p>}
+      <label className="block text-xs text-muted">選擇護甲
+        <select aria-label="選擇護甲" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value={armor?.ap ?? ""} onChange={(event) => { if (event.target.value) void run({ kind: "armor", id: newId("armor"), ap: Number(event.target.value) }); }}>
+          <option value="" disabled>未裝備</option>
+          {ARMOR_TABLE.map((row) => <option key={row.ap} value={row.ap}>AP {row.ap} · Temp {row.temp}</option>)}
+        </select>
+      </label>
       <h2 className="text-sm tracking-wide text-subtle">盾牌</h2>
       {shield ? (
         <article className="slip">
@@ -123,7 +127,7 @@ export function PlayGear({
         </article>
       ) : (
         <label className="block text-xs text-muted">盾牌
-          <select aria-label="選擇盾牌" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") void run({ kind: "shield", id: newId("shield"), size }); }}>
+          <select aria-label="選擇盾牌" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") void run({ kind: "shield", id: newId("shield"), size }); }}>
             <option value="">未持盾</option>
             <option value="small">小盾</option>
             <option value="medium">中盾</option>
@@ -136,9 +140,25 @@ export function PlayGear({
         <p className="font-serif text-base tabular-nums">{slots.used}/{slots.max}</p>
         <ul className="mt-1 space-y-1 text-sm">
           {gear.pack.map((item) => (
-            <li key={item.id}>{item.name} · {item.slots == null ? "—" : item.slots} · {item.ownership === "issued" ? "組織配發" : "私人"}</li>
+            <li key={item.id} className="flex items-center justify-between gap-2">
+              <span>{item.name} · {item.slots == null ? "待確認" : `${item.slots} 格`} · {item.ownership === "issued" ? "組織配發" : "私人"}</span>
+              {!locked && <button type="button" aria-label={`移除 ${item.name}`} className="h-8 shrink-0 text-muted" onClick={() => void run({ kind: "pack-remove", id: newId("remove"), itemId: item.id })}>移除</button>}
+            </li>
           ))}
         </ul>
+        {!locked && (
+          <label className="mt-2 block text-xs text-muted">加入背包道具
+            <select aria-label="加入背包道具" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => {
+              const name = event.target.value;
+              if (!name) return;
+              const id = newId("pack");
+              void run({ kind: "pack-add", id, item: { id, name, slots: KNOWN_SLOTS[name] ?? null, ownership: "personal" } });
+            }}>
+              <option value="">選擇</option>
+              {Object.entries(KNOWN_SLOTS).map(([name, count]) => <option key={name} value={name}>{name} · {count} 格</option>)}
+            </select>
+          </label>
+        )}
       </article>
     </div>
   );

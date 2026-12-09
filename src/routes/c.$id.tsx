@@ -117,6 +117,7 @@ function CharacterPage() {
           items: local.items,
           weapons: local.weapons,
           armors: local.armors,
+          gear: justEdited || localPlay > remotePlay ? local.gear ?? remote.gear : remote.gear,
           playUpdatedAt: Math.max(localPlay, remotePlay, pendingPlayAt.current),
         };
       }
@@ -425,7 +426,9 @@ function CharacterPage() {
           saveAll.mutate(draft);
         }}
         onGear={(fn: (current: Character) => Character) => {
-          const next = withArmorTotal(fn(character));
+          const current = draft ?? queryClient.getQueryData<Character>(["character", id]) ?? character;
+          const next = withArmorTotal(fn(current));
+          if (next === current) return;
           if (draft) {
             setDraft(next);
             return;
