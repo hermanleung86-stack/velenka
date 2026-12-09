@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { ARMOR_TABLE, KNOWN_SLOTS, SHIELDS, WEAPONS, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
+import { ARMOR_TABLE, KNOWN_SLOTS, SHIELDS, WEAPONS, gearPenaltyLabel, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
 import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,13 @@ import { cn } from "@/lib/utils";
 function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+const ARMOR_TIERS = [
+  { name: "簡單護甲", min: 1, max: 3 },
+  { name: "輕護甲", min: 4, max: 5 },
+  { name: "中護甲", min: 6, max: 7 },
+  { name: "重護甲", min: 8, max: 9 },
+] as const;
 
 function durabilityTone(current: number, max: number | null) {
   if (max == null || max <= 0) return "";
@@ -114,7 +121,16 @@ export function PlayGear({
       <label className="block text-xs text-muted">選擇護甲
         <select aria-label="選擇護甲" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value={armor?.ap ?? ""} onChange={(event) => { if (event.target.value) void run({ kind: "armor", id: newId("armor"), ap: Number(event.target.value) }); }}>
           <option value="" disabled>未裝備</option>
-          {ARMOR_TABLE.map((row) => <option key={row.ap} value={row.ap}>AP {row.ap} · Temp {row.temp}</option>)}
+          {ARMOR_TIERS.map(({ name, min, max }) => (
+            <optgroup key={name} label={name}>
+              {ARMOR_TABLE.filter(({ ap }) => ap >= min && ap <= max).map((row) => (
+                <option key={row.ap} value={row.ap}>{name} AP {row.ap} · {gearPenaltyLabel(row.temp)}</option>
+              ))}
+            </optgroup>
+          ))}
+          {armor && armor.ap > 9 && (
+            <option value={armor.ap} disabled>現有護甲 AP {armor.ap} · {gearPenaltyLabel(ARMOR_TABLE.find((row) => row.ap === armor.ap)?.temp ?? 0)}</option>
+          )}
         </select>
       </label>
       <h2 className="text-sm tracking-wide text-subtle">盾牌</h2>
@@ -122,16 +138,24 @@ export function PlayGear({
         <article className="slip">
           <div className="flex items-center justify-between gap-2">
             <p className={cn("font-serif text-base", durabilityTone(shield.durability, SHIELDS[shield.size].durability))}>{shieldSizeLabel(shield.size)} · 耐久 {shield.durability}/{SHIELDS[shield.size].durability}{shield.durability <= 0 ? " · 失效" : ""}</p>
-            <button type="button" aria-label="切換持盾" onClick={() => void run({ kind: "equip", id: newId("sh"), piece: "shield", equipped: !shield.equipped })} className="h-8 shrink-0 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm text-fg">{shield.equipped ? "卸下" : "持盾"}</button>
           </div>
+          <p className="mt-1 text-sm text-muted">{shield.equipped ? gearPenaltyLabel(SHIELDS[shield.size].temp) : "未持盾 · 無能力扣值"}</p>
+          {!locked && (
+            <div className="mt-2 flex gap-2">
+              <button type="button" aria-label="切換持盾" onClick={() => void run({ kind: "equip", id: newId("sh"), piece: "shield", equipped: !shield.equipped })} className="h-8 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">{shield.equipped ? "卸下" : "持盾"}</button>
+              <button type="button" className="h-8 px-3 text-sm text-muted" onClick={() => {
+                if (window.confirm(`丟棄${shieldSizeLabel(shield.size)}？`)) void run({ kind: "shield-discard", id: newId("shield-discard") });
+              }}>丟棄盾牌</button>
+            </div>
+          )}
         </article>
       ) : (
         <label className="block text-xs text-muted">盾牌
           <select aria-label="選擇盾牌" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") void run({ kind: "shield", id: newId("shield"), size }); }}>
             <option value="">未持盾</option>
-            <option value="small">小盾</option>
-            <option value="medium">中盾</option>
-            <option value="large">大盾</option>
+            {(["small", "medium", "large"] as const).map((size) => (
+              <option key={size} value={size}>{shieldSizeLabel(size)} · {gearPenaltyLabel(SHIELDS[size].temp)}</option>
+            ))}
           </select>
         </label>
       )}

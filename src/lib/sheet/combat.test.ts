@@ -212,7 +212,7 @@ describe("combat resolution", () => {
     const saved = commitFight(hurt, fallen).fighter;
     const roll = stableCheck(20, saved.enduranceSkill);
     assert.equal(roll.success, true);
-    assert.equal(roll.lines.some((row) => row.source === "護甲／盾 Temp"), false);
+    assert.equal(roll.lines.some((row) => row.source.startsWith("護甲／盾：")), false);
     assert.equal(stableCheck(1, saved.enduranceSkill).success, false);
     assert.equal(applyDyingRoll(saved.dying, true).successes, 1);
     const dead = applyDyingRoll(applyDyingRoll(applyDyingRoll(saved.dying, false), false), false);

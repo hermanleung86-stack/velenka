@@ -33,6 +33,7 @@ describe("armor v4", () => {
     assert.equal(armorGroupCap(0), 0);
     assert.equal(armorAttributeTemp(0), 0);
     assert.equal(armorAttributeTemp(13), null);
+    assert.deepEqual(Array.from({ length: 9 }, (_, i) => armorAttributeTemp(i + 1)), [0, 0, 0, -1, -1, -2, -2, -3, -3]);
     for (const row of ARMOR_TABLE) {
       assert.equal(armorGroupCap(row.ap), row.cap);
       assert.equal(armorAttributeTemp(row.ap), row.temp);
@@ -127,7 +128,7 @@ describe("backpack, legality, and old cards", () => {
       { id: "h1", templateId: "dagger", quality: "standard", durability: 10, ownership: "personal", hold: "allowed", carry: "allowed", use: "allowed" },
     ];
     assert.equal(packSlots(loadout).used, 0);
-    assert.equal(gearTemps(loadout).body, -1 + -2);
+    assert.equal(gearTemps(loadout).body, -2 + -2);
     assert.equal(hpAfterGearTemp(5, loadout).maxHp, 11);
     assert.equal(claimIssued("issued").ok, false);
     const spare = { id: "p1", name: "備用單手武器", slots: knownSlots("備用單手武器"), ownership: "personal" as const };
