@@ -9,6 +9,7 @@ import { confirmResetFn, getAccountFn, lookupRecoveryFn, requestResetFn, resetBy
 import { GmLine } from "@/components/gm-line";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search): { create?: boolean } => ({ create: search.create === true ? true : undefined }),
   component: LoginPage,
 });
 
@@ -20,6 +21,9 @@ const field = "mt-1 h-12 w-full rounded-[var(--radius-lg)] border border-border 
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { create } = Route.useSearch();
+  const googleReturn = create ? "/login?create=true" : "/login";
+  const googleErrorReturn = create ? "/login?create=true&googleError=1" : "/login?googleError=1";
   const queryClient = useQueryClient();
   const { user, isPending } = useCurrentUserState();
   const account = useQuery({
@@ -54,15 +58,15 @@ function LoginPage() {
   useEffect(() => {
     if (!gmail || gmailOnce.current || isPending || user) return;
     gmailOnce.current = true;
-    void startGmail().catch((error: unknown) => {
+    void startGmail(googleReturn, googleErrorReturn).catch((error: unknown) => {
       toast.error(error instanceof Error ? error.message : "Gmail 沒有打開");
     });
-  }, [gmail, isPending, user]);
+  }, [gmail, googleErrorReturn, googleReturn, isPending, user]);
 
   useEffect(() => {
     if (isPending || !user || !account.data?.handle) return;
-    void navigate({ to: "/" });
-  }, [account.data?.handle, isPending, navigate, user]);
+    void navigate({ to: "/", search: { create } });
+  }, [account.data?.handle, create, isPending, navigate, user]);
 
   function recoveryData() {
     return { recovery: signupRecovery, question, answer };
@@ -110,7 +114,7 @@ function LoginPage() {
         }
         await queryClient.invalidateQueries({ queryKey: ["account"] });
         toast.success("註冊了");
-        void navigate({ to: "/" });
+        void navigate({ to: "/", search: { create } });
       } else {
         const resolved = await resolveLoginFn({ data: { login: login.trim() } });
         await signInNow(resolved.email);
@@ -142,7 +146,7 @@ function LoginPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["account"] });
       toast.success("用戶ID已定");
-      void navigate({ to: "/" });
+      void navigate({ to: "/", search: { create } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "用戶ID沒有定下來");
     } finally {
@@ -372,7 +376,7 @@ function LoginPage() {
             disabled={busy}
             onClick={() => {
               setBusy(true);
-              void startGmail().catch((error: unknown) => {
+              void startGmail(googleReturn, googleErrorReturn).catch((error: unknown) => {
                 toast.error(error instanceof Error ? error.message : "Gmail 沒有打開");
                 setBusy(false);
               });

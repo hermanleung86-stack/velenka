@@ -286,7 +286,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         <p className="kicker">新市民</p>
         <h2 className="mt-1 font-serif text-2xl leading-tight">創建角色</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">要先登入帳號，才能創建角色。</p>
-        <Link to="/login" className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
+        <Link to="/login" search={{ create: true }} className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
           登入／註冊
         </Link>
       </div>
@@ -299,7 +299,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
         <p className="kicker">新市民</p>
         <h2 className="mt-1 font-serif text-2xl leading-tight">創建角色</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">這個登入還沒有用戶ID。選定之後，新角色會排成那個 ID 的下一號。</p>
-        <Link to="/login" className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
+        <Link to="/login" search={{ create: true }} className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
           去選定用戶ID
         </Link>
       </div>

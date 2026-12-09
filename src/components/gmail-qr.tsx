@@ -3,8 +3,11 @@ import QRCode from "qrcode";
 import { toast } from "sonner";
 import { signIn } from "@/lib/auth/client";
 
-export async function startGmail(callbackURL = "/login") {
-  await signIn("google", { callbackURL, errorCallbackURL: "/login?googleError=1" });
+export async function startGmail(
+  callbackURL = "/login",
+  errorCallbackURL = "/login?googleError=1",
+) {
+  await signIn("google", { callbackURL, errorCallbackURL });
 }
 
 export function GmailQr() {

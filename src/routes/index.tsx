@@ -31,6 +31,7 @@ import { deleteHubCharacterFn, loadRoster } from "@/lib/sheet/server";
 import type { RosterEntry } from "@/lib/sheet/types";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search): { create?: boolean } => ({ create: search.create === true ? true : undefined }),
   loader: () => loadRoster(),
   pendingMs: 0,
   pendingComponent: () => <SheetLoading title="正在開啟卷宗" detail="從角色庫載入角色卡。" />,
@@ -103,6 +104,7 @@ function groupRoster(entries: RosterEntry[]) {
 
 function Home() {
   const navigate = useNavigate();
+  const { create } = Route.useSearch();
   const queryClient = useQueryClient();
   const initial = Route.useLoaderData();
   const [id, setId] = useState("");
@@ -146,6 +148,12 @@ function Home() {
     queryKey: ["cutouts"],
     queryFn: () => listCutoutsFn(),
   });
+
+  useEffect(() => {
+    if (!create || isPending || !user) return;
+    setCreating(true);
+    void navigate({ to: "/", search: {}, replace: true });
+  }, [create, isPending, navigate, user]);
 
   useEffect(() => {
     setClerk(isAdminUnlocked());
@@ -415,7 +423,7 @@ function Home() {
             onClick={() => {
               if (!user) {
                 toast.error("登入後才能創建角色");
-                void navigate({ to: "/login" });
+                void navigate({ to: "/login", search: { create: true } });
                 return;
               }
               setCreating(true);
@@ -533,7 +541,7 @@ function Home() {
       </footer>
       {settings ? <SettingsPanel onClose={() => setSettings(false)} /> : null}
       {upgradeId ? <UpgradeOverlay id={upgradeId} onClose={() => setUpgradeId(null)} /> : null}
-      {creating ? (
+      {creating ? createPortal(
         <div className="fixed inset-0 z-40 overflow-y-auto bg-bg">
           <div className="mx-auto max-w-lg px-4 pb-20 pt-5">
             <div className="flex items-start justify-end">
@@ -543,7 +551,8 @@ function Home() {
             </div>
             <CreateCharacter onDone={() => setCreating(false)} />
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
       {dossier ? (
         <PlayerDossier
