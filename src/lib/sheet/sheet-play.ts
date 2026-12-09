@@ -12,6 +12,7 @@ import {
   emptyLoadout,
   gearTemps,
   handsUsed,
+  knownSlots,
   heldWeapon,
   livePartAp,
   packSlots,
@@ -43,8 +44,10 @@ export type SheetAction =
   | { kind: "armor"; id: string; ap: number }
   | { kind: "equip"; id: string; piece: "armor" | "shield"; equipped: boolean }
   | { kind: "hold"; id: string; templateId: string }
+  | { kind: "unhold"; id: string; handId: string }
   | { kind: "shield"; id: string; size: HeldShield["size"] }
   | { kind: "pack-add"; id: string; item: PackItem }
+  | { kind: "pack-remove"; id: string; itemId: string }
   | { kind: "claim"; id: string; itemId: string };
 
 export { starterGear } from "./gear.ts";
@@ -85,7 +88,7 @@ function holdWeapon(character: Character, templateId: string) {
   if (!template || template.kind === "unarmed") return { character, note: "沒有這把武器。" };
   const gear = structuredClone(character.gear ?? starterGear());
   if (gear.hands.some((item) => item.templateId === templateId)) return { character, note: `${template.name}已經在手上。` };
-  gear.hands = [heldWeapon(templateId, `${character.tabId}-${templateId}`), ...gear.hands].slice(0, 2);
+  gear.hands = [...gear.hands, heldWeapon(templateId, `${character.tabId}-${templateId}`)];
   if (handsUsed(gear) > 2) return { character, note: "手上超過兩隻手的容量。" };
   return { character: { ...character, gear }, note: `${template.name}已裝備。` };
 }
@@ -299,6 +302,12 @@ export function applySheetAction(
     if (held.character === character) return { error: held.note };
     next = held.character;
     note = held.note;
+  } else if (action.kind === "unhold") {
+    const gear = character.gear;
+    const weapon = gear?.hands.find((row) => row.id === action.handId);
+    if (!gear || !weapon || weaponById(weapon.templateId)?.kind === "unarmed") return { error: "沒有可卸下的武器。" };
+    next = { ...character, gear: { ...gear, hands: gear.hands.filter((row) => row.id !== action.handId) } };
+    note = "已卸下武器。";
   } else if (action.kind === "shield") {
     const taken = takeShield(character, action.size);
     if (taken.character === character) return { error: taken.note };
@@ -306,10 +315,17 @@ export function applySheetAction(
     note = taken.note;
   } else if (action.kind === "pack-add") {
     if (!character.gear) return { error: "沒有背包模型。" };
-    const check = canPack(character.gear, action.item);
+    const item = { ...action.item, slots: knownSlots(action.item.name) };
+    if (character.gear.pack.some((row) => row.id === item.id)) return { error: "這件已在背包裡。" };
+    const check = canPack(character.gear, item);
     if (!check.ok) return { error: check.reason };
-    next = { ...character, gear: { ...character.gear, pack: [...character.gear.pack, action.item] } };
+    next = { ...character, gear: { ...character.gear, pack: [...character.gear.pack, item] } };
     note = "已放入背包。穿上的護甲和手上的武器不佔格。";
+  } else if (action.kind === "pack-remove") {
+    const gear = character.gear;
+    if (!gear?.pack.some((row) => row.id === action.itemId)) return { error: "背包裡沒有這件。" };
+    next = { ...character, gear: { ...gear, pack: gear.pack.filter((row) => row.id !== action.itemId) } };
+    note = "已從背包移除。";
   } else if (action.kind === "claim") {
     if (!character.gear) return { error: "沒有背包模型。" };
     const item = character.gear.pack.find((row) => row.id === action.itemId);

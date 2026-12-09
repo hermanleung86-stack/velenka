@@ -56,6 +56,7 @@ export function GearTab({
     queryKey: ["equip-catalog"],
     queryFn: () => loadCatalog(),
     staleTime: 60_000,
+    enabled: !character.gear,
   });
   const [picker, setPicker] = useState<{
     kind: PickerKind;
@@ -132,15 +133,20 @@ export function GearTab({
             if (onLab) return onLab(action);
             const result = commitLocalGear(character, action);
             if ("error" in result) return result;
-            change(() => result.character);
+            change((current) => {
+              const applied = commitLocalGear(current, action);
+              return "error" in applied ? current : applied.character;
+            });
           }}
         />
       ) : null}
       {character.gear && (character.weapons.length > 0 || character.armors.length > 0 || character.items.length > 0) ? (
-        <p className="text-sm leading-relaxed text-muted">
-          舊裝備尚未對應，資料仍在：
-          {[...character.weapons.map((row) => row.name), ...character.armors.map((row) => row.name), ...character.items].filter(Boolean).join("、")}
-        </p>
+        <details className="slip text-sm text-muted">
+          <summary>舊物品與裝備紀錄</summary>
+          <p className="mt-2 leading-relaxed">
+            {[...character.weapons.map((row) => row.name), ...character.armors.map((row) => row.name), ...character.items].filter(Boolean).join("、")}
+          </p>
+        </details>
       ) : null}
 
       {character.gear ? null : (

@@ -77,6 +77,7 @@ export function formatPenalty(n: number) {
 }
 
 export function withArmorTotal(character: Character): Character {
+  if (character.gear) return character;
   const slots = normalizeArmorSlots(character.armors);
   const armor = slots.reduce((sum, piece) => {
     if (!wornPiece(piece)) return sum;
