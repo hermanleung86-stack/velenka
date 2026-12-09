@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
-import { ARMOR_TABLE, SHIELDS, WEAPONS, allocationOk, armorAttributeTemp, armorGroupCap, gearPenaltyLabel, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
+import { ARMOR_TABLE, SHIELDS, WEAPONS, allocationOk, armorAttributeTemp, armorGroupCap, gearPenaltyLabel, handsUsed, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
 import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,8 @@ export function PlayGear({
   const left = (armor?.ap ?? 0) - used;
 
   const groupCap = armor ? armorGroupCap(armor.ap) : 0;
-  const canAllocate = Boolean(armor && !locked && !gear.inCombat);
+  const canAllocate = Boolean(armor && !armor.allocationConfirmed && !locked && !gear.inCombat);
+  const occupiedHands = handsUsed(gear);
   const chosenArmor = ARMOR_TABLE.find((row) => row.ap === armorChoice);
   const armorName = (ap: number) => ARMOR_TIERS.find((row) => ap >= row.min && ap <= row.max)?.name ?? "護甲";
 
@@ -77,7 +79,10 @@ export function PlayGear({
 
   return (
     <div className="space-y-3">
-      <h2 className="text-sm tracking-wide text-subtle">武器</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm tracking-wide text-subtle">武器</h2>
+        <p className="text-xs text-muted">武器／盾牌佔用 {occupiedHands}／2 手</p>
+      </div>
       {gear.hands.map((row) => {
         const template = weaponById(row.templateId);
         const dead = template?.kind !== "unarmed" && row.durability <= 0;
@@ -95,10 +100,10 @@ export function PlayGear({
               )}
             </div>
             <p className="mt-1 text-sm text-muted">
-              傷害 {template?.damage ?? "—"} · 破甲 {template?.pierce ?? 0} · 距離 {template?.zone ?? "—"} · 攻擊 {template?.attacks ?? 1}
+              傷害 {template?.damage ?? "—"} · 破甲 {template?.pierce ?? 0} · 距離 {template?.zone ?? "—"}{template && template.attacks > 1 ? ` · 攻擊 ${template.attacks}` : ""}
             </p>
             {template?.kind !== "unarmed" && !locked && (
-              <button type="button" className="mt-2 h-8 text-sm text-muted" onClick={() => void run({ kind: "unhold", id: newId("unhold"), handId: row.id })}>卸下{template?.name ?? "武器"}</button>
+              <button type="button" aria-label={`卸下${template?.name ?? "武器"}`} className="mt-1 flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-elevated" onClick={() => void run({ kind: "unhold", id: newId("unhold"), handId: row.id })}><X className="size-4" /></button>
             )}
           </article>
         );
@@ -106,7 +111,7 @@ export function PlayGear({
       <label className="block text-xs text-muted">選擇武器
         <select aria-label="加上武器" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const templateId = event.target.value; if (templateId) void run({ kind: "hold", id: newId("hold"), templateId }); }}>
           <option value="">選擇</option>
-          {WEAPONS.filter((row) => row.kind !== "unarmed").map((row) => <option key={row.id} value={row.id}>{row.name} · 傷害 {row.damage} · 破甲 {row.pierce} · {row.hands} 手</option>)}
+          {WEAPONS.filter((row) => row.kind !== "unarmed").map((row) => <option key={row.id} value={row.id} disabled={occupiedHands + row.hands > 2 || gear.hands.some((item) => item.templateId === row.id)}>{row.name} · 傷害 {row.damage} · 破甲 {row.pierce} · {row.hands} 手</option>)}
         </select>
       </label>
       <h2 className="text-sm tracking-wide text-subtle">護甲</h2>
@@ -143,15 +148,16 @@ export function PlayGear({
             </div>
             <div>
               <h3 className="text-sm font-medium">部位護甲分配</h3>
+              {armor.allocationConfirmed && <p className="mt-1 text-xs text-muted">分配已確認</p>}
               <p className="mt-1 text-xs text-muted">已分配 {used}／{armor.ap} AP · 剩餘 {left} · 每組上限 {groupCap} AP</p>
               <ul className="mt-2 grid grid-cols-2 gap-2">
                 {(["head", "torso", "hands", "feet"] as const).map((key) => (
                   <li key={key} className="rounded-[var(--radius-sm)] border border-border p-2">
                     <p className="text-center text-sm">{groupLabel[key]}</p>
-                    <div className="mt-1 flex items-center justify-between gap-1">
-                      <button type="button" aria-label={`減少${groupLabel[key]}護甲`} disabled={!canAllocate || shown[key] <= 0} onClick={() => step(key, -1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">−</button>
+                    <div className={cn("mt-1 flex items-center gap-1", armor.allocationConfirmed ? "justify-center" : "justify-between")}>
+                      {!armor.allocationConfirmed && <button type="button" aria-label={`減少${groupLabel[key]}護甲`} disabled={!canAllocate || shown[key] <= 0} onClick={() => step(key, -1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">−</button>}
                       <span className="text-center text-sm tabular-nums">{shown[key]}</span>
-                      <button type="button" aria-label={`增加${groupLabel[key]}護甲`} disabled={!canAllocate || left <= 0 || shown[key] >= groupCap} onClick={() => step(key, 1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">+</button>
+                      {!armor.allocationConfirmed && <button type="button" aria-label={`增加${groupLabel[key]}護甲`} disabled={!canAllocate || left <= 0 || shown[key] >= groupCap} onClick={() => step(key, 1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">+</button>}
                     </div>
                   </li>
                 ))}
@@ -160,10 +166,12 @@ export function PlayGear({
             </div>
             {!locked && (
               <div className="flex flex-wrap gap-2">
-                {groups && (
-                  <button type="button" disabled={!canAllocate || !allocationOk(armor.ap, shown).ok} onClick={() => void run({ kind: "allocate", id: newId("alloc"), groups: shown })} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">確認護甲分配</button>
+                {!armor.allocationConfirmed && (
+                  <button type="button" disabled={!canAllocate || !allocationOk(armor.ap, shown).ok} onClick={() => {
+                    if (window.confirm("確認這套護甲的 AP 分配？確認後會鎖定。")) void run({ kind: "allocate", id: newId("alloc"), groups: shown });
+                  }} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">確認護甲分配</button>
                 )}
-                <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">{armor.equipped ? "卸下護甲" : "穿上護甲"}</button>
+                <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} aria-label={armor.equipped ? "卸下護甲" : "穿上護甲"} className="flex h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">{armor.equipped ? <X className="size-4" /> : "穿上護甲"}</button>
               </div>
             )}
           </div>
@@ -178,7 +186,7 @@ export function PlayGear({
           <p className="mt-1 text-sm text-muted">{shield.equipped ? gearPenaltyLabel(SHIELDS[shield.size].temp) : "未持盾 · 無能力扣值"}</p>
           {!locked && (
             <div className="mt-2 flex gap-2">
-              <button type="button" aria-label="切換持盾" onClick={() => void run({ kind: "equip", id: newId("sh"), piece: "shield", equipped: !shield.equipped })} className="h-8 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">{shield.equipped ? "卸下" : "持盾"}</button>
+              <button type="button" aria-label={shield.equipped ? "卸下盾牌" : "持盾"} disabled={!shield.equipped && occupiedHands + SHIELDS[shield.size].hands > 2} onClick={() => void run({ kind: "equip", id: newId("sh"), piece: "shield", equipped: !shield.equipped })} className="flex h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-40">{shield.equipped ? <X className="size-4" /> : "持盾"}</button>
               <button type="button" className="h-8 px-3 text-sm text-muted" onClick={() => {
                 if (window.confirm(`丟棄${shieldSizeLabel(shield.size)}？`)) void run({ kind: "shield-discard", id: newId("shield-discard") });
               }}>丟棄盾牌</button>
@@ -190,7 +198,7 @@ export function PlayGear({
           <select aria-label="選擇盾牌" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") void run({ kind: "shield", id: newId("shield"), size }); }}>
             <option value="">未持盾</option>
             {(["small", "medium", "large"] as const).map((size) => (
-              <option key={size} value={size}>{shieldSizeLabel(size)} · {gearPenaltyLabel(SHIELDS[size].temp)}</option>
+              <option key={size} value={size} disabled={occupiedHands + SHIELDS[size].hands > 2}>{shieldSizeLabel(size)} · {gearPenaltyLabel(SHIELDS[size].temp)}</option>
             ))}
           </select>
         </label>

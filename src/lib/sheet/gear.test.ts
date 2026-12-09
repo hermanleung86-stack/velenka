@@ -55,7 +55,10 @@ describe("armor v4", () => {
       use: "allowed" as const,
     };
     assert.equal(setArmorGroups(worn, { head: 2, torso: 2, hands: 2, feet: 2 }, true).ok, false);
-    assert.equal(setArmorGroups(worn, { head: 2, torso: 2, hands: 2, feet: 2 }, false).ok, true);
+    const confirmed = setArmorGroups(worn, { head: 2, torso: 2, hands: 2, feet: 2 }, false);
+    assert.equal(confirmed.ok, true);
+    assert.equal(confirmed.armor.allocationConfirmed, true);
+    assert.equal(setArmorGroups(confirmed.armor, { head: 0, torso: 2, hands: 2, feet: 2 }, false).ok, false);
   });
 });
 
