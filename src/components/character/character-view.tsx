@@ -83,7 +83,9 @@ import {
   woundSkillDelta,
 } from "@/lib/sheet/vitals";
 import { BodyHp } from "./body-hp";
-import { HarmDialog } from "./harm-dialog";
+import { HarmPanel } from "./harm-panel";
+import type { PartKey } from "@/lib/sheet/hp-rules";
+import type { SheetAction } from "@/lib/sheet/sheet-play";
 import { ChipEditor, EditableArea, EditableNumber, EditableText } from "./editable";
 import { cashBalance } from "@/lib/sheet/cash";
 import { GearTab } from "./gear-tab";
@@ -436,7 +438,18 @@ function OverviewTab({
   onOpenLook
 }) {
   const [sceneOpen, setSceneOpen] = useState(false);
-  const [harmPart, setHarmPart] = useState(null);
+  const [harmPart, setHarmPart] = useState<PartKey | null>(null);
+  const selectedPart = character.vitalsFormula === 3 && !vitalsLocked ? harmPart : null;
+
+  function commitHarm(action: SheetAction) {
+    if (vitalsLocked) return { error: "只有角色主人或 GM 能扣血" };
+    const preview = applySheetAction(character, action, {});
+    if ("error" in preview) return preview;
+    onPlayPatch((current: Character) => {
+      const result = applySheetAction(current, action, {});
+      return "error" in result ? current : result.character;
+    });
+  }
   const wardrobe = useQuery({
     queryKey: ["wardrobe"],
     queryFn: () => listWardrobeFn(),
@@ -539,7 +552,7 @@ function OverviewTab({
         }))} onFace={figureFace => onPlayPatch(current => ({
           ...current,
           figureFace
-        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={character.vitalsFormula === 3 ? partMaxFromBody(baseBodyValue(character)) : partCapsNow} parallelTotal={character.vitalsFormula === 3 ? { current: character.hp.current, max: character.hp.max } : undefined} partAp={character.vitalsFormula === 3 ? partApOf(character) : undefined} onMinus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => setHarmPart(id) : undefined} onPlus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => { const action = { kind: "restore", id: `restore-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, part: id }; onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); } : undefined} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
+        }))} figureAllow={figureUnlocked} figureOpen={figureUnlocked} caps={character.vitalsFormula === 3 ? partMaxFromBody(baseBodyValue(character)) : partCapsNow} parallelTotal={character.vitalsFormula === 3 ? { current: character.hp.current, max: character.hp.max } : undefined} partAp={character.vitalsFormula === 3 ? partApOf(character) : undefined} selectedPart={selectedPart} damagePanel={selectedPart && <HarmPanel key={selectedPart} character={character} part={selectedPart} onClose={() => setHarmPart(null)} onCommit={commitHarm} />} onMinus={character.vitalsFormula === 3 && !vitalsLocked ? setHarmPart : undefined} onPlus={character.vitalsFormula === 3 && !vitalsLocked ? (id) => { const action = { kind: "restore", id: `restore-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, part: id }; onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); } : undefined} stress={character.stress} traits={character.traits} fxHp={rules.data?.fxHp !== false} fxStress={rules.data?.fxStress !== false} onChange={(parts, current, marks) => onPlayPatch(currentCharacter => ({
           ...currentCharacter,
           parts,
           partMarks: marks,
@@ -583,7 +596,7 @@ function OverviewTab({
       }))} />}</div><div className="mt-4"><SectionLabel>弱點 · −3</SectionLabel><div className="mt-2 flex flex-wrap gap-1.5">{weaknessNames(character).length === 0 && <p className="text-sm text-subtle">無</p>}{weaknessNames(character).map(name => <SkillChip key={name} label={skillLabel(name)} tone="weak" />)}</div>{editing && <ChipEditor items={weaknessNames(character)} editing placeholder="新增弱點" onChange={names => onPatch(c => ({
             ...c,
             ...packWeakness(names)
-          }))} />}</div>{!editing && restBaseline ? <RestFold character={character} locked={vitalsLocked} rested={isRested(character, restBaseline)} onRest={onRest} /> : null}{harmPart ? <HarmDialog character={character} part={harmPart} onClose={() => setHarmPart(null)} onCommit={async (action) => { onPlayPatch((current) => { const result = applySheetAction(current, action, {}); return "error" in result ? current : result.character; }); }} /> : null}</section>;
+          }))} />}</div>{!editing && restBaseline ? <RestFold character={character} locked={vitalsLocked} rested={isRested(character, restBaseline)} onRest={onRest} /> : null}</section>;
 }
 function StatsTab({
   character,

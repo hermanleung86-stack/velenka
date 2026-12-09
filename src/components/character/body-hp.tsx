@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -1804,6 +1805,8 @@ export function BodyHp({
   blockedLooks = [],
   parallelTotal,
   partAp,
+  selectedPart,
+  damagePanel,
   onMinus,
   onPlus,
 }: {
@@ -1845,6 +1848,8 @@ export function BodyHp({
   blockedLooks?: string[];
   parallelTotal?: { current: number; max: number };
   partAp?: Partial<Record<BodyPartId, number>>;
+  selectedPart?: BodyPartId | null;
+  damagePanel?: ReactNode;
   onMinus?: (id: BodyPartId) => void;
   onPlus?: (id: BodyPartId) => void;
 }) {
@@ -1977,7 +1982,7 @@ export function BodyHp({
         </span>
       </div>
       <div className="grid grid-cols-[8.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
-        <div className="relative col-start-1 row-start-1 row-span-6 self-stretch">
+        <div className="relative col-start-1 row-start-1 self-stretch" style={{ gridRowEnd: selectedPart ? "span 5" : "span 6" }}>
         <div
           className={`doll-stage flex h-full flex-col self-stretch overflow-hidden rounded-[var(--radius-sm)] px-1 pb-1 pt-1 ${stressTier ? `stress-max-${stressTier}` : ""}`}
           style={{ background: "#c4baae", color: "#2a221c", ["--stress" as string]: stressTier ? "1" : "0" }}
@@ -2193,7 +2198,7 @@ export function BodyHp({
           ) : null}
         </div>
         </div>
-        {PART_IDS.map((id, index) => (
+        {PART_IDS.filter((id) => id !== selectedPart).map((id, index) => (
             <div key={id} className="col-start-2 flex items-center gap-1" style={{ gridRow: index + 1 }}>
               <span
                 className="w-8 shrink-0 text-xs"
@@ -2204,6 +2209,7 @@ export function BodyHp({
               <button
                 type="button"
                 aria-label={`減少${PART_LABEL[id]}`}
+                aria-expanded={onMinus ? false : undefined}
                 disabled={locked || (!onMinus && shown[id] <= 0)}
                 onClick={() => (onMinus ? onMinus(id) : bump(id, -1))}
                 className="flex size-8 items-center justify-center rounded-[var(--radius-sm)] bg-surface disabled:text-subtle"
@@ -2227,6 +2233,7 @@ export function BodyHp({
             </div>
         ))}
       </div>
+      {damagePanel}
       {onFigure && HP_FIGURES.filter((_, index) => (figureOpen ? figureOpen(index) : figureListed(index))).length > 1 ? (
         <div className="mt-2 w-[8.25rem]">
           <div className="flex gap-0.5 overflow-x-auto pb-1">
