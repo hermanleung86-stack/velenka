@@ -136,6 +136,12 @@ export function GearTab({
           }}
         />
       ) : null}
+      {character.gear && (character.weapons.length > 0 || character.armors.length > 0 || character.items.length > 0) ? (
+        <p className="text-sm leading-relaxed text-muted">
+          舊裝備尚未對應，資料仍在：
+          {[...character.weapons.map((row) => row.name), ...character.armors.map((row) => row.name), ...character.items].filter(Boolean).join("、")}
+        </p>
+      ) : null}
 
       {character.gear ? null : (
       <>

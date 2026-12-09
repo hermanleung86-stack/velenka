@@ -83,6 +83,21 @@ export async function writeSiteBackup(characters: Character[], force = false): P
   return { day, at, people: people.length };
 }
 
+export async function writeMigrationBackup(characters: Character[]): Promise<BackupMeta> {
+  await ensureBackupTable();
+  const sql = await getSql();
+  const at = Date.now();
+  const day = `migrate-${at}`;
+  const people = characters.map(stripCharacter);
+  const payload = JSON.stringify({ day, characters: people, tables: await sideTables() });
+  await sql.query(
+    `insert into site_backup (day, at, people, payload) values ($1,$2,$3,$4)
+     on conflict (day) do update set at = excluded.at, people = excluded.people, payload = excluded.payload`,
+    [day, at, people.length, payload],
+  );
+  return { day, at, people: people.length };
+}
+
 export async function maybeDailyBackup(characters: Character[]) {
   return writeSiteBackup(characters, false);
 }

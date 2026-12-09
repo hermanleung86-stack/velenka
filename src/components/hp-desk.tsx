@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FoldSection } from "@/components/fold-section";
+import { CombatMigrateDesk } from "@/components/combat-migrate-desk";
 import { FigurePreview } from "@/components/character/body-hp";
 import { HP_FIGURES, DOLL_IDLES, DOLL_DANCES, KNEEL_IDLES, DOWN_IDLES, defaultHpOpen, motionLabel } from "@/lib/sheet/figures";
 import { getRulesFn, setHpDeskFn } from "@/lib/sheet/rules";
@@ -110,6 +111,7 @@ export function HpDesk() {
   const xButton = "flex size-5 shrink-0 items-center justify-center rounded-full bg-white text-xs leading-none text-[#1c1916]";
 
   return (
+    <>
     <FoldSection title="血量 2.0" className="mt-6">
       <p className="text-sm leading-relaxed text-muted">
         切換普通血量或按部位計算。每個部位的上限是：底數 + 體術 × 百分比（向下取整）+ 防禦／承受 × 比率（向下取整）。剩下的血量到達黃色那個數就變黃，掉到 0 變紅。健身、守勢、扎馬這三個人仔會跟著改姿勢。
@@ -384,6 +386,8 @@ export function HpDesk() {
         保存
       </button>
     </FoldSection>
+    <CombatMigrateDesk />
+    </>
   );
 }
 
