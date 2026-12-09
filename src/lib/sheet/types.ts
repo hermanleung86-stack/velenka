@@ -322,6 +322,9 @@ export type Character = {
   nativeEnergyMax?: number;
   /** 2 = 舊公式（最大生命 4+靈巧）。3 = 新 HP（6+基本體術）。缺省表示尚未鎖定。 */
   vitalsFormula?: number;
+  /** 1 = 已完成市民檔案更新。沒有這欄就要先重整，不能用角色卡。 */
+  coreRebuild?: number;
+  coreRebuildAt?: number;
   /** 防止同一張卡被重複遷移。沒有這欄代表尚未遷移。 */
   hpMigration?: import("./hp-rules.ts").HpMigrationRecord;
   /** 新 HP 總生命歸零。只代表瀕死標記，不含瀕死檢定。 */

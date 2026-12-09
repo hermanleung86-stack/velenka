@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CharacterView } from "@/components/character/character-view";
+import { CitizenRebuild } from "@/components/create-character";
 import { JumpScareWatch } from "@/components/jump-scare";
 import { PartyStrip } from "@/components/party-strip";
 import { SheetLoading } from "@/components/sheet-loading";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/sheet/server";
 import type { Character, StatField } from "@/lib/sheet/types";
 import { applyStat, ensureCharacter } from "@/lib/sheet/parse";
+import { needsCoreRebuild } from "@/lib/sheet/core-rebuild";
 import { withArmorTotal } from "@/lib/sheet/catalog";
 import { readWebhook } from "@/lib/sheet/overlay";
 import { readPilotId } from "@/lib/control/pilot";
@@ -382,6 +384,19 @@ function CharacterPage() {
   }
 
   const character = ensureCharacter(draft ?? query.data);
+  if (needsCoreRebuild(ensureCharacter(query.data))) {
+    return (
+      <main className="mx-auto w-full max-w-lg px-4 py-6">
+        <CitizenRebuild
+          character={ensureCharacter(query.data)}
+          onDone={() => {
+            setDraft(null);
+            void queryClient.invalidateQueries({ queryKey: ["character", id] });
+          }}
+        />
+      </main>
+    );
+  }
 
   return (
     <>

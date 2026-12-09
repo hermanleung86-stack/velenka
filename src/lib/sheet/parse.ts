@@ -708,6 +708,8 @@ export function ensureCharacter(character): Character {
 		stressBreaks: normalizeStressBreaks(c.stressBreaks),
 		stressTemp: Math.max(0, Math.round(Number(c.stressTemp) || 0)),
 		vitalsFormula: c.vitalsFormula === 3 ? 3 : c.vitalsFormula === 2 ? 2 : void 0,
+		coreRebuild: c.coreRebuild === 1 ? 1 : void 0,
+		coreRebuildAt: c.coreRebuild === 1 ? Math.max(0, Math.round(Number(c.coreRebuildAt) || 0)) : void 0,
 		hpMigration: readHpMigration(c.hpMigration),
 		downed: c.vitalsFormula === 3 ? Boolean(c.downed) : void 0,
 		parts: normalizeParts(c.parts),

@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { ADMIN_PIN } from "@/lib/admin-gate";
 import { backupNowFn, backupStatusFn } from "@/lib/sheet/backup";
+import { downloadCoreArchiveFn } from "@/lib/sheet/core-rebuild-server";
 
 function when(at: number) {
   if (!at) return "";
@@ -14,6 +16,20 @@ function when(at: number) {
 export function BackupDesk() {
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ["site-backup"], queryFn: () => backupStatusFn() });
+  const archive = useMutation({
+    mutationFn: () => downloadCoreArchiveFn({ data: { clerkPin: ADMIN_PIN } }),
+    onSuccess: (result) => {
+      const blob = new Blob([JSON.stringify(result.files, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "velenka-rebuild-archive.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(result.count ? `已下載 ${result.count} 份重整前檔案` : "還沒有重整前檔案");
+    },
+    onError: () => toast.error("下載失敗"),
+  });
   const now = useMutation({
     mutationFn: () => backupNowFn(),
     onSuccess: (meta) => {
@@ -43,6 +59,17 @@ export function BackupDesk() {
         className="h-10 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-50"
       >
         {now.isPending ? "複製中…" : "現在複製一份"}
+      </button>
+      <p className="text-sm leading-relaxed text-muted">
+        市民檔案更新前的整張舊角色會另外留底，玩家完成更新也不會蓋掉這份。給 GM 日後查沒有列在新卡上的舊資料。
+      </p>
+      <button
+        type="button"
+        disabled={archive.isPending}
+        onClick={() => archive.mutate()}
+        className="h-10 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-50"
+      >
+        {archive.isPending ? "準備中…" : "下載重整前檔案"}
       </button>
     </section>
   );

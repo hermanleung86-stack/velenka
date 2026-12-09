@@ -1,10 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ADMIN_PIN } from "../admin-gate.ts";
-import { writeMigrationBackup } from "./backup.ts";
-import { commitCombatMigration, previewCombatMigration, type GearChoice } from "./combat-migrate.ts";
-import { ensureHubLoaded, listHubCharacters, writeHubCharacter } from "./hub.ts";
-import { savePlaySnapshot } from "./play-db.ts";
+import { previewCombatMigration } from "./combat-migrate.ts";
+import { ensureHubLoaded, listHubCharacters } from "./hub.ts";
 
 const gearChoice = z.object({
   weapons: z.array(z.object({ name: z.string().max(80), templateId: z.string().max(40) })).max(4).optional(),
@@ -29,30 +27,6 @@ export const commitCombatMigrationFn = createServerFn({ method: "POST" })
       gear: z.record(z.string().max(80), gearChoice).optional(),
     }),
   )
-  .handler(async ({ data }) => {
-    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以遷移");
-    if (data.ids.length === 0) throw new Error("沒有勾選角色");
-    await ensureHubLoaded();
-    const all = listHubCharacters();
-    const backup = await writeMigrationBackup(all);
-    const want = new Set(data.ids);
-    const zero = new Set(data.confirmZero ?? []);
-    const at = Date.now();
-    const results: { id: string; applied: boolean; note: string; gearNotes: string[] }[] = [];
-    for (const character of all) {
-      if (!want.has(character.tabId)) continue;
-      const gear = data.gear?.[character.tabId] as GearChoice | undefined;
-      const done = commitCombatMigration(character, {
-        gmConfirmZero: zero.has(character.tabId),
-        gear,
-      });
-      if (!done.applied) {
-        results.push({ id: character.tabId, applied: false, note: done.plan.note, gearNotes: done.gearNotes });
-        continue;
-      }
-      writeHubCharacter(done.character, "play", at, { replaceCard: true });
-      await savePlaySnapshot(done.character, at);
-      results.push({ id: character.tabId, applied: true, note: done.plan.note, gearNotes: done.gearNotes });
-    }
-    return { backup, results };
+  .handler(async () => {
+    throw new Error("已改為玩家在角色卡完成市民檔案更新，這裡不再遷移。");
   });

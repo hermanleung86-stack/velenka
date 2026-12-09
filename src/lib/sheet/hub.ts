@@ -417,7 +417,9 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 	copy.leadership.current = Math.min(copy.leadership.max, copy.leadership.current);
 	copy.knowledge.current = Math.min(copy.knowledge.max, copy.knowledge.current);
 	if (source === "sheet") {
-		if (prev) {
+		if (prev?.coreRebuild === 1) {
+			copy = cloneCharacter(prev);
+		} else if (prev) {
 			copy.hp = prev.hp;
 			copy.energy = prev.energy;
 			copy.stress = prev.stress;
@@ -463,6 +465,10 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		if (!copy.parts && prev?.parts) copy.parts = prev.parts;
 		if (!copy.gear && prev?.gear) copy.gear = prev.gear;
 	}
+	if (prev?.coreRebuild === 1) {
+		copy.coreRebuild = 1;
+		if (!copy.coreRebuildAt) copy.coreRebuildAt = prev.coreRebuildAt;
+	}
 	if (opts?.replacePortrait && incomingPortrait) copy.portrait = incomingPortrait;
 	else copy.portrait = prev?.portrait || copy.portrait || null;
 	if (!copy.portrait) copy.portrait = prev?.portrait ?? null;
@@ -506,7 +512,7 @@ export function rememberCitizen(tabId, citizenId) {
 export function patchHubAttributes(tabId, attributes) {
 	const key = keyOf(tabId);
 	const row = peekHub().entries[key];
-	if (!row || !attributes?.length) return;
+	if (!row || !attributes?.length || row.character.coreRebuild === 1) return;
 	row.character = {
 		...row.character,
 		attributes
@@ -517,7 +523,7 @@ export function patchHubAttributes(tabId, attributes) {
 export function keepNativeMaxes(tabId, stressMax, energyMax) {
 	const key = keyOf(tabId);
 	const row = peekHub().entries[key];
-	if (!row) return;
+	if (!row || row.character.coreRebuild === 1) return;
 	const stress = Math.max(0, Math.round(Number(stressMax) || 0));
 	const energy = Math.max(0, Math.round(Number(energyMax) || 0));
 	if (stress <= 0 && energy <= 0) return;

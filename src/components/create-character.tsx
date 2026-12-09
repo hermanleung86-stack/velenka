@@ -11,9 +11,21 @@ import { backgroundSamples } from "@/lib/sheet/bio-samples";
 import { readWebhook } from "@/lib/sheet/overlay";
 import { readTemplateIdentityFn, importHubSheetFn, sheetExistsFn } from "@/lib/sheet/server";
 import { claimOwnSheetFn, getAccountFn, nextSheetFn } from "@/lib/sheet/account";
-import { isAdminUnlocked } from "@/lib/admin-gate";
+import { isAdminUnlocked, ADMIN_PIN } from "@/lib/admin-gate";
 import { getRulesFn } from "@/lib/sheet/rules";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { commitCoreRebuildFn } from "@/lib/sheet/core-rebuild-server";
+import { rebuildBrief } from "@/lib/sheet/core-rebuild";
+import type { Character } from "@/lib/sheet/types";
+
+type RebuildCard = {
+  tabId: string;
+  name: string;
+  series: string;
+  caster: "是" | "不是";
+  element: string;
+  priorAttrs: string;
+};
 
 const JOB: Record<string, string> = {
   術士學生: "學生",
@@ -47,11 +59,12 @@ function isMage(answers: Record<string, string>) {
   return answers.series === "術士學生" || answers.series === "術士學院" || answers.caster === "是";
 }
 
-function visibleSteps(steps: FlowStep[], answers: Record<string, string>) {
+function visibleSteps(steps: FlowStep[], answers: Record<string, string>, locked = false) {
   const mage = isMage(answers);
   const hasSeries = steps.some((item) => item.id === "series");
   const filtered = steps.filter((item) => {
     if (item.id === "sheet" || item.id === "skill2") return false;
+    if (locked && (item.id === "series" || item.id === "caster")) return false;
     if (item.id === "affiliation" && hasSeries) return false;
     if (item.id === "caster" && (answers.series === "術士學生" || answers.series === "術士學院")) return false;
     if (item.id === "boon" && mage) return false;
@@ -105,7 +118,7 @@ async function waitForSheet(name: string) {
   return false;
 }
 
-export function CreateCharacter({ onDone }: { onDone?: () => void }) {
+export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebuild?: RebuildCard }) {
   const queryClient = useQueryClient();
   const { user, isPending } = useCurrentUserState();
   const account = useQuery({ queryKey: ["account"], queryFn: () => getAccountFn(), enabled: Boolean(user) });
@@ -113,12 +126,19 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
   const rules = useQuery({ queryKey: ["game-rules"], queryFn: () => getRulesFn(), staleTime: 15_000 });
   const [copy, setCopy] = useState<CreationFlow | null>(null);
   const [clerk, setClerk] = useState(false);
-  const editingCopy = clerk && Boolean(rules.data?.gmEdit);
+  const editingCopy = !rebuild && clerk && Boolean(rules.data?.gmEdit);
   const live = copy ?? flow.data;
   const steps = live?.steps ?? [];
   const [at, setAt] = useState(0);
   const [review, setReview] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    if (!rebuild) return initial;
+    initial.name = rebuild.name;
+    initial.series = rebuild.series;
+    initial.caster = rebuild.caster;
+    return initial;
+  });
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setClerk(isAdminUnlocked());
@@ -129,7 +149,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
   const numbered = useQuery({
     queryKey: ["next-sheet", account.data?.handle],
     queryFn: () => nextSheetFn(),
-    enabled: review && Boolean(account.data?.handle),
+    enabled: !rebuild && review && Boolean(account.data?.handle),
   });
   const progress = useJobProgress(busy);
   const saveCopy = useMutation({
@@ -144,7 +164,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
     },
     onError: () => toast.error("沒有保存"),
   });
-  const shown = visibleSteps(steps, answers);
+  const shown = visibleSteps(steps, answers, Boolean(rebuild));
   const index = shown.length === 0 ? 0 : Math.min(at, shown.length - 1);
   const step = shown[index];
   const value = step ? answers[step.id] ?? "" : "";
@@ -191,6 +211,49 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
     }
     setBusy(true);
     try {
+      if (rebuild) {
+        const scores = parseAssignment(answers.attrs ?? "");
+        if (!assignmentFits(scores, rebuild.caster === "是")) {
+          toast.error("六項能力要剛好用完這組數字");
+          return;
+        }
+        if (answers.gender !== "男" && answers.gender !== "女") {
+          toast.error("請選擇性別");
+          return;
+        }
+        const personality = splitPicks(answers.traits ?? "").map((item) => (item === "其他" ? (answers.traitNote ?? "").trim() : item));
+        const traits = [...(rebuild.caster === "是" ? [] : [answers.boon ?? ""]), ...personality].map((item) => item.trim()).filter(Boolean).slice(0, 4);
+        await commitCoreRebuildFn({
+          data: {
+            id: rebuild.tabId,
+            clerkPin: isAdminUnlocked() ? ADMIN_PIN : "",
+            name,
+            gender: answers.gender,
+            height: `${cm}cm`,
+            physique: answers.physique === "其他" ? (answers.physiqueNote ?? "").trim() : (answers.physique ?? ""),
+            origin: answers.origin ?? "",
+            alignment: answers.alignment ?? "",
+            legality: answers.legality ?? "",
+            bio: answers.bio ?? "",
+            traits,
+            scores: {
+              體術: scores.體術 ?? 0,
+              靈巧: scores.靈巧 ?? 0,
+              感知: scores.感知 ?? 0,
+              社交: scores.社交 ?? 0,
+              知識: scores.知識 ?? 0,
+              精神: scores.精神 ?? 0,
+            },
+            skill1: (answers.skill1 ?? "").trim(),
+            skill2: (answers.skill2 ?? "").trim(),
+            weak: (answers.weak ?? "").trim(),
+          },
+        });
+        void queryClient.invalidateQueries({ queryKey: ["character", rebuild.tabId] });
+        toast.success("檔案已更新");
+        onDone?.();
+        return;
+      }
       const numberedSheet = await nextSheetFn();
       const sheet = numberedSheet.sheet;
       const series = answers.series || answers.affiliation || "";
@@ -283,9 +346,9 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
   if (!user) {
     return (
       <div className="mt-2">
-        <p className="kicker">新市民</p>
-        <h2 className="mt-1 font-serif text-2xl leading-tight">創建角色</h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted">要先登入帳號，才能創建角色。</p>
+        <p className="kicker">{rebuild ? "市民檔案更新" : "新市民"}</p>
+        <h2 className="mt-1 font-serif text-2xl leading-tight">{rebuild ? "市民檔案更新" : "創建角色"}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{rebuild ? "要先登入帳號，才能更新這份市民檔案。" : "要先登入帳號，才能創建角色。"}</p>
         <Link to="/login" search={{ create: true }} className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
           登入／註冊
         </Link>
@@ -293,7 +356,7 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
     );
   }
   if (account.isPending) return <p className="mt-4 text-sm text-muted">正在確認帳號…</p>;
-  if (!account.data?.handle) {
+  if (!rebuild && !account.data?.handle) {
     return (
       <div className="mt-2">
         <p className="kicker">新市民</p>
@@ -359,9 +422,15 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
 
   return (
     <div className="mt-2">
-      <p className="kicker">新市民</p>
-      <h2 className="mt-1 font-serif text-2xl leading-tight">創建角色</h2>
-      {editingCopy ? (
+      <p className="kicker">{rebuild ? "市民檔案更新" : "新市民"}</p>
+      <h2 className="mt-1 font-serif text-2xl leading-tight">{rebuild ? "市民檔案更新" : "創建角色"}</h2>
+      {rebuild ? (
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          編號 {rebuild.tabId} 不變。系列：{rebuild.series}。術系：{rebuild.element || "沒有"}。
+          {rebuild.caster === "是" ? "術士，六項是 4、3、3、2、2、1。" : "普通人，六項是 5、4、3、3、2、1。"}
+          舊能力只供參考，不能沿用：{rebuild.priorAttrs}。確認前不會改掉舊檔。
+        </p>
+      ) : editingCopy ? (
         <label className="mt-2 block text-xs text-muted">
           開頭說明
           <textarea
@@ -380,8 +449,8 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
       <p className="mt-2 text-xs tabular-nums text-subtle">{review ? "確認" : `${index + 1} / ${shown.length}`}</p>
       {review ? (
         <>
-          {numbered.data?.sheet ? <p className="mt-3 text-sm text-muted">檔案編號會是 {numbered.data.sheet}，排在你的帳號後面。</p> : null}
-          <Review steps={shown} answers={answers} busy={busy} nextLabel="建立角色" onBack={() => setReview(false)} onNext={() => void create()} />
+          {!rebuild && numbered.data?.sheet ? <p className="mt-3 text-sm text-muted">檔案編號會是 {numbered.data.sheet}，排在你的帳號後面。</p> : null}
+          <Review steps={shown} answers={answers} busy={busy} nextLabel={rebuild ? "確認更新" : "建立角色"} onBack={() => setReview(false)} onNext={() => void create()} />
         </>
       ) : (
         <article className="mt-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
@@ -431,7 +500,10 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
               onNote={(next) => setAnswers((current) => ({ ...current, traitNote: next }))}
             />
           ) : step.id === "attrs" ? (
-            <AttributeAssign mage={isMage(answers)} raw={answers.attrs ?? ""} onChange={(next) => setAnswers((current) => ({ ...current, attrs: next }))} />
+            <>
+              {rebuild ? <p className="mt-4 text-sm text-muted">舊六項只供參考：{rebuild.priorAttrs}</p> : null}
+              <AttributeAssign mage={isMage(answers)} raw={answers.attrs ?? ""} onChange={(next) => setAnswers((current) => ({ ...current, attrs: next }))} />
+            </>
           ) : step.id === "skill1" || step.id === "weak" ? (
             <div className="mt-4">
               <p className="text-xs text-muted">{step.id === "skill1" ? "請選擇兩個" : "請選擇一個"}</p>
@@ -523,11 +595,42 @@ export function CreateCharacter({ onDone }: { onDone?: () => void }) {
       )}
       {busy ? (
         <div className="mt-3">
-          <JobBar label="建立角色卡" value={progress} />
+          <JobBar label={rebuild ? "更新檔案" : "建立角色卡"} value={progress} />
         </div>
       ) : null}
     </div>
   );
+}
+
+export function CitizenRebuild({ character, onDone }: { character: Character; onDone: () => void }) {
+  const { user, isPending } = useCurrentUserState();
+  const account = useQuery({ queryKey: ["account"], queryFn: () => getAccountFn(), enabled: Boolean(user) });
+  const [clerk, setClerk] = useState(false);
+  useEffect(() => setClerk(isAdminUnlocked()), []);
+  if (isPending || (user && account.isPending)) return <p className="mt-4 text-sm text-muted">正在確認登入…</p>;
+  if (!user) {
+    return (
+      <div className="mt-2">
+        <p className="kicker">市民檔案更新</p>
+        <h2 className="mt-1 font-serif text-2xl leading-tight">市民檔案更新</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">要先登入帳號，才能更新這份市民檔案。完成前不能使用角色卡。</p>
+        <Link to="/login" search={{}} className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg">
+          登入／註冊
+        </Link>
+      </div>
+    );
+  }
+  const mine = clerk || (account.data?.owned ?? []).some((id) => id.toLowerCase() === character.tabId.toLowerCase());
+  if (!mine) {
+    return (
+      <div className="mt-2">
+        <p className="kicker">市民檔案更新</p>
+        <h2 className="mt-1 font-serif text-2xl leading-tight">這份檔案要更新</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted">請用角色主人的帳號登入後完成。完成前不能使用角色卡。</p>
+      </div>
+    );
+  }
+  return <CreateCharacter rebuild={rebuildBrief(character)} onDone={onDone} />;
 }
 
 function CopyFields({

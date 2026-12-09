@@ -84,6 +84,7 @@ import { makeCitizenId, validCitizenId } from "./citizen.ts";
 import { ownsCharacter } from "./account.ts";
 import { sessionMiddleware } from "./session.ts";
 import { maybeDailyBackup } from "./backup.ts";
+import { ensureCoreArchive } from "./core-rebuild-server.ts";
 import { downtimeOf } from "./upgrade.ts";
 import { withCutouts } from "./cutout.ts";
 import { saveCutoutToDb, listCutoutMeta, saveOriginalToDb } from "./portrait-db.ts";
@@ -647,6 +648,7 @@ async function loadParsed(
 }
 
 async function ensureSheetNatives(character: Character): Promise<Character> {
+  if (character.coreRebuild === 1) return character;
   if (
     Number.isFinite(character.nativeStressMax) &&
     Number.isFinite(character.nativeEnergyMax)
@@ -674,6 +676,7 @@ async function ensureSheetNatives(character: Character): Promise<Character> {
 }
 
 async function fillMissingAttributes(character: Character): Promise<Character> {
+  if (character.coreRebuild === 1) return character;
   const named = (character.attributes ?? []).filter((row) => row.skillName.trim()).length;
   if (named >= 6) return character;
   try {
@@ -844,6 +847,7 @@ export const loadPartyLiveFn = createServerFn({ method: "GET" }).handler(
 export const loadCharacterFn = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string().min(1).max(80) }))
   .handler(async ({ data }): Promise<Character> => {
+    await ensureCoreArchive().catch(() => undefined);
     try {
       const live = await resolveCharacter(data.id.trim());
       return ensureCharacter(live);
@@ -1069,7 +1073,7 @@ export const importHubSheetFn = createServerFn({ method: "POST" })
     if (!prev && data.hpRules === "batch1") {
       const scored = stampAttributeScores(written, data.attributeScores);
       const sealed = sealBatch1Vitals(scored);
-      writeHubCharacter({ ...sealed, gear: sealed.gear ?? starterGear() }, "play", at + 1, { replaceCard: true });
+      writeHubCharacter({ ...sealed, gear: sealed.gear ?? starterGear(), coreRebuild: 1, coreRebuildAt: at + 1 }, "play", at + 1, { replaceCard: true });
     }
     await flushHub();
     await persistImportedHub();
