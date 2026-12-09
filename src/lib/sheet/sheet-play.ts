@@ -81,7 +81,10 @@ function setEquipped(character: Character, piece: "armor" | "shield", equipped: 
   if (!character.gear) return { character, note: "沒有新裝備模型。" };
   const gear = structuredClone(character.gear);
   if (piece === "armor" && gear.armor) gear.armor.equipped = equipped;
-  if (piece === "shield" && gear.shield) gear.shield.equipped = equipped;
+  if (piece === "shield" && gear.shield) {
+    gear.shield.equipped = equipped;
+    if (equipped && handsUsed(gear) > 2) return { character, note: "武器和盾牌合計最多佔用兩隻手。" };
+  }
   return { character: { ...character, gear }, note: `${piece === "armor" ? "護甲" : "盾"} ${equipped ? "穿上" : "卸下"}。` };
 }
 
@@ -91,7 +94,7 @@ function holdWeapon(character: Character, templateId: string) {
   const gear = structuredClone(character.gear ?? starterGear());
   if (gear.hands.some((item) => item.templateId === templateId)) return { character, note: `${template.name}已經在手上。` };
   gear.hands = [...gear.hands, heldWeapon(templateId, `${character.tabId}-${templateId}`)];
-  if (handsUsed(gear) > 2) return { character, note: "手上超過兩隻手的容量。" };
+  if (handsUsed(gear) > 2) return { character, note: "武器和盾牌合計最多佔用兩隻手。" };
   return { character: { ...character, gear }, note: `${template.name}已裝備。` };
 }
 
@@ -108,7 +111,7 @@ function takeShield(character: Character, size: HeldShield["size"]) {
     carry: "allowed",
     use: "allowed",
   };
-  if (handsUsed(gear) > 2) return { character, note: "手上超過兩隻手的容量。" };
+  if (handsUsed(gear) > 2) return { character, note: "武器和盾牌合計最多佔用兩隻手。" };
   return { character: { ...character, gear }, note: "已持盾。" };
 }
 
@@ -296,7 +299,7 @@ export function applySheetAction(
     note = worn.note;
   } else if (action.kind === "equip") {
     const worn = setEquipped(character, action.piece, action.equipped);
-    if (!character.gear) return { error: worn.note };
+    if (worn.character === character) return { error: worn.note };
     next = worn.character;
     note = worn.note;
   } else if (action.kind === "hold") {

@@ -47,6 +47,7 @@ export type WornArmor = {
   quality: GearQuality;
   durability: number;
   groups: ArmorGroups;
+  allocationConfirmed?: boolean;
   equipped: boolean;
   ownership: GearOwnership;
   hold: GearPermit;
@@ -342,10 +343,11 @@ export function claimIssued(ownership: GearOwnership) {
 }
 
 export function setArmorGroups(armor: WornArmor, groups: ArmorGroups, inCombat: boolean) {
+  if (armor.allocationConfirmed) return { ok: false as const, armor, reason: "護甲分配已確認。" };
   if (inCombat) return { ok: false as const, armor, reason: "戰鬥中不能重配 AP。" };
   const check = allocationOk(armor.ap, groups);
   if (!check.ok) return { ok: false as const, armor, reason: check.reason };
-  return { ok: true as const, armor: { ...armor, groups }, reason: "" };
+  return { ok: true as const, armor: { ...armor, groups, allocationConfirmed: true }, reason: "" };
 }
 
 export function starterGear(): GearLoadout {

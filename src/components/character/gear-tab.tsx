@@ -8,9 +8,7 @@ import type { Armor, Character, Weapon } from "@/lib/sheet/types";
 import {
   EMPTY_ARMOR,
   EMPTY_WEAPON,
-  armorPenalty,
   emptyArmor,
-  formatPenalty,
   isShieldPiece,
   normalizeArmorSlots,
   withArmorTotal,
@@ -18,7 +16,7 @@ import {
 } from "@/lib/sheet/catalog";
 import { loadCatalog } from "@/lib/sheet/server";
 import { PlayGear, commitLocalGear } from "./play-gear";
-import { skillAdjust, type SheetAction } from "@/lib/sheet/sheet-play";
+import type { SheetAction } from "@/lib/sheet/sheet-play";
 import { ChipEditor, EditableText } from "./editable";
 
 type PickerKind = "weapon" | "armor" | "item";
@@ -100,31 +98,10 @@ export function GearTab({
     change((c) => ({ ...c, items: [...c.items, label].slice(0, 40) }));
   }
 
-  const penalty = character.gear ? skillAdjust(character).body : armorPenalty(character.armors);
   const armorSlots = normalizeArmorSlots(character.armors);
 
   return (
     <section className="stagger-in space-y-4 px-4 pt-4">
-      <div className="grid grid-cols-2 gap-2">
-        <div className="slip px-3 py-2">
-          <p className="kicker">總護甲</p>
-          <p className="mt-1 font-serif text-2xl tabular-nums leading-none">
-            {character.gear ? (character.gear.armor?.equipped ? character.gear.armor.ap : 0) : character.armor}
-          </p>
-        </div>
-        <div className="slip px-3 py-2">
-          <p className="kicker">體術／靈巧</p>
-          <p
-            className={cn(
-              "mt-1 font-serif text-3xl tabular-nums leading-none",
-              penalty < 0 && "text-weak-fg",
-              penalty > 0 && "text-strong-fg",
-            )}
-          >
-            {formatPenalty(penalty)}
-          </p>
-        </div>
-      </div>
       {character.gear ? (
         <PlayGear
           character={character}
