@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DamageDemoRouteImport } from './routes/damage-demo'
 import { Route as HubRouteImport } from './routes/hub'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StageRouteImport } from './routes/stage'
@@ -31,6 +32,11 @@ import { Route as ApiIntelImageKindIdRouteImport } from './routes/api/intel-imag
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DamageDemoRoute = DamageDemoRouteImport.update({
+  id: '/damage-demo',
+  path: '/damage-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HubRoute = HubRouteImport.update({
@@ -121,6 +127,7 @@ const ApiIntelImageKindIdRoute = ApiIntelImageKindIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/damage-demo': typeof DamageDemoRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
   '/stage': typeof StageRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/damage-demo': typeof DamageDemoRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
   '/stage': typeof StageRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/damage-demo': typeof DamageDemoRoute
   '/hub': typeof HubRoute
   '/login': typeof LoginRoute
   '/stage': typeof StageRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/damage-demo'
     | '/hub'
     | '/login'
     | '/stage'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/damage-demo'
     | '/hub'
     | '/login'
     | '/stage'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/damage-demo'
     | '/hub'
     | '/login'
     | '/stage'
@@ -245,6 +257,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DamageDemoRoute: typeof DamageDemoRoute
   HubRoute: typeof HubRoute
   LoginRoute: typeof LoginRoute
   StageRoute: typeof StageRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/damage-demo': {
+      id: '/damage-demo'
+      path: '/damage-demo'
+      fullPath: '/damage-demo'
+      preLoaderRoute: typeof DamageDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hub': {
@@ -397,6 +417,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DamageDemoRoute: DamageDemoRoute,
   HubRoute: HubRoute,
   LoginRoute: LoginRoute,
   StageRoute: StageRoute,
