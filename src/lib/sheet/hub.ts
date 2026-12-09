@@ -243,7 +243,10 @@ function mergeCardEntries(prev, row) {
 	const prevDone = prev.character.coreRebuild === 1;
 	const rowDone = row.character.coreRebuild === 1;
 	if (prevDone || rowDone) {
-		const latest = rowDone && (!prevDone || row.updatedAt >= prev.updatedAt) ? row : prev;
+		const prevRevision = prev.character.packRevision ?? 0;
+		const rowRevision = row.character.packRevision ?? 0;
+		const newer = rowRevision > prevRevision || (rowRevision === prevRevision && row.updatedAt >= prev.updatedAt);
+		const latest = rowDone && (!prevDone || newer) ? row : prev;
 		return { ...latest, character: cloneCharacter(latest.character) };
 	}
 	const prevSheet = Number(prev.sheetAt) || (prev.source === "sheet" ? prev.updatedAt : 0);
@@ -473,6 +476,15 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		if (!copy.parts && prev?.parts) copy.parts = prev.parts;
 		if (!copy.gear && prev?.gear) copy.gear = prev.gear;
 	}
+	if ((prev?.packRevision ?? 0) > (copy.packRevision ?? 0)) {
+		copy.packRevision = prev.packRevision;
+		copy.gear = { ...(copy.gear ?? prev.gear), pack: prev.gear.pack };
+		copy.downtime = {
+			...(copy.downtime ?? prev.downtime),
+			cash: prev.downtime.cash,
+			cashInitialized: true
+		};
+	}
 	if (prev?.coreRebuild === 1) {
 		copy.coreRebuild = 1;
 		if (!copy.coreRebuildAt) copy.coreRebuildAt = prev.coreRebuildAt;
@@ -671,8 +683,9 @@ async function writeCardAndIndex(key, row) {
 	const current = live.entries[key];
 	const rowAt = Number(row.updatedAt) || 0;
 	const curAt = Number(current?.updatedAt) || 0;
-	const saving = current && curAt > rowAt ? current : row;
-	if (!current || rowAt >= curAt) live.entries[key] = saving;
+	const revisionDiff = (current?.character.packRevision ?? 0) - (row.character.packRevision ?? 0);
+	const saving = current && (revisionDiff > 0 || (revisionDiff === 0 && curAt > rowAt)) ? current : row;
+	live.entries[key] = saving;
 	const wipeAt = Number(live.wipeAt) || 0;
 	if (wipeAt > Math.max(Number(saving.updatedAt) || 0, Number(saving.sheetAt) || 0) && wipeAt > (Number(live.pulledAt) || 0)) return;
 	await writeCardFile(key, saving);

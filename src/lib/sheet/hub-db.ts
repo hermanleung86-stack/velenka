@@ -78,6 +78,8 @@ export async function upsertHubCard(key: string, row: HubEntry) {
          sheet_at = excluded.sheet_at,
          source = excluded.source
        where hub_cards.updated_at <= excluded.updated_at
+         and coalesce((excluded.entry_json::jsonb #>> '{character,packRevision}')::bigint, 0)
+           >= coalesce((hub_cards.entry_json::jsonb #>> '{character,packRevision}')::bigint, 0)
          and ((hub_cards.entry_json::jsonb #>> '{character,coreRebuild}') is distinct from '1'
            or (excluded.entry_json::jsonb #>> '{character,coreRebuild}') = '1')`,
       [
