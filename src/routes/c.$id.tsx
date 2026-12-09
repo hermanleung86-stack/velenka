@@ -82,7 +82,7 @@ function CharacterPage() {
         await loadCharacterFn({ data: { id } }),
       );
       const local = queryClient.getQueryData<Character>(["character", id]);
-      if (!local) return remote;
+      if (!local || needsCoreRebuild(local) !== needsCoreRebuild(remote)) return remote;
       if (
         (Number(remote.sheetPulledAt) || 0) < (Number(local.sheetPulledAt) || 0)
       ) {
@@ -142,7 +142,7 @@ function CharacterPage() {
   }, [id]);
   useEffect(() => {
     if (!rules.data?.gmEdit || !isAdminUnlocked() || !query.data) return;
-    if (editPaused.current || openedFor.current === id) return;
+    if (needsCoreRebuild(query.data) || editPaused.current || openedFor.current === id) return;
     openedFor.current = id;
     setDraft((current) => current ?? query.data);
   }, [id, rules.data?.gmEdit, query.data]);

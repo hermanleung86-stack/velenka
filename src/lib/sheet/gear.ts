@@ -362,6 +362,24 @@ export function setArmorGroups(armor: WornArmor, groups: ArmorGroups, inCombat: 
   return { ok: true as const, armor: { ...armor, groups }, reason: "" };
 }
 
+export function starterGear(): GearLoadout {
+  return { ...emptyLoadout(), hands: [heldWeapon("fists", "fists")] };
+}
+
+export function heldWeapon(templateId: string, id: string) {
+  const template = weaponById(templateId);
+  return {
+    id,
+    templateId,
+    quality: "standard" as const,
+    durability: template?.kind === "unarmed" ? 0 : qualityMaxDurability("standard") ?? 10,
+    ownership: "personal" as const,
+    hold: "allowed" as const,
+    carry: "allowed" as const,
+    use: "allowed" as const,
+  };
+}
+
 export function emptyLoadout(): GearLoadout {
   return { model: GEAR_MODEL, inCombat: false, armor: null, shield: null, hands: [], pack: [] };
 }

@@ -84,7 +84,7 @@ import { makeCitizenId, validCitizenId } from "./citizen.ts";
 import { ownsCharacter } from "./account.ts";
 import { sessionMiddleware } from "./session.ts";
 import { maybeDailyBackup } from "./backup.ts";
-import { ensureCoreArchive } from "./core-rebuild-server.ts";
+import { needsCoreRebuild } from "./core-rebuild.ts";
 import { downtimeOf } from "./upgrade.ts";
 import { withCutouts } from "./cutout.ts";
 import { saveCutoutToDb, listCutoutMeta, saveOriginalToDb } from "./portrait-db.ts";
@@ -697,13 +697,14 @@ async function fillMissingAttributes(character: Character): Promise<Character> {
   }
 }
 
-async function resolveCharacter(id: string, _gid?: string): Promise<Character> {
+async function resolveCharacter(id: string, _gid?: string, readOnlyBeforeRebuild = false): Promise<Character> {
   await ensureHubLoaded();
   const raw = id.trim();
   const found = readHubCharacter(raw)?.character ?? findHubCharacter(raw);
   if (!found) {
     throw new Error(`角色庫沒有「${raw}」。請到中繼站灌入資料。`);
   }
+  if (readOnlyBeforeRebuild && needsCoreRebuild(found)) return withCutouts(found);
   const base = await fillMissingAttributes(await ensureSheetNatives(ensureCharacter(found)));
   const stamped = validCitizenId(base.citizenId)
     ? base.citizenId!
@@ -847,9 +848,8 @@ export const loadPartyLiveFn = createServerFn({ method: "GET" }).handler(
 export const loadCharacterFn = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string().min(1).max(80) }))
   .handler(async ({ data }): Promise<Character> => {
-    await ensureCoreArchive().catch(() => undefined);
     try {
-      const live = await resolveCharacter(data.id.trim());
+      const live = await resolveCharacter(data.id.trim(), undefined, true);
       return ensureCharacter(live);
     } catch (error) {
       await ensureHubLoaded();

@@ -12,10 +12,12 @@ import {
   emptyLoadout,
   gearTemps,
   handsUsed,
+  heldWeapon,
   livePartAp,
   packSlots,
   qualityMaxDurability,
   setArmorGroups,
+  starterGear,
   weaponById,
   type ArmorGroups,
   type GearLoadout,
@@ -45,23 +47,7 @@ export type SheetAction =
   | { kind: "pack-add"; id: string; item: PackItem }
   | { kind: "claim"; id: string; itemId: string };
 
-export function starterGear(): GearLoadout {
-  return { ...emptyLoadout(), hands: [heldWeapon("fists", "fists")] };
-}
-
-function heldWeapon(templateId: string, id: string) {
-  const template = weaponById(templateId);
-  return {
-    id,
-    templateId,
-    quality: "standard" as const,
-    durability: template?.kind === "unarmed" ? 0 : qualityMaxDurability("standard") ?? 10,
-    ownership: "personal" as const,
-    hold: "allowed" as const,
-    carry: "allowed" as const,
-    use: "allowed" as const,
-  };
-}
+export { starterGear } from "./gear.ts";
 
 function suit(ap: number, groups: ArmorGroups) {
   return {

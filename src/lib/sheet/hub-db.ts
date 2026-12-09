@@ -69,11 +69,6 @@ export async function upsertHubCard(key: string, row: HubEntry) {
   try {
     const sql = await getSql();
     const tabId = key.trim().toLowerCase();
-    const existing = await sql.query<{ updated_at: number | string }>(
-      `select updated_at from hub_cards where tab_id = $1`,
-      [tabId],
-    );
-    if (existing[0] && Number(existing[0].updated_at) > (Number(row.updatedAt) || 0)) return;
     await sql.query(
       `insert into hub_cards (tab_id, entry_json, updated_at, sheet_at, source)
        values ($1,$2,$3,$4,$5)
@@ -81,7 +76,10 @@ export async function upsertHubCard(key: string, row: HubEntry) {
          entry_json = excluded.entry_json,
          updated_at = excluded.updated_at,
          sheet_at = excluded.sheet_at,
-         source = excluded.source`,
+         source = excluded.source
+       where hub_cards.updated_at <= excluded.updated_at
+         and ((hub_cards.entry_json::jsonb #>> '{character,coreRebuild}') is distinct from '1'
+           or (excluded.entry_json::jsonb #>> '{character,coreRebuild}') = '1')`,
       [
         tabId,
         JSON.stringify(row),
