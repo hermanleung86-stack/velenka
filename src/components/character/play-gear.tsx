@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { ARMOR_TABLE, KNOWN_SLOTS, SHIELDS, WEAPONS, gearPenaltyLabel, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
+import { ARMOR_TABLE, SHIELDS, WEAPONS, allocationOk, armorAttributeTemp, armorGroupCap, gearPenaltyLabel, qualityMaxDurability, weaponById, type ArmorGroups } from "@/lib/sheet/gear";
 import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
+import { PackPicker } from "./pack-picker";
 
 function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -36,6 +37,7 @@ export function PlayGear({
 }) {
   const gear = character.gear;
   const [groups, setGroups] = useState<ArmorGroups | null>(null);
+  const [armorChoice, setArmorChoice] = useState<number | null>(null);
   if (!gear) return null;
   const shown = groups ?? gear.armor?.groups ?? { head: 0, torso: 0, hands: 0, feet: 0 };
   const slots = packLine(gear);
@@ -46,6 +48,11 @@ export function PlayGear({
   const armorMax = armor ? qualityMaxDurability(armor.quality) : null;
   const left = (armor?.ap ?? 0) - used;
 
+  const groupCap = armor ? armorGroupCap(armor.ap) : 0;
+  const canAllocate = Boolean(armor && !locked && !gear.inCombat);
+  const chosenArmor = ARMOR_TABLE.find((row) => row.ap === armorChoice);
+  const armorName = (ap: number) => ARMOR_TIERS.find((row) => ap >= row.min && ap <= row.max)?.name ?? "護甲";
+
   async function run(action: SheetAction) {
     if (locked) {
       toast.error("只有這個角色的主人或 GM 能改");
@@ -53,13 +60,18 @@ export function PlayGear({
     }
     const result = await onCommit(action);
     if (result && "error" in result && result.error) toast.error(result.error);
-    else setGroups(null);
+    else if (action.kind === "armor" || action.kind === "allocate") {
+      setGroups(null);
+      setArmorChoice(null);
+    }
   }
 
   function step(key: keyof ArmorGroups, delta: number) {
+    if (!armor || !canAllocate) return;
     setGroups((current) => {
-      const base = current ?? gear?.armor?.groups ?? { head: 0, torso: 0, hands: 0, feet: 0 };
-      return { ...base, [key]: Math.max(0, base[key] + delta) };
+      const base = current ?? armor.groups;
+      const next = { ...base, [key]: base[key] + delta };
+      return allocationOk(armor.ap, next).ok ? next : current;
     });
   }
 
@@ -98,41 +110,65 @@ export function PlayGear({
         </select>
       </label>
       <h2 className="text-sm tracking-wide text-subtle">護甲</h2>
-      {armor ? (
-        <article className="slip">
-          <p className="font-serif text-base">AP {armor.ap} · {armor.equipped ? "穿上" : "卸下"} · <span className={durabilityTone(armor.durability, armorMax)}>耐久 {armor.durability}{armorMax != null ? `/${armorMax}` : ""}{armor.durability <= 0 ? " · 失效" : ""}</span></p>
-          <div className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
-            {(["head", "torso", "hands", "feet"] as const).map((key) => (
-              <div key={key}>
-                <p>{groupLabel[key]}</p>
-                <div className="mt-1 flex items-center justify-center gap-1">
-                  <button type="button" aria-label={`減少${groupLabel[key]}護甲`} onClick={() => step(key, -1)} className="flex size-8 items-center justify-center bg-elevated">−</button>
-                  <p className="w-4 font-serif text-base tabular-nums">{shown[key]}</p>
-                  <button type="button" aria-label={`增加${groupLabel[key]}護甲`} onClick={() => step(key, 1)} className="flex size-8 items-center justify-center bg-elevated">+</button>
-                </div>
-              </div>
+      <article className="slip space-y-3">
+        <label className="block text-sm text-muted">
+          選擇護甲
+          <select aria-label="選擇護甲" disabled={locked} className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm text-fg" value={armorChoice ?? armor?.ap ?? ""} onChange={(event) => setArmorChoice(Number(event.target.value))}>
+            <option value="" disabled>選擇級別及 AP</option>
+            {ARMOR_TIERS.map(({ name, min, max }) => (
+              <optgroup key={name} label={name}>
+                {ARMOR_TABLE.filter(({ ap }) => ap >= min && ap <= max).map((row) => (
+                  <option key={row.ap} value={row.ap}>{name} · AP {row.ap}</option>
+                ))}
+              </optgroup>
             ))}
+            {armor && armor.ap > 9 && <option value={armor.ap} disabled>現有護甲 · AP {armor.ap}</option>}
+          </select>
+        </label>
+        {!locked && chosenArmor && chosenArmor.ap !== armor?.ap && (
+          <div className="rounded-[var(--radius-sm)] bg-elevated p-3">
+            <p className="text-sm">{armorName(chosenArmor.ap)} · {gearPenaltyLabel(chosenArmor.temp)}</p>
+            <p className="mt-1 text-xs text-muted">每組最多分配 {chosenArmor.cap} AP。{armor ? "更換會重設目前的 AP 分配。" : ""}</p>
+            <button type="button" onClick={() => void run({ kind: "armor", id: newId("armor"), ap: chosenArmor.ap })} className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg text-sm text-bg">{armor ? "確認更換護甲" : "確認穿上護甲"}</button>
           </div>
-          <p className={cn("mt-2 text-sm tabular-nums", left < 0 && "text-weak-fg")}>已分配 {used} · 剩餘 {left}</p>
-          <button type="button" aria-label="確認護甲分配" disabled={locked} onClick={() => void run({ kind: "allocate", id: newId("alloc"), groups: shown })} className="mt-2 h-8 w-full rounded-[var(--radius-sm)] bg-elevated text-sm">確認分配</button>
-          <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} className="mt-2 h-8 w-full text-sm text-muted">{armor.equipped ? "卸下護甲" : "穿上護甲"}</button>
-        </article>
-      ) : <p className="text-sm text-muted">沒有護甲。</p>}
-      <label className="block text-xs text-muted">選擇護甲
-        <select aria-label="選擇護甲" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value={armor?.ap ?? ""} onChange={(event) => { if (event.target.value) void run({ kind: "armor", id: newId("armor"), ap: Number(event.target.value) }); }}>
-          <option value="" disabled>未裝備</option>
-          {ARMOR_TIERS.map(({ name, min, max }) => (
-            <optgroup key={name} label={name}>
-              {ARMOR_TABLE.filter(({ ap }) => ap >= min && ap <= max).map((row) => (
-                <option key={row.ap} value={row.ap}>{name} AP {row.ap} · {gearPenaltyLabel(row.temp)}</option>
-              ))}
-            </optgroup>
-          ))}
-          {armor && armor.ap > 9 && (
-            <option value={armor.ap} disabled>現有護甲 AP {armor.ap} · {gearPenaltyLabel(ARMOR_TABLE.find((row) => row.ap === armor.ap)?.temp ?? 0)}</option>
-          )}
-        </select>
-      </label>
+        )}
+        {armor ? (
+          <div className="space-y-3 border-t border-border pt-3">
+            <div>
+              <p className="font-serif text-base">{armorName(armor.ap)} · AP {armor.ap} · {armor.equipped ? "已穿上" : "已卸下"}</p>
+              <p className="mt-1 text-sm text-muted">
+                <span className={durabilityTone(armor.durability, armorMax)}>耐久 {armor.durability}{armorMax != null ? `/${armorMax}` : ""}{armor.durability <= 0 ? " · 失效" : ""}</span>
+                {" · "}{armor.equipped ? gearPenaltyLabel(armorAttributeTemp(armor.ap) ?? 0) : "無能力扣值"}
+              </p>
+            </div>
+            <div>
+              <h3 className="text-sm font-medium">部位護甲分配</h3>
+              <p className="mt-1 text-xs text-muted">已分配 {used}／{armor.ap} AP · 剩餘 {left} · 每組上限 {groupCap} AP</p>
+              <ul className="mt-2 grid grid-cols-2 gap-2">
+                {(["head", "torso", "hands", "feet"] as const).map((key) => (
+                  <li key={key} className="rounded-[var(--radius-sm)] border border-border p-2">
+                    <p className="text-center text-sm">{groupLabel[key]}</p>
+                    <div className="mt-1 flex items-center justify-between gap-1">
+                      <button type="button" aria-label={`減少${groupLabel[key]}護甲`} disabled={!canAllocate || shown[key] <= 0} onClick={() => step(key, -1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">−</button>
+                      <span className="text-center text-sm tabular-nums">{shown[key]}</span>
+                      <button type="button" aria-label={`增加${groupLabel[key]}護甲`} disabled={!canAllocate || left <= 0 || shown[key] >= groupCap} onClick={() => step(key, 1)} className="size-11 shrink-0 rounded-[var(--radius-sm)] bg-elevated disabled:opacity-40">+</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {gear.inCombat && <p className="mt-2 text-sm text-muted">戰鬥中不能重配 AP。</p>}
+            </div>
+            {!locked && (
+              <div className="flex flex-wrap gap-2">
+                {groups && (
+                  <button type="button" disabled={!canAllocate || !allocationOk(armor.ap, shown).ok} onClick={() => void run({ kind: "allocate", id: newId("alloc"), groups: shown })} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">確認護甲分配</button>
+                )}
+                <button type="button" onClick={() => void run({ kind: "equip", id: newId("arm"), piece: "armor", equipped: !armor.equipped })} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">{armor.equipped ? "卸下護甲" : "穿上護甲"}</button>
+              </div>
+            )}
+          </div>
+        ) : <p className="text-sm text-muted">尚無護甲。</p>}
+      </article>
       <h2 className="text-sm tracking-wide text-subtle">盾牌</h2>
       {shield ? (
         <article className="slip">
@@ -171,17 +207,10 @@ export function PlayGear({
           ))}
         </ul>
         {!locked && (
-          <label className="mt-2 block text-xs text-muted">加入背包道具
-            <select aria-label="加入背包道具" className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => {
-              const name = event.target.value;
-              if (!name) return;
-              const id = newId("pack");
-              void run({ kind: "pack-add", id, item: { id, name, slots: KNOWN_SLOTS[name] ?? null, ownership: "personal" } });
-            }}>
-              <option value="">選擇</option>
-              {Object.entries(KNOWN_SLOTS).map(([name, count]) => <option key={name} value={name}>{name} · {count} 格</option>)}
-            </select>
-          </label>
+          <PackPicker remaining={slots.max - slots.used} onAdd={({ name, slots }) => {
+            const id = newId("pack");
+            void run({ kind: "pack-add", id, item: { id, name, slots, ownership: "personal" } });
+          }} />
         )}
       </article>
     </div>

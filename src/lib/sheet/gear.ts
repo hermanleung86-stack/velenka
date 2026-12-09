@@ -1,5 +1,6 @@
 import type { Character, Weapon } from "./types.ts";
 import { totalHpFromBody } from "./hp-rules.ts";
+import { PACK_CATALOG } from "./pack-catalog.ts";
 
 /** Weapon V6 / armor V4 / shield V7. Playtest baseline, not a final balance pass. */
 export const GEAR_MODEL = "v6-playtest" as const;
@@ -115,21 +116,7 @@ export const SHIELDS = {
   large: { durability: 6, temp: -3, hands: 2, legality: "L2" as Legality, price: 700 },
 } as const;
 
-export const KNOWN_SLOTS: Record<string, number> = {
-  基本急救包: 1,
-  專業創傷處理包: 1,
-  電筒: 1,
-  繩索: 1,
-  煙霧裝置: 1,
-  專業調查套裝: 2,
-  維修工具箱: 2,
-  熱成像儀: 1,
-  異常探測器: 2,
-  手提電腦: 2,
-  遙控偵察車: 3,
-  野外生存套裝: 2,
-  備用單手武器: 1,
-};
+const slotsByName = new Map<string, number>(PACK_CATALOG.map(({ name, slots }) => [name, slots]));
 
 /** Listed in the book as not yet confirmed. Not a shop price. */
 export const AMMO_SUPPLY_UNCONFIRMED = [
@@ -323,7 +310,7 @@ export function fieldRepair(current: number, max: number, result: "success" | "e
 export const BACKPACK_SLOTS = 10;
 
 export function knownSlots(name: string) {
-  return Object.prototype.hasOwnProperty.call(KNOWN_SLOTS, name) ? KNOWN_SLOTS[name] : null;
+  return slotsByName.get(name) ?? null;
 }
 
 export function handsUsed(loadout: GearLoadout) {
