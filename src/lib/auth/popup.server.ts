@@ -6,8 +6,8 @@
  * document — no React shell:
  *
  *   Phase 1 (`?providerId=…`): start OAuth server-side and 302 straight to the
- *     broker / upstream login page. The popup never paints the app.
- *   Phase 2 (`?done=1`): after the broker round-trip, emit a tiny HTML page that
+ *     OAuth authorization page. The popup never paints the app.
+ *   Phase 2 (`?done=1`): after the OAuth round-trip, emit a tiny HTML page that
  *     posts the session token to the opener and closes. No SPA hydrate, no
  *     server-fn round-trip.
  *
@@ -62,17 +62,20 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
   // Stay first-party for the callback so the session cookie lands in THIS popup.
   const back = `${url.origin}/auth/popup?done=1`;
   try {
-    const apiRes = await auth.api.signInWithOAuth2({
-      body: {
-        providerId,
-        callbackURL: back,
-        errorCallbackURL: `${back}&error=1`,
-      },
-      // Forward the preview host so Better Auth derives the correct baseURL /
-      // redirect_uri for the dynamic `*.grok-sandbox.com` origin.
+    const options = {
       headers: request.headers,
-      asResponse: true,
-    });
+      asResponse: true as const,
+    };
+    const callbacks = { callbackURL: back, errorCallbackURL: `${back}&error=1` };
+    const apiRes = providerId === "google"
+      ? await auth.api.signInSocial({
+          ...options,
+          body: { ...callbacks, provider: "google", disableRedirect: true },
+        })
+      : await auth.api.signInWithOAuth2({
+          ...options,
+          body: { ...callbacks, providerId },
+        });
 
     if (!apiRes.ok) {
       const detail = await apiRes.text().catch(() => "");
@@ -95,8 +98,7 @@ export async function handleAuthPopupRequest(request: Request): Promise<Response
       });
     }
 
-    // 302 to the broker (which headlessly forwards to Google/X). Forward any
-    // Set-Cookie (OAuth state / PKCE) so the callback can complete in this popup.
+    // Forward the redirect and any Set-Cookie (OAuth state / PKCE) so the callback can complete in this popup.
     const headers = new Headers({ location, "cache-control": "no-store" });
     for (const cookie of apiRes.headers.getSetCookie()) {
       headers.append("set-cookie", cookie);

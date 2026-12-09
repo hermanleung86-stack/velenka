@@ -15,7 +15,7 @@ import { FigurePreview } from "@/components/character/body-hp";
 import { GachaReveal, type GachaHandle } from "@/components/gacha-reveal";
 import { useAdminGate } from "@/components/admin-lock";
 import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
-import { signOut } from "@/lib/auth/client";
+import { linkGoogle, signOut } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { cn } from "@/lib/utils";
 import { drawGachaFn, getAccountFn, listMailFn, readMailFn, saveLedgerFn, setAvatarFn, setDisplayFn, setGoodwillFn } from "@/lib/sheet/account";
@@ -699,9 +699,16 @@ function PlayerDossier({
           <div className="mt-3 flex items-center justify-between text-sm text-muted">
             <p>{canonical ? "已登記" : "還沒選定用戶ID"}</p>
             {canonical ? (
-              <button type="button" onClick={onSignOut} className="underline">
-                登出
-              </button>
+              <div className="flex gap-3">
+                <button type="button" className="underline" onClick={() => {
+                  void linkGoogle().catch((error: Error) => toast.error(error.message));
+                }}>
+                  連結 Google 帳號
+                </button>
+                <button type="button" onClick={onSignOut} className="underline">
+                  登出
+                </button>
+              </div>
             ) : (
               <Link to="/login" className="underline">
                 去登記

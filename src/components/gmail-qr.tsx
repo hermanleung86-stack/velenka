@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { signIn } from "@/lib/auth/client";
 
 export async function startGmail(callbackURL = "/login") {
-  await signIn("grok-google", { callbackURL, errorCallbackURL: "/login" });
+  await signIn("google", { callbackURL, errorCallbackURL: "/login?googleError=1" });
 }
 
 export function GmailQr() {

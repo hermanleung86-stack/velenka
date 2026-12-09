@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { authClient, authEnabled } from "@/lib/auth/client";
+import { authClient, authEnabled, linkGoogle } from "@/lib/auth/client";
 import { startGmail } from "@/components/gmail-qr";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { confirmResetFn, getAccountFn, lookupRecoveryFn, requestResetFn, resetByRecoveryFn, resolveLoginFn, setHandleFn } from "@/lib/sheet/account";
@@ -45,6 +45,11 @@ function LoginPage() {
   const [recovery, setRecovery] = useState<{ email: string; method: "phone" | "question" | "admin"; question: string } | null>(null);
   const gmailOnce = useRef(false);
   const gmail = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("gmail") === "1";
+
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("googleError")) return;
+    toast.error("Google 登入或連結失敗。請先登入原有帳號再連結 Google；無法登入時請聯絡 GM。");
+  }, []);
 
   useEffect(() => {
     if (!gmail || gmailOnce.current || isPending || user) return;
@@ -239,17 +244,24 @@ function LoginPage() {
       />
       {gmail && !user ? <p className="mt-4 text-sm text-muted">正在打開 Gmail…</p> : null}
       {needsHandle ? (
-        <form className="mt-6 space-y-3" onSubmit={(event) => void saveHandle(event)}>
-          <Field label="用戶ID">
-            <input required value={handle} onChange={(event) => setHandle(event.target.value)} placeholder="例如 amy" autoCapitalize="none" className={field} />
-          </Field>
-          <p className="text-xs leading-relaxed text-muted">其他玩家會看到這個用戶ID。要跟角色檔名前面一樣，例如 amy 對上 amy-01。</p>
-          <BirthdayFields value={birthday} onChange={setBirthday} />
-          <p className="text-xs text-subtle">生日只填月和日，可以不填。不用年份。</p>
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
-            確定
+        <>
+          <form className="mt-6 space-y-3" onSubmit={(event) => void saveHandle(event)}>
+            <Field label="用戶ID">
+              <input required value={handle} onChange={(event) => setHandle(event.target.value)} placeholder="例如 amy" autoCapitalize="none" className={field} />
+            </Field>
+            <p className="text-xs leading-relaxed text-muted">其他玩家會看到這個用戶ID。要跟角色檔名前面一樣，例如 amy 對上 amy-01。</p>
+            <BirthdayFields value={birthday} onChange={setBirthday} />
+            <p className="text-xs text-subtle">生日只填月和日，可以不填。不用年份。</p>
+            <button type="submit" disabled={busy} className="h-12 w-full rounded-[var(--radius-lg)] bg-fg text-bg disabled:opacity-50">
+              確定
+            </button>
+          </form>
+          <button type="button" className="mt-3 text-sm underline" onClick={() => {
+            void linkGoogle().catch((error: Error) => toast.error(error.message));
+          }}>
+            連結 Google 帳號
           </button>
-        </form>
+        </>
       ) : mode === "reset" ? (
         <div className="mt-6 space-y-4">
           <form className="space-y-3" onSubmit={(event) => void lookUp(event)}>
@@ -369,7 +381,7 @@ function LoginPage() {
           >
             用 Gmail 登入
           </button>
-          <p className="text-[11px] leading-relaxed text-subtle">沒有帳號會直接用這個 Gmail 註冊。接著要填用戶ID，其他玩家會看到。</p>
+          <p className="text-[11px] leading-relaxed text-subtle">已有帳號可先用原有方式登入，然後在市民證連結同一電郵的 Google 帳號。新帳號需要填寫用戶ID。</p>
         </form>
       )}
       <Link to="/" className="mt-6 inline-block text-sm text-muted">
