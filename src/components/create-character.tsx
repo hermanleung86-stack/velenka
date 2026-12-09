@@ -15,17 +15,10 @@ import { isAdminUnlocked, ADMIN_PIN } from "@/lib/admin-gate";
 import { getRulesFn } from "@/lib/sheet/rules";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { commitCoreRebuildFn } from "@/lib/sheet/core-rebuild-server";
-import { rebuildBrief } from "@/lib/sheet/core-rebuild";
+import { REBUILD_STEPS, rebuildBrief } from "@/lib/sheet/core-rebuild";
 import type { Character } from "@/lib/sheet/types";
 
-type RebuildCard = {
-  tabId: string;
-  name: string;
-  series: string;
-  caster: "是" | "不是";
-  element: string;
-  priorAttrs: string;
-};
+type RebuildCard = ReturnType<typeof rebuildBrief>;
 
 const JOB: Record<string, string> = {
   術士學生: "學生",
@@ -59,12 +52,11 @@ function isMage(answers: Record<string, string>) {
   return answers.series === "術士學生" || answers.series === "術士學院" || answers.caster === "是";
 }
 
-function visibleSteps(steps: FlowStep[], answers: Record<string, string>, locked = false) {
+function visibleSteps(steps: FlowStep[], answers: Record<string, string>) {
   const mage = isMage(answers);
   const hasSeries = steps.some((item) => item.id === "series");
   const filtered = steps.filter((item) => {
     if (item.id === "sheet" || item.id === "skill2") return false;
-    if (locked && (item.id === "series" || item.id === "caster")) return false;
     if (item.id === "affiliation" && hasSeries) return false;
     if (item.id === "caster" && (answers.series === "術士學生" || answers.series === "術士學院")) return false;
     if (item.id === "boon" && mage) return false;
@@ -134,8 +126,6 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
   const [answers, setAnswers] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     if (!rebuild) return initial;
-    initial.name = rebuild.name;
-    initial.series = rebuild.series;
     initial.caster = rebuild.caster;
     return initial;
   });
@@ -164,7 +154,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
     },
     onError: () => toast.error("沒有保存"),
   });
-  const shown = visibleSteps(steps, answers, Boolean(rebuild));
+  const shown = rebuild ? REBUILD_STEPS.map((id) => steps.find((item) => item.id === id)).filter((item) => item != null) : visibleSteps(steps, answers);
   const index = shown.length === 0 ? 0 : Math.min(at, shown.length - 1);
   const step = shown[index];
   const value = step ? answers[step.id] ?? "" : "";
@@ -199,16 +189,6 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
   }
 
   async function create() {
-    const name = displayName(answers);
-    if (!(answers.name ?? "").trim()) {
-      toast.error("請輸入名字");
-      return;
-    }
-    const cm = heightCm(answers.height ?? "");
-    if (cm == null || cm < 135 || cm > 210) {
-      toast.error("身高要在 135 到 210 厘米之間");
-      return;
-    }
     setBusy(true);
     try {
       if (rebuild) {
@@ -217,25 +197,9 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
           toast.error("六項能力要剛好用完這組數字");
           return;
         }
-        if (answers.gender !== "男" && answers.gender !== "女") {
-          toast.error("請選擇性別");
-          return;
-        }
-        const personality = splitPicks(answers.traits ?? "").map((item) => (item === "其他" ? (answers.traitNote ?? "").trim() : item));
-        const traits = [...(rebuild.caster === "是" ? [] : [answers.boon ?? ""]), ...personality].map((item) => item.trim()).filter(Boolean).slice(0, 4);
         await commitCoreRebuildFn({
           data: {
             id: rebuild.tabId,
-            clerkPin: isAdminUnlocked() ? ADMIN_PIN : "",
-            name,
-            gender: answers.gender,
-            height: `${cm}cm`,
-            physique: answers.physique === "其他" ? (answers.physiqueNote ?? "").trim() : (answers.physique ?? ""),
-            origin: answers.origin ?? "",
-            alignment: answers.alignment ?? "",
-            legality: answers.legality ?? "",
-            bio: answers.bio ?? "",
-            traits,
             scores: {
               體術: scores.體術 ?? 0,
               靈巧: scores.靈巧 ?? 0,
@@ -252,6 +216,16 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
         void queryClient.invalidateQueries({ queryKey: ["character", rebuild.tabId] });
         toast.success("檔案已更新");
         onDone?.();
+        return;
+      }
+      const name = displayName(answers);
+      if (!(answers.name ?? "").trim()) {
+        toast.error("請輸入名字");
+        return;
+      }
+      const cm = heightCm(answers.height ?? "");
+      if (cm == null || cm < 135 || cm > 210) {
+        toast.error("身高要在 135 到 210 厘米之間");
         return;
       }
       const numberedSheet = await nextSheetFn();
@@ -369,7 +343,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
     );
   }
   if (flow.isPending) return <p className="mt-4 text-sm text-muted">正在讀取創建流程…</p>;
-  if (!step || !live) return <p className="mt-4 text-sm text-muted">創建流程是空的。</p>;
+  if (!step || !live || (rebuild && shown.length !== REBUILD_STEPS.length)) return <p className="mt-4 text-sm text-muted">創建流程是空的。</p>;
 
   const taken = takenFor(step.id, answers);
   const choices = (step.kind === "choice" ? step.choices : [])
@@ -394,7 +368,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
               ? assignmentFits(parseAssignment(answers.attrs ?? ""), isMage(answers))
               : step.id === "skill1"
               ? skillPicks.length === 2
-              : Boolean(value.trim());
+              : Boolean(value.trim()) && (!rebuild || !taken.has(value));
   function patchStep(id: string, part: Partial<FlowStep>) {
     setCopy((current) => {
       const base = current ?? flow.data;
@@ -605,8 +579,6 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
 export function CitizenRebuild({ character, onDone }: { character: Character; onDone: () => void }) {
   const { user, isPending } = useCurrentUserState();
   const account = useQuery({ queryKey: ["account"], queryFn: () => getAccountFn(), enabled: Boolean(user) });
-  const [clerk, setClerk] = useState(false);
-  useEffect(() => setClerk(isAdminUnlocked()), []);
   if (isPending || (user && account.isPending)) return <p className="mt-4 text-sm text-muted">正在確認登入…</p>;
   if (!user) {
     return (
@@ -620,7 +592,7 @@ export function CitizenRebuild({ character, onDone }: { character: Character; on
       </div>
     );
   }
-  const mine = clerk || (account.data?.owned ?? []).some((id) => id.toLowerCase() === character.tabId.toLowerCase());
+  const mine = (account.data?.owned ?? []).some((id) => id.toLowerCase() === character.tabId.toLowerCase());
   if (!mine) {
     return (
       <div className="mt-2">
@@ -630,7 +602,7 @@ export function CitizenRebuild({ character, onDone }: { character: Character; on
       </div>
     );
   }
-  return <CreateCharacter rebuild={rebuildBrief(character)} onDone={onDone} />;
+  return <CreateCharacter key={character.tabId} rebuild={rebuildBrief(character)} onDone={onDone} />;
 }
 
 function CopyFields({

@@ -2,6 +2,7 @@
 // @ts-nocheck
 import { canonicalCitizenId, makeCitizenId, validCitizenId } from "./citizen.ts";
 import { cleanDollTalk, realRelationships } from "./parse.ts";
+import { needsCoreRebuild } from "./core-rebuild.ts";
 import { applyFormulaVitals } from "./vitals.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
 import { seedHubState } from "./hub-seed.ts";
@@ -238,6 +239,13 @@ function keepNewerLook(base, other) {
 	};
 }
 function mergeCardEntries(prev, row) {
+	// Rebuilt cards are self-contained. Legacy sheet rows cannot supply their base.
+	const prevDone = prev.character.coreRebuild === 1;
+	const rowDone = row.character.coreRebuild === 1;
+	if (prevDone || rowDone) {
+		const latest = rowDone && (!prevDone || row.updatedAt >= prev.updatedAt) ? row : prev;
+		return { ...latest, character: cloneCharacter(latest.character) };
+	}
 	const prevSheet = Number(prev.sheetAt) || (prev.source === "sheet" ? prev.updatedAt : 0);
 	const nextSheet = Number(row.sheetAt) || (row.source === "sheet" ? row.updatedAt : 0);
 	const sheetFirst = nextSheet >= prevSheet ? row : prev;
@@ -774,7 +782,7 @@ async function lockFormulaVitals() {
 	const hub = peekHub();
 	const pending = Object.values(hub.entries).filter((row) => {
 		const rule = row.character.vitalsFormula;
-		return rule !== 2 && rule !== 3;
+		return !needsCoreRebuild(row.character) && rule !== 2 && rule !== 3;
 	});
 	if (pending.length === 0) return;
 	vitalsLocking = true;
@@ -824,6 +832,7 @@ async function writeHubFile() {
 function stampCitizenIds() {
 	const hub = peekHub();
 	for (const row of Object.values(hub.entries)) {
+		if (needsCoreRebuild(row.character)) continue;
 		const current = row.character.citizenId || "";
 		const next = canonicalCitizenId(current) || makeCitizenId(row.character.origin || "", row.character.tabId || "x");
 		if (!next || current === next) continue;

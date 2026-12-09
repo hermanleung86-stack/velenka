@@ -61,7 +61,7 @@ export function withLivePlay(
 ): Character {
   const live = ensureCharacter(character);
   if (!snap) return live;
-  if (pulledAt && snap.updatedAt < pulledAt) return live;
+  if (snap.updatedAt < Math.max(pulledAt, live.coreRebuildAt ?? 0)) return live;
   return applyPlaySnapshot(live, snap);
 }
 
