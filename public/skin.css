@@ -1,0 +1,53 @@
+html[data-skin="noble"] { --skin-bg:#140e09; --skin-bar:#1c140c; --skin-line:#e6c98a; --skin-ink:#f8edd4; --skin-hot:#4a3518; --skin-wash:#a56b32; }
+html[data-skin="elite"] { --skin-bg:#0c1220; --skin-bar:#10182c; --skin-line:#c5d0e4; --skin-ink:#e7eefb; --skin-hot:#24324e; --skin-wash:#3d5278; }
+html[data-skin="official"] { --skin-bg:#160c0c; --skin-bar:#220f10; --skin-line:#e7b4a4; --skin-ink:#f8e4dc; --skin-hot:#5a2420; --skin-wash:#8a3a32; }
+html[data-skin="incense"] { --skin-bg:#140e18; --skin-bar:#1c1222; --skin-line:#e6c27a; --skin-ink:#f6e7d4; --skin-hot:#3d2848; --skin-wash:#6a3d78; }
+html[data-skin="army"] { --skin-bg:#12140e; --skin-bar:#181b12; --skin-line:#d2c48a; --skin-ink:#efe6c4; --skin-hot:#3a3a22; --skin-wash:#5c6230; }
+html[data-skin="enforcer"] { --skin-bg:#0d141c; --skin-bar:#101a26; --skin-line:#b9cbe0; --skin-ink:#e4eef8; --skin-hot:#1d3348; --skin-wash:#2f5578; }
+html[data-skin="hill"] { --skin-bg:#101610; --skin-bar:#152016; --skin-line:#c6b48a; --skin-ink:#e7f0dc; --skin-hot:#2a3a24; --skin-wash:#3e5a34; }
+html[data-skin="poor"] { --skin-bg:#14110f; --skin-bar:#1b1613; --skin-line:#c4a090; --skin-ink:#f0e2d4; --skin-hot:#3a2a24; --skin-wash:#6a4034; }
+html[data-skin="inhuman"] { --skin-bg:#100c16; --skin-bar:#160e20; --skin-line:#c8b6e8; --skin-ink:#efe8ff; --skin-hot:#2c2044; --skin-wash:#4a2e78; }
+html[data-skin="common"] { --skin-bg:#16110e; --skin-bar:#211812; --skin-line:#e0b56a; --skin-ink:#f8ecd8; --skin-hot:#4a3018; --skin-wash:#8a5a32; }
+
+html[data-skin] .preview-card-page .academy-dossier { background-color: var(--skin-bg) !important; }
+html[data-skin] .sheet-bar,
+html[data-skin] body .academy-navigation { background: var(--skin-bar) !important; border-top-color: var(--skin-line) !important; }
+html[data-skin] .sheet-bar button { color: var(--skin-ink); border-right-color: color-mix(in srgb, var(--skin-line) 55%, transparent); }
+html[data-skin] .sheet-bar button[aria-current="page"] { background: var(--skin-hot); color: var(--skin-ink); }
+html[data-skin] .preview-card-page .academy-identity-heading h2,
+html[data-skin] .preview-card-page .preview-page-title { color: var(--skin-ink); }
+html[data-skin] .preview-card-page .academy-dossier > .academy-campus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--skin-wash);
+  mix-blend-mode: multiply;
+  opacity: .92;
+}
+html[data-skin] .other-content {
+  background: radial-gradient(ellipse at 40% 0, color-mix(in srgb, var(--skin-wash) 55%, #1a2430), var(--skin-bg) 76%) !important;
+}
+html[data-skin] .other-map,
+html[data-skin] .skin-grid button { background: var(--skin-bar); border-color: var(--skin-line); color: var(--skin-ink); }
+html[data-skin] .char-page { box-shadow: inset 0 0 0 2px var(--skin-line); }
+html[data-skin] .gear-pane,
+html[data-skin] .other-content { border-color: var(--skin-line); }
+
+html[data-faction] .preview-card-page .academy-dossier > .academy-campus::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 33%;
+  top: 6%;
+  width: 18%;
+  height: 88%;
+  pointer-events: none;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #000c);
+}
+html[data-faction="academy"] .preview-card-page .academy-dossier > .academy-campus::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23c4b5fd' d='M32 4l6 18h19l-15 11 6 18-16-11-16 11 6-18L7 22h19z'/%3E%3C/svg%3E"); }
+html[data-faction="border"] .preview-card-page .academy-dossier > .academy-campus::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='none' stroke='%23d5e2b0' stroke-width='6' d='M8 20l24 16 24-16M8 36l24 16 24-16'/%3E%3C/svg%3E"); }
+html[data-faction="law"] .preview-card-page .academy-dossier > .academy-campus::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23d5e4f5' d='M32 4l22 8v18c0 14-10 24-22 30C20 54 10 44 10 30V12z'/%3E%3Cpath fill='%231d4e89' d='M30 18h4v20h-4zM20 26h24v4H20z'/%3E%3C/svg%3E"); }
+html[data-faction="seer"] .preview-card-page .academy-dossier > .academy-campus::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='none' stroke='%23f0d28a' stroke-width='4' d='M4 32s12-16 28-16 28 16 28 16-12 16-28 16S4 32 4 32z'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23f0d28a'/%3E%3C/svg%3E"); }

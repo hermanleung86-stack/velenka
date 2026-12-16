@@ -1,0 +1,25 @@
+.other-content { padding:clamp(8px,2.4vw,25px); background:radial-gradient(ellipse at 38% 0,#223545,#0b1722 78%); }
+.other-switch { display:flex; gap:7px; padding-bottom:9px; }
+.other-switch button[aria-pressed=true] { border-color:#d6ad70; background:#4c3824; color:#ffe2ae; }
+.other-map { margin-bottom:7px; border:1px solid #9a794d; background:#142334; }
+.other-map summary { cursor:pointer; padding:9px; color:#f1d3a0; font:600 1.15rem var(--font-serif); }
+.other-map figure { margin:0; padding:0 6px 6px; }
+.other-map img, .other-map-art { display:block; width:100%; max-height:72dvh; object-fit:contain; background:#0b1520; cursor: zoom-in; touch-action: none; }
+.map-zoom-mark { margin-left: 8px; }
+.map-lens { position: fixed; z-index: 80; width: 220px; height: 220px; border: 2px solid #e6c27a; border-radius: 18px; box-shadow: 0 10px 28px #000c; pointer-events: none; background: #0b1520 no-repeat; }
+.map-viewer { width:min(96vw, 1100px); max-height:92dvh; padding:0; border:1px solid #c6a15a; background:#05080d; }
+.map-viewer img { display:block; width:100%; max-height:92dvh; object-fit:contain; cursor:zoom-out; }
+.map-viewer::backdrop { background:#000c; }
+.other-map figcaption { padding:5px 0; color:#cdb891; font-size:.8rem; }
+.other-mysteries { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:6px; }
+.other-mysteries li { padding:6px; text-align:center; border:1px solid #786248; color:#d5c6a9; background:#111e2c; }
+
+.map-pending { margin:0; padding:0 10px 12px; color:#cdb891; }
+
+.skin-note { margin: 0 0 10px; color: #cdb891; line-height: 1.5; }
+.skin-group { margin-bottom: 14px; }
+.skin-group h2 { margin: 0 0 8px; color: #f1d3a0; font: 600 1.05rem var(--font-serif); }
+.skin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.skin-grid button { min-height: 42px; border: 1px solid #9a794d; background: #142334; color: #f3e2c0; }
+.skin-grid button::before { content: ""; display: inline-block; width: .7rem; height: .7rem; margin-right: 6px; border-radius: 2px; background: var(--chip, transparent); vertical-align: -1px; }
+.skin-grid button[aria-pressed="true"] { border-color: #e6c27a; background: #3a2a16; color: #ffe7b8; }

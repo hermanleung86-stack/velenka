@@ -1,0 +1,32 @@
+[
+  {
+    "name": "微風",
+    "cover": "/spells/lesson/1-2.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/1-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>聚起微風</h4><p>在自己附近引動微弱氣流。</p></section></div></li><li><img src=\"/spells/lesson/1-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>調整風向</h4><p>讓氣流掠過頭髮、衣角或輕小物件。</p></section></div></li><li><img src=\"/spells/lesson/1-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>維持或停止</h4><p>按需要維持微風，也可自行停止。</p></section></div></li></ol>"
+  },
+  {
+    "name": "漂浮",
+    "cover": "/spells/lesson/2-2.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/2-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>對自己施術</h4><p>選擇原地起浮。</p></section></div></li><li><img src=\"/spells/lesson/2-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>輕輕升起</h4><p>雙腳離地約 10–20 厘米。</p></section></div></li><li><img src=\"/spells/lesson/2-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>回到地面</h4><p>需要時自行停止漂浮。</p></section></div></li></ol>"
+  },
+  {
+    "name": "風壓",
+    "cover": "/spells/lesson/3-2.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/3-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>指定區域</h4><p>在施術距離內選一區。</p></section></div></li><li><img src=\"/spells/lesson/3-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>形成風壓</h4><p>區內所有角色受閃避及遠程命中修正。</p></section></div></li><li><img src=\"/spells/lesson/3-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>離開或維持</h4><p>自行離開須按規則檢定。兩輪後可消耗能量延長。</p></section></div></li></ol>"
+  },
+  {
+    "name": "順風",
+    "cover": "/spells/lesson/4-2.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/4-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>選擇目標</h4><p>選自己或一名自願目標。</p></section></div></li><li><img src=\"/spells/lesson/4-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>讓順風生效</h4><p>自己即時生效，其他目標在其下一回合生效。</p></section></div></li><li><img src=\"/spells/lesson/4-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>移動或跳躍</h4><p>目標以自身的移動行動使用加成。</p></section></div></li></ol>"
+  },
+  {
+    "name": "風感",
+    "cover": "/spells/lesson/5-2.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/5-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>感應氣流</h4><p>感應範圍內相連空氣的流動。</p></section></div></li><li><img src=\"/spells/lesson/5-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>判讀流向</h4><p>辨識氣流的來源、方向與速度。</p></section></div></li><li><img src=\"/spells/lesson/5-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>察覺細微變化</h4><p>可感知一般呼吸或角色移動造成的氣流變化。</p></section></div></li></ol>"
+  },
+  {
+    "name": "狂風",
+    "cover": "/spells/lesson/6-3.webp",
+    "steps": "<ol class=\"lesson-steps\"><li><img src=\"/spells/lesson/6-1.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">1</b><section><h4>指定風向</h4><p>選擇一個目標區域與直線風向。</p></section></div></li><li><img src=\"/spells/lesson/6-2.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">2</b><section><h4>釋放狂風</h4><p>讓風掠過目標區，並處理不自願角色的抵抗。</p></section></div></li><li><img src=\"/spells/lesson/6-3.webp\" width=\"360\" height=\"180\" alt=\"\" loading=\"lazy\"><div><b aria-hidden=\"true\">3</b><section><h4>結算位移</h4><p>受影響角色沿風向移動一區。</p></section></div></li></ol>"
+  }
+]

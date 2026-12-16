@@ -1,0 +1,16 @@
+.world-content { padding:clamp(8px,2.4vw,25px); background:radial-gradient(ellipse at 45% 0,#223545,#0b1722 78%); }
+.world-directory { margin:12px 0; }
+.world-directory h2 { margin:0 0 7px; color:#edce9b; font:600 clamp(1.05rem,3vw,1.52rem) var(--font-serif); }
+.world-directory > p { margin:0 0 9px; color:#ddd1bb; }
+.world-card { margin:0 0 6px; border:1px solid #98774c; background:linear-gradient(115deg,#203446,#101d28); padding:8px 10px; }
+.world-card summary { cursor:pointer; padding:4px 0; color:#f2d6a5; font:600 1.05rem var(--font-serif); }
+.world-card h3 { margin:4px 0; color:#ecd3a4; font:600 1rem var(--font-serif); }
+.world-card p { margin:4px 0; line-height:1.55; }
+.world-card small { color:#ceb58b; font-size:.76rem; }
+.world-card ul { margin:0 0 7px; padding:0; list-style:none; }
+.world-card li { border-top:1px solid #98774c77; padding:5px 0; }
+.world-card li span { margin-left:6px; color:#e7c789; }
+.world-controls { display:flex; flex-wrap:wrap; gap:5px; margin:9px 0; }
+.world-controls button[aria-pressed=true] { border-color:#d6ad70; background:#4c3824; color:#ffe2ae; }
+.world-link { display:inline-block; padding:6px 9px; border:1px solid #98774c; color:#f2d6a5; }
+#relation-faction-fields[hidden] { display:none; }

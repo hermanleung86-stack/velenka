@@ -1,0 +1,24 @@
+.record-content { padding:clamp(8px,2.4vw,25px); background:radial-gradient(ellipse at 42% 0,#223545,#0b1722 78%); }
+.record-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid #8e6e45; }
+.record-toolbar h2 { margin:0; color:#ebcf9e; font:600 clamp(1.05rem,3vw,1.55rem) var(--font-serif); }
+#record-add { color:#f1d3a0; }
+#record-list { display:grid; gap:8px; }
+.record-empty { margin:0; padding:22px 10px; text-align:center; border:1px dashed #7b654a; color:#d5c6a9; }
+.record-entry { border:1px solid #9a794d; background:linear-gradient(125deg,#203445,#101e2b 75%); }
+.record-entry header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:clamp(6px,2vw,14px); padding:8px; }
+.record-entry time { color:#e4bd7d; border:1px solid #8e714c; background:#0b1722; padding:3px 4px; font-size:clamp(.65rem,1.8vw,.9rem); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.record-entry h3 { margin:0; color:#f0d7ab; font:600 clamp(1rem,3vw,1.38rem) var(--font-serif); overflow-wrap:anywhere; }
+.record-entry button { min-height:36px; padding:4px 8px; }
+.record-notes { display:grid; gap:6px; margin:0; padding:9px; border-top:1px solid #826b48; }
+.record-notes > div { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:8px; }
+.record-notes dt { color:#eac58c; font-weight:600; }
+.record-notes dd { margin:0; color:#e9dfcc; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; }
+#record-dialog { width:min(calc(100% - 24px),510px); max-height:90dvh; overflow:auto; background:#101f2c; border:1px solid #c09b61; color:#f0e2c8; padding:15px; }
+#record-dialog::backdrop { background:#050b14b8; }
+#record-dialog h2 { margin:0 0 9px; color:#ebcb91; font:600 1.35rem var(--font-serif); }
+#record-dialog label { display:grid; gap:4px; margin:0 0 8px; min-width:0; }
+#record-dialog :is(input,textarea,button) { color:inherit; border:1px solid #8a7049; background:#0b1520; padding:7px; min-height:38px; min-width:0; }
+#record-dialog textarea { resize:vertical; }
+.record-form-pair { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:7px; }
+.record-form-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+#record-dialog button[type=submit] { background:#e1bc81; color:#1e1510; }

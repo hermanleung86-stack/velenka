@@ -1,0 +1,82 @@
+.trait-content { display:grid; gap:20px; padding:18px 16px 28px; background:#0c1620; }
+.trait-section:first-of-type {
+  border-radius: 12px;
+  background: #15202b;
+}
+.trait-section details, .trait-origin-blurb { margin-top: 10px; border: 1px solid #c6a15a; border-radius: 8px; padding: 8px 12px; }
+.trait-origin-blurb summary { cursor: pointer; }
+.trait-section details p { margin-top: 8px; }
+.trait-card { border-radius: 10px; }
+.trait-section { border:1px solid #9a794d; background:#121c27; padding:16px 18px; }
+.trait-content h2 { margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid #9a7646; color:#f0d7a8; font:600 1.35rem/1.3 var(--font-serif); }
+.trait-content h3 { margin:0; color:#f4e2c4; font:600 1.08rem/1.35 var(--font-serif); }
+.trait-content p { margin:8px 0; color:#f3eadc; font-size:1rem; line-height:1.75; }
+.trait-section summary { cursor:pointer; padding:6px 0; color:#f0d7a8; font-size:1rem; }
+.origin-picks { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.origin-picks button { min-height:32px; padding:4px 8px; border:1px solid #9a7646; background:#15202c; color:#f3e6cf; }
+.origin-picks button[aria-pressed="true"] { background:#3a2a16; color:#fff0cf; border-color:#e6c27a; }
+.trait-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.trait-card { border:1px solid #736146; padding:14px 16px; background:#0e1b26; }
+.trait-card p { font-size:.98rem; }
+.trait-card span { display:inline-block; padding:2px 6px; border:1px solid #658176; color:#bfe3d6; font-size:.8rem; }
+@media(max-width:440px) { .trait-grid { grid-template-columns:1fr; } }
+.trait-origin-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; }
+.tier-disclosure { position:relative; }
+.item-dossier .tier-trigger { min-height:34px; padding:4px 8px; border-color:#ae8257; color:#f0d1a2; background:#271e19; }
+#tier-chart {
+  position:absolute; z-index:5; inset:100% 0 auto auto; width:min(340px,calc(100vw - 42px));
+  padding:10px; border:1px solid #c09b61; background:#0b1824; box-shadow:0 6px 20px #000b;
+}
+.tier-chart { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.tier-chart li { display:grid; grid-template-columns:1.55rem 1fr; gap:5px; align-items:center; margin-inline:calc((7 - var(--tier)) * 2px); padding:3px 4px; border:1px solid #776044; color:#efdfc3; background:#142435; font-size:.84rem; }
+.tier-chart li:nth-child(1) { --tier:1; }
+.tier-chart li:nth-child(2) { --tier:2; }
+.tier-chart li:nth-child(3) { --tier:3; }
+.tier-chart li:nth-child(4) { --tier:4; }
+.tier-chart li:nth-child(5) { --tier:5; }
+.tier-chart li:nth-child(6) { --tier:6; }
+.tier-chart li:nth-child(7) { --tier:7; }
+.tier-index { color:#e4bd7d; text-align:center; }
+.tier-chart li[aria-current] { border-color:#e6ab74; background:#4d3023; color:#ffe3bf; }
+#tier-chart p { margin:6px 0 0; color:#cdb891; font-size:.76rem; }
+.trait-card-title { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+.trait-card-title h3 { margin:0; }
+
+.trait-uses {
+  margin-inline-start: auto;
+  padding: 2px 6px;
+  border: 1px solid #736146;
+  color: #f0cc91;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.trait-modifiers {
+  margin: 8px 0 0;
+}
+.trait-modifiers > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid #344752;
+}
+.trait-modifiers dd {
+  min-width: 2.2em;
+  margin: 0;
+  border: 1px solid currentColor;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.trait-modifier-bonus { color: #a4e4bc; }
+.trait-modifier-penalty { color: #f1a99e; }
+@media (max-width: 720px) {
+  .trait-content { gap: 10px; padding: 8px 8px 18px; }
+  .trait-section { padding: 10px; }
+  .trait-content h2 { font-size: 1.02rem; margin-bottom: 8px; }
+  .trait-content h3 { font-size: .92rem; }
+  .trait-content p, .trait-card p { font-size: .8rem; line-height: 1.45; }
+  .trait-grid { gap: 8px; }
+  .trait-card { padding: 8px 10px; }
+}

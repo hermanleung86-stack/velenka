@@ -1,0 +1,110 @@
+:root {
+  color-scheme:dark;
+  --paper:#f1eeea;
+  --gold:#efd099;
+  --teal:#a9f3e5;
+  --line:#538e89;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:#0a1015; color:var(--paper); font-family:system-ui,sans-serif; }
+a { color:inherit; text-decoration:none; }
+a:focus-visible,summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+.wind-sheet { max-width:860px; margin:auto; overflow:hidden; background:radial-gradient(ellipse at 70% 40%,#142c31,#09161c 66%); box-shadow:0 0 0 1px #345155; }
+.wind-top { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; text-align:center; min-height:clamp(44px,7vw,68px); padding:0 clamp(6px,3vw,26px); background:#0a171d; color:#f1ddba; border-bottom:1px solid #43827f; }
+.wind-top svg { width:23px; fill:none; stroke:currentColor; stroke-width:1.55; vertical-align:middle; }
+.wind-brand { font:600 clamp(1.05rem,3.8vw,1.8rem) var(--serif); letter-spacing:.19em; }
+.wind-brand span { color:var(--gold); letter-spacing:0; }
+.wind-hero { position:relative; isolation:isolate; min-height:clamp(210px,42vw,410px); display:grid; align-items:start; padding:clamp(15px,4vw,36px); }
+.wind-hero::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#081b21d1,transparent 58%),linear-gradient(0deg,#0b191f 1%,transparent 42%); }
+.wind-hero img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:60% 48%; }
+.wind-heading,.wind-mentor { display:flex; align-items:center; gap:clamp(6px,1.7vw,16px); }
+.wind-heading h1 { font:italic 600 clamp(1.55rem,5.6vw,3.4rem)/1.15 var(--serif); margin:0; text-shadow:0 2px 6px #041717; }
+.wind-heading p { margin:5px 0; color:#f1ddba; font:600 clamp(.7rem,2.4vw,1.1rem) var(--serif); }
+.wind-emblem { display:grid; place-items:center; width:clamp(42px,11vw,89px); aspect-ratio:1; border-radius:50%; font-size:clamp(27px,7vw,58px); color:var(--teal); box-shadow:inset 0 0 19px #3fa99777; text-shadow:0 0 14px #2cf1dd; transform:rotate(-12deg); }
+.wind-mentor { position:absolute; bottom:11%; right:0; background:linear-gradient(95deg,#0e181a,#0e181add); border:1px solid #b09968; padding:6px clamp(8px,2.3vw,20px); font:600 clamp(.67rem,2.25vw,1.1rem) var(--serif); text-align:center; }
+.wind-mentor > span { color:var(--gold); font-size:1.45em; }
+.wind-mentor small { display:block; font-size:.83em; }
+.wind-content { position:relative; margin-top:-12px; border-top:1px solid #69b4a9; border-radius:30px 30px 0 0; padding:clamp(11px,2.8vw,25px); background:linear-gradient(#0e2024,#09181c); }
+.wind-spell,.wind-spell-name { display:flex; align-items:center; gap:clamp(7px,2.1vw,17px); }
+.wind-spell > div:last-child { flex:1; }
+.wind-spell h2 { margin:0; font:italic 600 clamp(1.65rem,6vw,3.3rem)/1.1 var(--serif); }
+.wind-spell-name span { border:1px solid var(--line); border-radius:30px; padding:3px 11px; background:#123437; font-size:clamp(.65rem,2.1vw,1rem); }
+.blade-icon { width:clamp(38px,11vw,83px); flex:none; }
+.blade-icon svg { width:100%; fill:#5bddd0; stroke:#d4ffff; stroke-width:1.4; filter:drop-shadow(0 0 8px #48d5ce); }
+.placeholder-line { width:min(80%,190px); min-width:28px; height:1em; margin:4px 0 0; border-bottom:1px dashed #81afa47b; }
+.wind-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(3px,1.4vw,11px); margin:9px 0 16px; }
+.wind-stats div { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px; padding:5px 2px; min-height:34px; border:1px solid #a6926d; border-radius:9px; font-size:clamp(.66rem,2.1vw,1.02rem); }
+.wind-stats dd { margin:0; }
+.wind-stats i,.wind-panel h2 span,.wind-ranks i { color:var(--teal); font-style:normal; }
+.wind-panel { border:1px solid var(--line); border-radius:10px; padding:clamp(7px,1.7vw,15px); background:linear-gradient(120deg,#102a2e,#0b1c21); }
+.wind-panel h2 { width:max-content; max-width:100%; margin:-3px 0 8px; padding:2px 15px 3px 6px; border-bottom:1px solid #69b4a9; font:600 clamp(1.02rem,3.8vw,1.8rem) var(--serif); background:linear-gradient(90deg,#1d514d,transparent); }
+.wind-tutorial ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.wind-tutorial li { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1fr); align-items:stretch; border:1px solid #426f6b; border-radius:8px; overflow:hidden; }
+.wind-tutorial img { width:100%; height:100%; min-height:clamp(49px,10vw,95px); max-height:110px; object-fit:cover; border-right:1px solid #9a8d70; }
+.wind-tutorial li > div { display:flex; align-items:center; gap:clamp(5px,1.65vw,14px); padding:4px 7px; }
+.wind-tutorial b { display:grid; place-items:center; width:clamp(19px,5vw,36px); aspect-ratio:1; flex:none; border:1px solid #72bcad; color:var(--teal); border-radius:35%; }
+.wind-tutorial li > div > div { flex:1; }
+.wind-tutorial h3 { margin:0; font:600 clamp(.8rem,2.7vw,1.3rem) var(--serif); }
+.wind-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:9px 0; }
+.wind-ranks details { border:1px solid #548693; border-radius:7px; margin-top:5px; background:#152832; }
+.wind-ranks details:last-child { border-color:#c3a773; background:#2a2a27; }
+.wind-ranks summary { list-style:none; display:grid; grid-template-columns:1.5em minmax(50px,20%) 1fr auto; align-items:center; gap:5px; cursor:pointer; padding:7px 9px; }
+.wind-ranks summary::-webkit-details-marker { display:none; }
+.wind-ranks summary::after { content:"›"; }
+.wind-ranks details[open] summary::after { transform:rotate(90deg); }
+.wind-ranks strong { font-family:var(--serif); color:var(--gold); }
+.wind-ranks p { margin:0; padding:3px 9px 9px; font-size:.82rem; }
+footer { text-align:center; padding:4px 8px 13px; font-size:.82rem; color:#d5c6a9; }
+.wind-choices { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; margin-bottom:13px; }
+.wind-choices button {
+  min-height:38px; padding:4px 2px; border:1px solid var(--line); background:#10262d;
+  color:var(--paper); cursor:pointer; font:600 clamp(.76rem,2.4vw,1.05rem) var(--serif);
+}
+.wind-choices button[aria-pressed=true] { border-color:#a9f3e5; background:#24514e; }
+.wind-choices button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+.wind-card .blade-icon { text-align:center; font-size:clamp(35px,8vw,68px); color:var(--teal); }
+.wind-card .wind-spell p { margin:4px 0 0; }
+.wind-card .wind-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wind-card .wind-stats div { padding:5px; }
+.wind-panel h3 { margin:0 0 6px; border-bottom:1px solid var(--line); color:var(--teal); font:600 clamp(1rem,3vw,1.55rem) var(--serif); }
+.wind-panel p { margin:0 0 4px; line-height:1.55; }
+.wind-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:9px; }
+.wind-guide img { width:100%; display:block; border:1px solid var(--line); border-radius:4px; }
+.wind-guide ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.wind-guide li { display:flex; align-items:center; gap:6px; border:1px solid #426f6b; background:#0b1c21; padding:4px 6px; }
+.wind-guide li b { color:var(--teal); }
+.wind-source { text-align:right; color:#d5c6a9; font-size:.72rem; }
+@media(max-width:500px) { .wind-choices { grid-template-columns:repeat(4,minmax(0,1fr)); } .wind-panel p,.wind-guide li { font-size:.8rem; } }
+@media print {
+  @page { size:A4; margin:10mm; }
+  body { margin:0; }
+  .wind-top,.wind-hero,.wind-choices,footer { display:none !important; }
+  .wind-content { margin:0; border:0; border-radius:0; padding:0; }
+  .wind-card[hidden] { display:block !important; }
+  .wind-card { break-after:page; padding:15px; }
+  .wind-card:last-child { break-after:auto; }
+  .wind-card::before { content:"VELENKA　術士學院　／　風系圖文教學"; display:block; margin-bottom:12px; color:var(--teal); font:600 16px var(--serif); }
+  .wind-panel h3 { font-size:18px; }
+  .wind-card .wind-spell p,.wind-panel p { font-size:14px; }
+}
+.wind-character { display:flex; align-items:center; justify-content:space-between; min-height:clamp(90px,18vw,148px); padding:12px clamp(15px,4vw,36px); background:linear-gradient(90deg,#0b171edb,#102c3280),url(https://cdn.jsdelivr.net/gh/hermanleung86-stack/velenka-art@main/city/academy-dossier.webp) center 44%/cover; border-bottom:1px solid #5a988e; }
+.wind-character p { margin:0 0 4px; color:var(--gold); font:600 1rem var(--serif); letter-spacing:.14em; }
+.wind-character h1 { margin:0; font:600 clamp(1.7rem,5vw,3rem) var(--serif); }
+.wind-school { display:grid; place-items:center; width:clamp(42px,8vw,64px); aspect-ratio:1; border:1px solid #6fbdad; border-radius:50%; background:#102a31c9; color:var(--teal); font:600 clamp(1rem,3vw,1.55rem) var(--serif); }
+.wind-content { margin:0; border-top:0; border-radius:0; }
+.wind-collection { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.wind-collection button { min-height:42px; border:1px solid #4d817a; color:var(--paper); background:#10262d; font:600 1rem var(--serif); cursor:pointer; }
+.wind-collection button[aria-pressed=true] { border-color:#a9f3e5; background:linear-gradient(100deg,#24514e,#15383c); color:var(--teal); }
+.wind-choices { display:block; }
+.wind-choice-group { margin:8px 0 0; }
+.wind-choice-group h2 { margin:6px 0 3px; color:var(--gold); font:600 .85rem var(--serif); }
+.wind-choice-group > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.wind-choice-group > div:first-of-type { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.wind-teacher { margin:0 clamp(11px,2.8vw,25px) 10px; border:1px solid var(--line); background:#112529; }
+.wind-teacher summary { cursor:pointer; padding:9px; color:var(--teal); }
+.wind-heading h2 { margin:0; font:italic 600 clamp(1.3rem,4vw,2.4rem) var(--serif); }
+.wind-dossier-nav { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin:0 7px 8px; text-align:center; font:600 clamp(.7rem,2vw,1rem) var(--serif); }
+.wind-dossier-nav > * { display:grid; place-items:center; min-height:38px; border:1px solid #8a7959; color:#f1ddba; white-space:nowrap; }
+.wind-dossier-nav a[aria-current] { border-color:var(--teal); background:#25554f; color:var(--teal); }
+.wind-dossier-nav span { opacity:.58; }

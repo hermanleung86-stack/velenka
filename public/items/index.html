@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELENKA · 物品</title><link rel="stylesheet" href="/theme.css?v=99"><link rel="stylesheet" href="/items/items.css?v=21">
+<body class="preview-card-page"><main class="desk-shell"><div class="academy-dossier item-dossier">
+<div class="academy-campus"><a class="academy-campus-brand" aria-label="VELENKA 角色列表" href="/"><span class="academy-campus-crest" aria-hidden="true"><svg viewbox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 1l2.4 10.6L26 16l-7.6 2.4L16 29l-2.4-10.6L6 16l7.6-4.4L16 1z" fill="currentColor" stroke="none"></path><path d="M16 30C7 29 2 24 2 16m14 14c9-1 14-6 14-14M4 23l-2-2m4 5-3-1m6 3-3-1m22-4 2-2m-4 5 3-1m-6 3 3-1M8 24l-2-4m4 6-1-4m13 2 2-4m-4 6 1-4M2 16l2 3m26-3-2 3"></path></svg></span><span>VELENKA<small>術士學院</small></span></a><h1 class="preview-page-title" id="page-title" data-original-label>裝備</h1></div>
+<div class="gear-demo">
+<section class="gear-pane" aria-labelledby="weapons-title">
+  <header><h2 id="weapons-title">武器</h2><button type="button" id="pick-weapon">更換武器</button></header>
+  <div class="gear-hands">
+    <strong id="hand-count" aria-live="polite">手位 0／2</strong>
+    <div><small>左手</small><span id="left-hand"></span></div>
+    <div><small>右手</small><span id="right-hand"></span></div>
+  </div>
+  <p id="hand-note"></p>
+  <div id="equipped-weapons"></div>
+</section>
+<section class="gear-pane" aria-labelledby="armor-title">
+  <header><h2 id="armor-title">防具</h2></header>
+  <div class="gear-defense">
+    <div><div class="defense-heading"><label for="armor-select">護甲</label><div id="armor-durability"></div></div><div class="defense-equipped"><select id="armor-select"></select><button id="remove-armor" type="button" class="gear-remove" aria-label="卸下護甲" hidden>×</button></div><p id="armor-summary"></p></div>
+    <div><div class="defense-heading"><span>盾牌</span><div id="shield-durability"></div></div><div class="defense-equipped"><button id="change-shield" type="button" aria-haspopup="dialog"><span id="shield-name"></span><span class="shield-chevron" aria-hidden="true"></span></button><button id="remove-shield" type="button" class="gear-remove" aria-label="卸下盾牌" hidden>×</button></div></div>
+  </div>
+</section>
+<section class="gear-pane" aria-labelledby="bag-title">
+<header><h2 id="bag-title">背包</h2><div class="item-actions"><span id="item-total">0/10 格</span><button type="button" id="add-item">＋ 道具</button></div></header>
+<div class="item-layout">
+<section aria-label="物品清單" class="item-list-panel">
+<div class="item-list-head"><span>名稱</span><span>數量</span></div>
+<div class="item-list" id="item-list"></div>
+</section>
+<section class="item-detail" id="item-detail" aria-label="物品詳情"></section>
+</div>
+</section></div>
+
+<nav class="academy-navigation item-nav" aria-label="角色頁導覽"><ul>
+<li><a href="/">角色</a></li><li><a href="/abilities/">能力</a></li><li><a href="/items/" aria-current="page">裝備</a></li><li><a href="/spells/">術式</a></li><li><a href="/traits/">特性</a></li><li><a href="/relationships/">關係</a></li><li><a href="/other/">其他</a></li>
+</ul></nav>
+</div></main>
+<dialog class="academy-dialog" id="item-dialog" aria-labelledby="item-dialog-title"><form id="item-form" method="dialog"></form></dialog>
+<script src="/items/voices.js?v=1" defer></script><script src="/items/catalog.js?v=3" defer></script><script src="/items/items.js?v=12" defer></script><script src="/shield-state.js?v=3" defer></script><script src="/items/gear.js?v=7" defer></script><script src="/card-bind.js?v=16" defer></script></body></html>
