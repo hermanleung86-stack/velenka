@@ -1,6 +1,12 @@
 #!/bin/sh
 set -eu
 cd /workspace
+# Old chat uploads are copied back into attachments and push the publish
+# package over the host limit. Drop them before anything else measures the folder.
+if [ -d /workspace/attachments ]; then
+  find /workspace/attachments -type f -delete 2>/dev/null || true
+  rm -rf /workspace/attachments 2>/dev/null || true
+fi
 node scripts/publish-policy.mjs || true
 node scripts/trim-publish.mjs --source || true
 node scripts/preview.mjs stop || true

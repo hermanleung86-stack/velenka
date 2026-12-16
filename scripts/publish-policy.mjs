@@ -92,16 +92,9 @@ function freshRoutes() {
   if (!existsSync(path)) return;
   const config = JSON.parse(readFileSync(path, "utf8"));
   const routes = Array.isArray(config.routes) ? config.routes : [];
+  // A negative lookahead here is rejected by the host after upload.
   const mark = "/(?!assets/).*";
-  if (!routes.some((route) => route.src === mark)) {
-    routes.unshift({
-      src: mark,
-      headers: { "cache-control": "no-cache, must-revalidate" },
-    });
-    config.routes = routes;
-    writeFileSync(path, JSON.stringify(config, null, 2));
-    console.log("[policy] published pages will not stay cached");
-  }
+  const kept = routes.filter((route) => route.src !== mark);
   const art = "https://cdn.jsdelivr.net/gh/hermanleung86-stack/velenka-art@main";
   const artRoutes = [
     ["/cutouts/(.*)", `${art}/cutouts/$1`],
@@ -118,10 +111,10 @@ function freshRoutes() {
     ["/(og\\.jpg|jump-scare\\.jpg|x-banner\\.jpg)", `${art}/$1`],
   ];
   for (const [src, location] of artRoutes) {
-    if (routes.some((route) => route.src === src)) continue;
-    routes.unshift({ src, status: 302, headers: { Location: location } });
+    if (kept.some((route) => route.src === src)) continue;
+    kept.unshift({ src, status: 302, headers: { Location: location } });
   }
-  config.routes = routes;
+  config.routes = kept;
   writeFileSync(path, JSON.stringify(config, null, 2));
   console.log("[policy] pictures redirect to the art library");
 }
