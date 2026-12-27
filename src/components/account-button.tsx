@@ -39,7 +39,7 @@ export function AccountButton() {
   if (isPending) return <span className="w-16" />;
   if (!user) {
     return (
-      <Link to="/login" className="shrink-0 px-3 font-serif text-sm">
+      <Link to="/lobby" className="shrink-0 px-3 font-serif text-sm">
         登入
       </Link>
     );

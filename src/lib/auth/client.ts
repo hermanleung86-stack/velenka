@@ -99,8 +99,8 @@ export async function signIn(
   providerId: string,
   opts: { callbackURL?: string; errorCallbackURL?: string } = {},
 ): Promise<void> {
-  const callbackURL = opts.callbackURL ?? "/";
-  const errorCallbackURL = opts.errorCallbackURL ?? "/";
+  const callbackURL = opts.callbackURL ?? "/roster";
+  const errorCallbackURL = opts.errorCallbackURL ?? "/lobby";
 
   // Open the popup SYNCHRONOUSLY on the user gesture — before any await
   // (including signOut). Awaiting first drops user-gesture privilege in some
@@ -155,8 +155,8 @@ export async function signIn(
 export async function linkGoogle(): Promise<void> {
   const { data, error } = await authClient.linkSocial({
     provider: "google",
-    callbackURL: "/",
-    errorCallbackURL: "/login?googleError=1",
+    callbackURL: "/roster",
+    errorCallbackURL: "/lobby?googleError=1",
     disableRedirect: true,
   });
   if (error || !data?.url) throw new Error("無法連結 Google 帳號");

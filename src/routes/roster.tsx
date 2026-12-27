@@ -161,7 +161,7 @@ function Home() {
   useEffect(() => {
     if (!create || isPending || !user) return;
     setCreating(true);
-    void navigate({ to: "/", search: {}, replace: true });
+    void navigate({ to: "/roster", search: {}, replace: true });
   }, [create, isPending, navigate, user]);
 
   useEffect(() => {
@@ -434,7 +434,7 @@ function Home() {
             onClick={() => {
               if (!user) {
                 toast.error("登入後才能創建角色");
-                void navigate({ to: "/login", search: { create: true } });
+                void navigate({ to: "/lobby", search: { create: true } });
                 return;
               }
               setCreating(true);
@@ -711,7 +711,7 @@ function PlayerDossier({
         {owned === null ? (
           <p className="mt-6 text-sm leading-relaxed text-muted">
             登入後才看自己的角色、扭蛋和任務。
-            <Link to="/login" className="ml-2 underline">
+            <Link to="/lobby" className="ml-2 underline">
               登入／註冊
             </Link>
           </p>
@@ -730,7 +730,7 @@ function PlayerDossier({
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="underline">
+              <Link to="/lobby" className="underline">
                 去登記
               </Link>
             )}

@@ -4,8 +4,22 @@ skinPanel.hidden = true;
 skinPanel.setAttribute("aria-label", "卡面風格");
 const skinNote = document.createElement("p");
 skinNote.className = "skin-note";
-skinNote.textContent = "底層只換顏色，擺位不變。表層是標記，可疊在任一階層上。原版會回到現在這套。";
-const bases = [["original", "原版", "#0b141e"], ["noble", "貴族", "#4a3518"], ["elite", "菁英", "#24324e"], ["official", "官戶", "#5a2420"], ["incense", "香戶", "#3d2848"], ["army", "軍戶", "#3a3a22"], ["enforcer", "執法隊", "#1d3348"], ["hill", "山民", "#2a3a24"], ["poor", "貧民", "#3a2a24"], ["inhuman", "非人", "#2c2044"], ["common", "平民", "#4a3018"]];
+skinNote.textContent = "底層只能選自己的階層，或沒階層。沒階層沒有階層背景，全部角色都能用。表層是標記，可疊在上面。";
+const bases = [["original", "沒階層", "#1a1c24"], ["noble", "貴族", "#26365a"], ["elite", "菁英", "#155085"], ["official", "官戶", "#7a2428"], ["incense", "香戶", "#6b2d96"], ["army", "軍戶", "#802223"], ["enforcer", "執法隊", "#552969"], ["hill", "山民", "#743025"], ["poor", "貧民", "#563333"], ["inhuman", "非人", "#2c2044"], ["common", "平民", "#176166"], ["merchant", "富戶", "#794710"], ["artist", "藝戶", "#863a57"]];
+const baseByOrigin = { 貴族:"noble", 菁英:"elite", 精英:"elite", 官戶:"official", 官員:"official", 香戶:"incense", 法戶:"enforcer", 執法隊:"enforcer", 執法:"enforcer", 軍戶:"army", 軍隊:"army", 山民:"hill", 貧民:"poor", 非人:"inhuman", 非人類:"inhuman", 平民:"common", 富戶:"merchant", 富人:"merchant", 藝戶:"artist" };
+function ownBaseId() {
+  const raw = (window.velenkaProfile?.origin || document.querySelector(".academy-origin")?.textContent || "").replace(/\s/g, "");
+  if (baseByOrigin[raw]) return baseByOrigin[raw];
+  const hit = Object.keys(baseByOrigin).sort((a, b) => b.length - a.length).find((key) => raw.includes(key));
+  return hit ? baseByOrigin[hit] : "";
+}
+function frameOff() {
+  try { return localStorage.getItem("velenka-frame-v2") === "off"; } catch { return false; }
+}
+function allowedBases() {
+  const own = bases.find((row) => row[0] === ownBaseId());
+  return own ? [bases[0], own] : [bases[0]];
+}
 const factions = [["", "無標記"], ["academy", "術士學院"], ["border", "邊防軍"], ["law", "執法隊"], ["seer", "靈探"]];
 function skinGroup(title, rows, field) {
   const block = document.createElement("div");
@@ -20,7 +34,7 @@ function skinGroup(title, rows, field) {
     button.type = "button";
     button.textContent = label;
     if (color) button.style.setProperty("--chip", color);
-    const current = field === "base" ? (saved.base || "original") : (saved.faction || "");
+    const current = field === "base" ? (frameOff() ? "original" : (ownBaseId() || "original")) : (saved.faction || "");
     button.setAttribute("aria-pressed", String(current === id));
     button.onclick = () => {
       window.velenkaSkinSave?.({ [field]: id });
@@ -31,7 +45,22 @@ function skinGroup(title, rows, field) {
   block.append(heading, grid);
   return block;
 }
-skinPanel.append(skinNote, skinGroup("底層・階層", bases, "base"), skinGroup("表層・標記", factions, "faction"));
+skinPanel.append(skinNote, skinGroup("表層・標記", factions, "faction"));
+let baseBlock = null;
+function mountBases() {
+  const known = Boolean((window.velenkaProfile?.origin || document.querySelector(".academy-origin")?.textContent || "").replace(/\s/g, ""));
+  const rows = allowedBases();
+  const allowed = new Set(rows.map((row) => row[0]));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("velenka-card-skin")) || {}; } catch { saved = {}; }
+  if (known && saved.base && !allowed.has(saved.base)) window.velenkaSkinSave?.({ base: "original" });
+  const next = skinGroup("底層・階層", rows, "base");
+  if (baseBlock) baseBlock.replaceWith(next);
+  else skinPanel.insertBefore(next, skinPanel.lastElementChild);
+  baseBlock = next;
+}
+mountBases();
+document.addEventListener("velenka-profile", mountBases);
 document.querySelector(".other-content").append(skinPanel);
 const skinTab = document.createElement("button");
 skinTab.type = "button";

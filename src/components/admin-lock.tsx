@@ -138,7 +138,7 @@ export function AdminScreen({
         <AdminLock
           title={`${title}密碼`}
           onUnlock={() => setOk(true)}
-          onCancel={() => void navigate({ to: "/" })}
+          onCancel={() => void navigate({ to: "/roster" })}
         />
       </main>
     );

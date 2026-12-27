@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { signIn } from "@/lib/auth/client";
 
 export async function startGmail(
-  callbackURL = "/login",
-  errorCallbackURL = "/login?googleError=1",
+  callbackURL = "/lobby",
+  errorCallbackURL = "/lobby?googleError=1",
 ) {
   await signIn("grok-google", { callbackURL, errorCallbackURL });
 }
@@ -15,7 +15,7 @@ export function GmailQr() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const url = `${window.location.origin}/login?gmail=1`;
+    const url = `${window.location.origin}/lobby?gmail=1`;
     void QRCode.toCanvas(canvas, url, {
       margin: 1,
       width: 220,

@@ -1,13 +1,15 @@
-html[data-skin="noble"] { --skin-bg:#140e09; --skin-bar:#1c140c; --skin-line:#e6c98a; --skin-ink:#f8edd4; --skin-hot:#4a3518; --skin-wash:#a56b32; }
-html[data-skin="elite"] { --skin-bg:#0c1220; --skin-bar:#10182c; --skin-line:#c5d0e4; --skin-ink:#e7eefb; --skin-hot:#24324e; --skin-wash:#3d5278; }
-html[data-skin="official"] { --skin-bg:#160c0c; --skin-bar:#220f10; --skin-line:#e7b4a4; --skin-ink:#f8e4dc; --skin-hot:#5a2420; --skin-wash:#8a3a32; }
-html[data-skin="incense"] { --skin-bg:#140e18; --skin-bar:#1c1222; --skin-line:#e6c27a; --skin-ink:#f6e7d4; --skin-hot:#3d2848; --skin-wash:#6a3d78; }
-html[data-skin="army"] { --skin-bg:#12140e; --skin-bar:#181b12; --skin-line:#d2c48a; --skin-ink:#efe6c4; --skin-hot:#3a3a22; --skin-wash:#5c6230; }
-html[data-skin="enforcer"] { --skin-bg:#0d141c; --skin-bar:#101a26; --skin-line:#b9cbe0; --skin-ink:#e4eef8; --skin-hot:#1d3348; --skin-wash:#2f5578; }
-html[data-skin="hill"] { --skin-bg:#101610; --skin-bar:#152016; --skin-line:#c6b48a; --skin-ink:#e7f0dc; --skin-hot:#2a3a24; --skin-wash:#3e5a34; }
-html[data-skin="poor"] { --skin-bg:#14110f; --skin-bar:#1b1613; --skin-line:#c4a090; --skin-ink:#f0e2d4; --skin-hot:#3a2a24; --skin-wash:#6a4034; }
+html[data-skin="noble"] { --skin-bg:#0c1124; --skin-bar:#10182e; --skin-line:#f3d197; --skin-ink:#f8edd4; --skin-hot:#26365a; --skin-wash:#26365a; }
+html[data-skin="elite"] { --skin-bg:#07101c; --skin-bar:#081832; --skin-line:#cae9ff; --skin-ink:#e7eefb; --skin-hot:#155085; --skin-wash:#155085; }
+html[data-skin="official"] { --skin-bg:#1a0e10; --skin-bar:#261216; --skin-line:#dfc797; --skin-ink:#f8e4dc; --skin-hot:#672121; --skin-wash:#7a2428; }
+html[data-skin="incense"] { --skin-bg:#140e1c; --skin-bar:#1a1024; --skin-line:#e6d4f4; --skin-ink:#f6eefc; --skin-hot:#6a3d8c; --skin-wash:#6a3d8c; }
+html[data-skin="army"] { --skin-bg:#140e0e; --skin-bar:#201617; --skin-line:#dfaf72; --skin-ink:#f8ead8; --skin-hot:#802223; --skin-wash:#802223; }
+html[data-skin="enforcer"] { --skin-bg:#120e18; --skin-bar:#191329; --skin-line:#ded4e0; --skin-ink:#f4eaff; --skin-hot:#552969; --skin-wash:#552969; }
+html[data-skin="hill"] { --skin-bg:#14160f; --skin-bar:#1b2017; --skin-line:#e4bc83; --skin-ink:#e7f0dc; --skin-hot:#743025; --skin-wash:#743025; }
+html[data-skin="poor"] { --skin-bg:#14110f; --skin-bar:#1b1613; --skin-line:#dda677; --skin-ink:#f0e2d4; --skin-hot:#563333; --skin-wash:#862e22; }
 html[data-skin="inhuman"] { --skin-bg:#100c16; --skin-bar:#160e20; --skin-line:#c8b6e8; --skin-ink:#efe8ff; --skin-hot:#2c2044; --skin-wash:#4a2e78; }
-html[data-skin="common"] { --skin-bg:#16110e; --skin-bar:#211812; --skin-line:#e0b56a; --skin-ink:#f8ecd8; --skin-hot:#4a3018; --skin-wash:#8a5a32; }
+html[data-skin="common"] { --skin-bg:#071816; --skin-bar:#092627; --skin-line:#eabe83; --skin-ink:#f8ecd8; --skin-hot:#176166; --skin-wash:#176166; }
+html[data-skin="merchant"] { --skin-bg:#100f11; --skin-bar:#1a140c; --skin-line:#f4c471; --skin-ink:#f8edd4; --skin-hot:#794710; --skin-wash:#794710; }
+html[data-skin="artist"] { --skin-bg:#1a1016; --skin-bar:#291322; --skin-line:#f7c798; --skin-ink:#fde8ee; --skin-hot:#863a57; --skin-wash:#863a57; }
 
 html[data-skin] .preview-card-page .academy-dossier { background-color: var(--skin-bg) !important; }
 html[data-skin] .sheet-bar,

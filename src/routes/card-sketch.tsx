@@ -39,7 +39,7 @@ function CardSketch() {
             <p className="font-serif text-sm tracking-[0.2em]">VELENKA</p>
             <p className="text-[11px] tracking-[0.14em] text-[#a39886]">術士學院</p>
           </div>
-          <Link to="/" className="ml-auto text-xs text-[#a39886] underline">回主頁</Link>
+          <Link to="/roster" className="ml-auto text-xs text-[#a39886] underline">回主頁</Link>
         </header>
         <div className="mt-3 grid grid-cols-[8.5rem_1fr] gap-2">
           <div className="h-44 overflow-hidden border border-[#d7b56a]/70 bg-[#121826]">

@@ -48,7 +48,7 @@ export function ControlClaim() {
   if (clerk) return <span className="mr-3 text-xs text-muted">後台還沒打開編輯</span>;
   if (!user) {
     return (
-      <Link to="/login" className="mr-3 font-serif text-sm">
+      <Link to="/lobby" className="mr-3 font-serif text-sm">
         登入後才能改
       </Link>
     );

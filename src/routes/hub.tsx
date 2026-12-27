@@ -303,7 +303,7 @@ function HubDesk({ initial }: { initial: HubView }) {
     <main className="px-5 pb-16 pt-6">
       <header className="flex items-start gap-2">
         <Link
-          to="/"
+          to="/roster"
           aria-label="返回名冊"
           className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-fg hover:bg-elevated"
         >

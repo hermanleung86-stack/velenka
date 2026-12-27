@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ensureHubLoaded, findHubCharacter } from "@/lib/sheet/hub";
+import { ensureHubLoaded, findHubCharacter, writeHubCharacter } from "@/lib/sheet/hub";
+import { applyStat } from "@/lib/sheet/parse";
+import { savePlaySnapshot } from "@/lib/sheet/play-db";
 import { baseAttributeValue, baseBodyValue, partMaxFromBody, totalHpFromBody } from "@/lib/sheet/hp-rules";
 import { loadCutoutFromDb } from "@/lib/sheet/portrait-db";
 import type { Character } from "@/lib/sheet/types";
@@ -44,6 +46,13 @@ export const Route = createFileRoute("/api/card/$id")({
             : fileKind
               ? cutout(character.tabId, fileKind)
               : null;
+        const partKeys = ["head", "torso", "lhand", "rhand", "lfoot", "rfoot"] as const;
+        const partCurrent = Object.fromEntries(partKeys.map((id) => {
+          const cap = caps[id];
+          const raw = character.parts ? Number(character.parts[id]) : cap;
+          const current = Number.isFinite(raw) ? Math.max(0, Math.min(cap, Math.round(raw))) : cap;
+          return [id, current];
+        }));
         return Response.json({
           id: character.tabId,
           name: character.name,
@@ -70,12 +79,27 @@ export const Route = createFileRoute("/api/card/$id")({
           stressMax,
           stressCap: Number.isFinite(Number(character.stress?.max)) ? Number(character.stress.max) : stressMax,
           partMax: caps,
-          partCurrent: caps,
+          partCurrent,
           attributes: (character.attributes ?? []).map((row) => ({
             name: row.skillName,
             value: row.skillValue || row.value || 0,
           })),
         });
+      },
+      POST: async ({ params, request }) => {
+        await ensureHubLoaded();
+        const character = findHubCharacter(decodeURIComponent(params.id));
+        if (!character) return new Response("找不到角色", { status: 404 });
+        const body = await request.json().catch(() => null) as { hp?: number; stress?: number; energy?: number } | null;
+        if (!body) return Response.json({ error: "沒有資料" }, { status: 400 });
+        let next = character;
+        if (Number.isFinite(body.hp)) next = applyStat(next, "hp", Math.round(body.hp as number));
+        if (Number.isFinite(body.stress)) next = applyStat(next, "stress", Math.round(body.stress as number));
+        if (Number.isFinite(body.energy)) next = applyStat(next, "energy", Math.round(body.energy as number));
+        const at = Date.now();
+        writeHubCharacter(next, "play", at);
+        await savePlaySnapshot(next, at);
+        return Response.json({ ok: true, hp: next.hp, stress: next.stress, energy: next.energy });
       },
     },
   },

@@ -128,6 +128,8 @@ function cardPagesPlugin(): Plugin {
     "/world": "world/index.html",
     "/records": "records/index.html",
     "/gm-rest": "gm-rest/index.html",
+    "/home": "home/index.html",
+    "/home/scenario": "home/index.html",
   };
   return {
     name: "app-builder:card-pages",
@@ -185,15 +187,15 @@ function publicStamp(root: string): string {
 
 function bustPublicAssets(html: string, root: string): string {
   return html.replace(
-    /(\s(?:href|src)=["'])(\/[^"'?#]+\.(?:css|js|mjs))(?:\?[^"']*)?(["'])/gi,
-    (_match, pre: string, path: string, post: string) => {
+    /((?:href|src|srcset|imagesrcset|data-dark-src|data-dark-srcset|data-light-src|content)=["'][^"']*?|,\s*)(\/[^"'?#\s,]+\.(?:css|js|mjs|webp|png|jpe?g|gif|svg))(?:\?[^"'#\s,]*)?/gi,
+    (match: string, pre: string, path: string) => {
       let version = "0";
       try {
         version = String(Math.floor(statSync(join(root, path.slice(1))).mtimeMs));
       } catch {
-        /* keep a token so the browser still treats it as a fresh url */
+        return match;
       }
-      return `${pre}${path}?v=${version}${post}`;
+      return `${pre}${path}?v=${version}`;
     },
   );
 }

@@ -31,16 +31,18 @@ function message(title, copy, onConfirm, confirmLabel = '確認') {
     actions(section, onConfirm, confirmLabel);
   });
 }
-function actions(section, onConfirm, label) {
+function actions(section, onConfirm, label = '確認') {
   const footer = document.createElement('div');
   footer.className = 'academy-dialog-actions';
   const cancel = document.createElement('button');
+  cancel.type = 'button';
   cancel.textContent = onConfirm ? '取消' : '關閉';
   cancel.onclick = close;
   footer.append(cancel);
   if (onConfirm) {
     const confirm = document.createElement('button');
-    confirm.textContent = label;
+    confirm.type = 'button';
+    confirm.textContent = label || '確認';
     confirm.onclick = () => { onConfirm(); close(); };
     footer.append(confirm);
   }
@@ -51,6 +53,8 @@ function refresh() {
   const hpTrack = find('#main-hp-track');
   hpTrack.max = maxTotal;
   hpTrack.value = total();
+  if (totalMinus) totalMinus.disabled = total() <= 0;
+  if (totalPlus) totalPlus.disabled = total() >= maxTotal;
   for (const [id,,hp,max,armor] of parts) {
     const card = find('.academy-part-' + id);
     find('.academy-part-label > span:last-child',card).lastChild.textContent = ' ' + armor;
@@ -88,26 +92,8 @@ for (const part of parts) {
   plus.onclick = () => message(part[1] + '回復', part[2] + ' → ' + (part[2]+1), () => { part[2]++; changeMainHP(1); refresh(); });
 }
 const [totalMinus, totalPlus] = find('#main-hp-controls').querySelectorAll('button');
-function chooseHp(sign) {
-  const room = sign < 0 ? total() : Math.max(0, maxTotal - total());
-  if (!room) return;
-  show(sign < 0 ? '減少總 HP' : '回復總 HP', section => {
-    const label = document.createElement('label');
-    label.textContent = '數量';
-    const select = document.createElement('select');
-    for (let n = 1; n <= room; n++) {
-      const option = document.createElement('option');
-      option.value = String(n);
-      option.textContent = String(n);
-      select.append(option);
-    }
-    label.append(select);
-    section.append(label);
-    actions(section, () => { changeMainHP(sign * Number(select.value)); refresh(); });
-  });
-}
-totalMinus.onclick = () => chooseHp(-1);
-totalPlus.onclick = () => chooseHp(1);
+totalMinus.onclick = () => { if (total() <= 0) return; changeMainHP(-1); refresh(); };
+totalPlus.onclick = () => { if (total() >= maxTotal) return; changeMainHP(1); refresh(); };
 const cash = find('.academy-cash');
 let balance = 350;
 try {
@@ -471,11 +457,65 @@ if (portrait && find('.academy-portrait-tool')) portrait.append(find('.academy-p
 find('.academy-portrait-tool').onclick = () => {
   const id = new URLSearchParams(location.search).get('id');
   if (!id) {
-    message('更衣室', '請先從角色列表打開角色，才能進入更衣室。');
+    message('衣櫃', '請先從角色列表打開角色，才能進入衣櫃。');
     return;
   }
   location.href = '/look/' + encodeURIComponent(id);
 };
+const dressJob = new URLSearchParams(location.search).get('dressJob');
+if (dressJob) {
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:80;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#16130f;color:#f6efe2;box-shadow:0 8px 24px rgba(0,0,0,.28)';
+  const track = document.createElement('span');
+  track.style.cssText = 'flex:1;height:8px;border-radius:99px;background:#3a3228;overflow:hidden';
+  const fill = document.createElement('span');
+  fill.style.cssText = 'display:block;height:100%;width:0;background:#e4bd7d';
+  track.append(fill);
+  const label = document.createElement('b');
+  label.style.cssText = 'font:12px/1.3 sans-serif;font-weight:500';
+  label.textContent = '生成中';
+  bar.append(track, label);
+  document.body.append(bar);
+  const paint = (job) => {
+    fill.style.width = Math.max(0, Math.min(100, Number(job.progress) || 0)) + '%';
+    if (job.status === 'done') {
+      label.textContent = '已換上';
+      const bust = document.querySelector('#char-portrait img');
+      const doll = document.querySelector('.academy-doll-art img');
+      const stamp = Date.now();
+      if (doll && job.fullBodyUrl) doll.src = job.fullBodyUrl + (job.fullBodyUrl.includes('?') ? '&' : '?') + 'v=' + stamp;
+      if (bust && job.closeUpUrl) bust.src = job.closeUpUrl + (job.closeUpUrl.includes('?') ? '&' : '?') + 'v=' + stamp;
+      return;
+    }
+    if (job.status === 'failed') {
+      label.textContent = job.prototype ? '原型：未接通' : '失敗，可重試';
+      if (!bar.querySelector('button')) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = '重試';
+        retry.style.cssText = 'height:32px;border:0;border-radius:8px;padding:0 10px;background:#e4bd7d;color:#1c140c';
+        retry.onclick = () => {
+          label.textContent = '重試中';
+          fetch('/api/dressing-room/jobs/' + encodeURIComponent(dressJob), { method: 'POST' })
+            .then(() => window.setTimeout(tick, 600))
+            .catch(() => { label.textContent = '重試失敗'; });
+        };
+        bar.append(retry);
+      }
+      return;
+    }
+    label.textContent = job.status === 'queued' ? '排隊' : '生成中';
+    window.setTimeout(tick, 1500);
+  };
+  const tick = () => {
+    fetch('/api/dressing-room/jobs/' + encodeURIComponent(dressJob))
+      .then((res) => res.ok ? res.json() : Promise.reject())
+      .then(paint)
+      .catch(() => { label.textContent = '讀不到進度'; });
+  };
+  tick();
+}
 const faceWrap = portrait?.querySelector('.char-photo-face span');
 const faceBg = faceWrap?.querySelector(':scope > img');
 const face = faceWrap?.querySelector('span img');
@@ -621,7 +661,7 @@ const blankFrame = () => ({ zoom: 1, x: 50, y: 50 });
 const savedFrames = readStore('frames', null);
 const frames = {
   face: { zoom: frame.zoom, x: frame.x, y: frame.y, ...(savedFrames?.face || {}) },
-  body: blankFrame(),
+  body: { ...blankFrame(), ...(savedFrames?.body || {}) },
   portrait: { ...blankFrame(), ...(savedFrames?.portrait || {}) },
   doll: { ...blankFrame(), ...(savedFrames?.doll || {}) },
 };
@@ -634,7 +674,7 @@ const paintLayers = () => {
     const body = frames.body;
     const still = body.zoom === 1 && body.x === 50 && body.y === 50;
     art.style.transformOrigin = '50% 60%';
-    art.style.transform = still ? '' : 'translate(' + ((body.x - 50) * 0.2) + '%, ' + ((body.y - 50) * 0.2) + '%) scale(' + body.zoom + ')';
+    art.style.transform = still ? '' : 'translate(' + ((body.x - 50) * 0.2) + '%, ' + ((body.y - 50) * 0.45) + '%) scale(' + body.zoom + ')';
   }
   if (faceBg) {
     const bg = frames.portrait;
@@ -764,7 +804,11 @@ remote.onclick = (event) => {
     item.zoom = Math.min(2.6, Math.max(minZoom, +(item.zoom + Number(button.dataset.zoom)).toFixed(2)));
   }
   if (button.dataset.pan === 'x') item.x = Math.min(100, Math.max(0, item.x + Number(button.dataset.step)));
-  if (button.dataset.pan === 'y') item.y = Math.min(100, Math.max(0, item.y + Number(button.dataset.step)));
+  if (button.dataset.pan === 'y') {
+    const min = remoteTarget === 'body' ? -100 : 0;
+    const max = remoteTarget === 'body' ? 250 : 100;
+    item.y = Math.min(max, Math.max(min, item.y + Number(button.dataset.step)));
+  }
   paintLayers();
   paintFrame();
 };
@@ -924,23 +968,20 @@ if (talkTool) talkTool.onclick = () => show('編輯對話', section => {
     try { localStorage.setItem(dialogueKey, JSON.stringify(dialogueLines)); } catch { /* session only */ }
   }, '儲存');
 });
-function showNextDialogueLine() {
+function showNextDialogueLine(fromTap) {
   clearTimeout(speechTimer);
-  if (Number(document.documentElement.dataset.mind ?? 4) < 4) {
+  if (!speechBubble) return;
+  if (!speechOn && !fromTap) {
     speechBubble.hidden = true;
     return;
   }
-  if (!speechOn) {
-    speechBubble.hidden = true;
-    return;
-  }
-  const lines = autoDialogue();
-  const line = lines[nextDialogueLine] || lines[0];
-  speechBubble.hidden = !line;
-  speechBubble.textContent = (line?.text || '').slice(0, 10);
-  if (!line) return;
+  const pool = (fromTap ? dialogueLines : autoDialogue()).filter((item) => item.text);
+  const lines = pool.length ? pool : dialogueLines.filter((item) => item.text);
+  const line = lines[nextDialogueLine] || lines[0] || { text: '……', gap: 6 };
+  speechBubble.hidden = false;
+  speechBubble.textContent = String(line.text || '').slice(0, 10);
   nextDialogueLine = lines.length > 1 ? (nextDialogueLine + 1) % lines.length : 0;
-  if (lines.length > 1) speechTimer = setTimeout(showNextDialogueLine, (Number(line.gap) || 6) * 1000);
+  if (speechOn && lines.length > 1) speechTimer = setTimeout(() => showNextDialogueLine(false), (Number(line.gap) || 6) * 1000);
 }
 function originKey() {
   const alias = { 貴族:'貴族', 菁英:'精英', 精英:'精英', 官戶:'官戶', 官員:'官戶', 香戶:'香戶', 富戶:'富戶', 富人:'富戶', 法戶:'法戶', 軍戶:'軍戶', 軍隊:'軍戶', 執法隊:'法戶', 執法:'法戶', 山民:'山民', 貧民:'貧民', 非人類:'平民', 非人:'平民', 平民:'平民' };
@@ -1059,7 +1100,6 @@ function mentalSync(immediate) {
     mentalSync.last = '';
     return;
   }
-  if (bubble) bubble.hidden = true;
   box.replaceChildren();
   mentalSync.last = '';
   const tick = (show) => {
@@ -1079,7 +1119,15 @@ document.addEventListener('visibilitychange', () => {
   const stage = Number(document.documentElement.dataset.mind ?? 4);
   if (stage < 4) mentalSync(true);
 });
-find('.academy-doll-art').onclick = showNextDialogueLine;
+const speakFromFigure = (event) => {
+  const control = event.target.closest('button, a, input, select, textarea');
+  if (control && !control.classList.contains('academy-doll-art')) return;
+  if (control) event.preventDefault();
+  showNextDialogueLine(true);
+};
+if (dollStage) dollStage.addEventListener('click', speakFromFigure);
+const faceHit = find('#char-portrait .char-photo') || find('#char-portrait');
+if (faceHit) faceHit.addEventListener('click', speakFromFigure);
 window.velenkaRefreshSpeech = () => {
   nextDialogueLine = 0;
   showNextDialogueLine();
@@ -1324,16 +1372,19 @@ window.velenkaUseCard = (card) => {
   if (outfit.face !== 'base' || outfit.body !== 'base') applyOutfit();
   else paintFrame();
   const caps = card.partMax;
-  if (!caps) return;
-  for (const part of parts) {
-    const max = Number(caps[part[0]]);
-    if (!Number.isFinite(max)) continue;
-    part[3] = max;
-    part[2] = max;
-    part[4] = Number(card.armor) || 0;
+  if (caps) {
+    for (const part of parts) {
+      const max = Number(caps[part[0]]);
+      if (!Number.isFinite(max)) continue;
+      part[3] = max;
+      const now = Number(card.partCurrent?.[part[0]]);
+      part[2] = Number.isFinite(now) ? Math.max(0, Math.min(max, Math.round(now))) : max;
+      part[4] = Number(card.armor) || 0;
+    }
   }
   maxTotal = Number.isFinite(Number(card.totalHp)) ? Number(card.totalHp) : 6 + Number(card.body || 0);
-  mainHP = Number.isFinite(Number(card.hpCurrent)) ? Number(card.hpCurrent) : maxTotal;
+  const fromCard = Number.isFinite(Number(card.hpCurrent)) ? Number(card.hpCurrent) : maxTotal;
+  mainHP = Math.max(0, Math.min(maxTotal, fromCard));
   if (stressState && !stressFromPlayer && !stressHadSave) {
     stressState.set(Number(card.stressCurrent) || 0, Number(card.stressMax) || stressState.read().limit);
   }

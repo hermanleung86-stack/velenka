@@ -18,7 +18,7 @@ function ShotReview() {
   return (
     <main className="mx-auto max-w-lg px-3 pb-16 pt-3">
       <p className="text-sm text-muted">涅墨西斯現在的角色卡。手機預覽可直接看，不用靠對話裡的圖。</p>
-      <Link to="/" className="mt-2 inline-block text-sm underline">
+      <Link to="/roster" className="mt-2 inline-block text-sm underline">
         回主頁
       </Link>
       <div className="mt-4 space-y-8">

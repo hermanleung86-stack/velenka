@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardSketchRouteImport } from './routes/card-sketch'
+import { Route as HomeRouteImport } from './routes/home'
 import { Route as HubRouteImport } from './routes/hub'
+import { Route as LobbyRouteImport } from './routes/lobby'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RosterRouteImport } from './routes/roster'
 import { Route as ShotsRouteImport } from './routes/shots'
@@ -31,7 +33,9 @@ import { Route as ApiEnemyPortraitIdRouteImport } from './routes/api/enemy-portr
 import { Route as ApiNpcPortraitIdRouteImport } from './routes/api/npc-portrait.$id'
 import { Route as ApiPartyBackdropIdRouteImport } from './routes/api/party-backdrop.$id'
 import { Route as ApiWardrobeIdRouteImport } from './routes/api/wardrobe.$id'
+import { Route as ApiDressingRoomJobsJobIdRouteImport } from './routes/api/dressing-room/jobs.$jobId'
 import { Route as ApiIntelImageKindIdRouteImport } from './routes/api/intel-image.$kind.$id'
+import { Route as ApiDressingRoomLookCharacterIdLookIdRouteImport } from './routes/api/dressing-room/look.$characterId.$lookId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,9 +47,19 @@ const CardSketchRoute = CardSketchRouteImport.update({
   path: '/card-sketch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HubRoute = HubRouteImport.update({
   id: '/hub',
   path: '/hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LobbyRoute = LobbyRouteImport.update({
+  id: '/lobby',
+  path: '/lobby',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -143,16 +157,30 @@ const ApiWardrobeIdRoute = ApiWardrobeIdRouteImport.update({
   path: '/api/wardrobe/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDressingRoomJobsJobIdRoute =
+  ApiDressingRoomJobsJobIdRouteImport.update({
+    id: '/api/dressing-room/jobs/$jobId',
+    path: '/api/dressing-room/jobs/$jobId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiIntelImageKindIdRoute = ApiIntelImageKindIdRouteImport.update({
   id: '/api/intel-image/$kind/$id',
   path: '/api/intel-image/$kind/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDressingRoomLookCharacterIdLookIdRoute =
+  ApiDressingRoomLookCharacterIdLookIdRouteImport.update({
+    id: '/api/dressing-room/look/$characterId/$lookId',
+    path: '/api/dressing-room/look/$characterId/$lookId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/card-sketch': typeof CardSketchRoute
+  '/home': typeof HomeRoute
   '/hub': typeof HubRoute
+  '/lobby': typeof LobbyRoute
   '/login': typeof LoginRoute
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
@@ -172,12 +200,16 @@ export interface FileRoutesByFullPath {
   '/api/npc-portrait/$id': typeof ApiNpcPortraitIdRoute
   '/api/party-backdrop/$id': typeof ApiPartyBackdropIdRoute
   '/api/wardrobe/$id': typeof ApiWardrobeIdRoute
+  '/api/dressing-room/jobs/$jobId': typeof ApiDressingRoomJobsJobIdRoute
   '/api/intel-image/$kind/$id': typeof ApiIntelImageKindIdRoute
+  '/api/dressing-room/look/$characterId/$lookId': typeof ApiDressingRoomLookCharacterIdLookIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/card-sketch': typeof CardSketchRoute
+  '/home': typeof HomeRoute
   '/hub': typeof HubRoute
+  '/lobby': typeof LobbyRoute
   '/login': typeof LoginRoute
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
@@ -197,13 +229,17 @@ export interface FileRoutesByTo {
   '/api/npc-portrait/$id': typeof ApiNpcPortraitIdRoute
   '/api/party-backdrop/$id': typeof ApiPartyBackdropIdRoute
   '/api/wardrobe/$id': typeof ApiWardrobeIdRoute
+  '/api/dressing-room/jobs/$jobId': typeof ApiDressingRoomJobsJobIdRoute
   '/api/intel-image/$kind/$id': typeof ApiIntelImageKindIdRoute
+  '/api/dressing-room/look/$characterId/$lookId': typeof ApiDressingRoomLookCharacterIdLookIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/card-sketch': typeof CardSketchRoute
+  '/home': typeof HomeRoute
   '/hub': typeof HubRoute
+  '/lobby': typeof LobbyRoute
   '/login': typeof LoginRoute
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
@@ -223,14 +259,18 @@ export interface FileRoutesById {
   '/api/npc-portrait/$id': typeof ApiNpcPortraitIdRoute
   '/api/party-backdrop/$id': typeof ApiPartyBackdropIdRoute
   '/api/wardrobe/$id': typeof ApiWardrobeIdRoute
+  '/api/dressing-room/jobs/$jobId': typeof ApiDressingRoomJobsJobIdRoute
   '/api/intel-image/$kind/$id': typeof ApiIntelImageKindIdRoute
+  '/api/dressing-room/look/$characterId/$lookId': typeof ApiDressingRoomLookCharacterIdLookIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/card-sketch'
+    | '/home'
     | '/hub'
+    | '/lobby'
     | '/login'
     | '/roster'
     | '/shots'
@@ -250,12 +290,16 @@ export interface FileRouteTypes {
     | '/api/npc-portrait/$id'
     | '/api/party-backdrop/$id'
     | '/api/wardrobe/$id'
+    | '/api/dressing-room/jobs/$jobId'
     | '/api/intel-image/$kind/$id'
+    | '/api/dressing-room/look/$characterId/$lookId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/card-sketch'
+    | '/home'
     | '/hub'
+    | '/lobby'
     | '/login'
     | '/roster'
     | '/shots'
@@ -275,12 +319,16 @@ export interface FileRouteTypes {
     | '/api/npc-portrait/$id'
     | '/api/party-backdrop/$id'
     | '/api/wardrobe/$id'
+    | '/api/dressing-room/jobs/$jobId'
     | '/api/intel-image/$kind/$id'
+    | '/api/dressing-room/look/$characterId/$lookId'
   id:
     | '__root__'
     | '/'
     | '/card-sketch'
+    | '/home'
     | '/hub'
+    | '/lobby'
     | '/login'
     | '/roster'
     | '/shots'
@@ -300,13 +348,17 @@ export interface FileRouteTypes {
     | '/api/npc-portrait/$id'
     | '/api/party-backdrop/$id'
     | '/api/wardrobe/$id'
+    | '/api/dressing-room/jobs/$jobId'
     | '/api/intel-image/$kind/$id'
+    | '/api/dressing-room/look/$characterId/$lookId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CardSketchRoute: typeof CardSketchRoute
+  HomeRoute: typeof HomeRoute
   HubRoute: typeof HubRoute
+  LobbyRoute: typeof LobbyRoute
   LoginRoute: typeof LoginRoute
   RosterRoute: typeof RosterRoute
   ShotsRoute: typeof ShotsRoute
@@ -326,7 +378,9 @@ export interface RootRouteChildren {
   ApiNpcPortraitIdRoute: typeof ApiNpcPortraitIdRoute
   ApiPartyBackdropIdRoute: typeof ApiPartyBackdropIdRoute
   ApiWardrobeIdRoute: typeof ApiWardrobeIdRoute
+  ApiDressingRoomJobsJobIdRoute: typeof ApiDressingRoomJobsJobIdRoute
   ApiIntelImageKindIdRoute: typeof ApiIntelImageKindIdRoute
+  ApiDressingRoomLookCharacterIdLookIdRoute: typeof ApiDressingRoomLookCharacterIdLookIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -345,11 +399,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardSketchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hub': {
       id: '/hub'
       path: '/hub'
       fullPath: '/hub'
       preLoaderRoute: typeof HubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lobby': {
+      id: '/lobby'
+      path: '/lobby'
+      fullPath: '/lobby'
+      preLoaderRoute: typeof LobbyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -485,11 +553,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWardrobeIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/dressing-room/jobs/$jobId': {
+      id: '/api/dressing-room/jobs/$jobId'
+      path: '/api/dressing-room/jobs/$jobId'
+      fullPath: '/api/dressing-room/jobs/$jobId'
+      preLoaderRoute: typeof ApiDressingRoomJobsJobIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/intel-image/$kind/$id': {
       id: '/api/intel-image/$kind/$id'
       path: '/api/intel-image/$kind/$id'
       fullPath: '/api/intel-image/$kind/$id'
       preLoaderRoute: typeof ApiIntelImageKindIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/dressing-room/look/$characterId/$lookId': {
+      id: '/api/dressing-room/look/$characterId/$lookId'
+      path: '/api/dressing-room/look/$characterId/$lookId'
+      fullPath: '/api/dressing-room/look/$characterId/$lookId'
+      preLoaderRoute: typeof ApiDressingRoomLookCharacterIdLookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -498,7 +580,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CardSketchRoute: CardSketchRoute,
+  HomeRoute: HomeRoute,
   HubRoute: HubRoute,
+  LobbyRoute: LobbyRoute,
   LoginRoute: LoginRoute,
   RosterRoute: RosterRoute,
   ShotsRoute: ShotsRoute,
@@ -518,7 +602,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiNpcPortraitIdRoute: ApiNpcPortraitIdRoute,
   ApiPartyBackdropIdRoute: ApiPartyBackdropIdRoute,
   ApiWardrobeIdRoute: ApiWardrobeIdRoute,
+  ApiDressingRoomJobsJobIdRoute: ApiDressingRoomJobsJobIdRoute,
   ApiIntelImageKindIdRoute: ApiIntelImageKindIdRoute,
+  ApiDressingRoomLookCharacterIdLookIdRoute:
+    ApiDressingRoomLookCharacterIdLookIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
