@@ -1,0 +1,301 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VELENKA · 市民檔案室</title><style>
+:root{--g:#e7c68d;--p:#f8efda;--line:#ddc59642;--dim:#bbbfb3;--ser:"Songti TC","Noto Serif CJK TC",serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#071211;color:var(--p);font:15px/1.55 "PingFang TC","Noto Sans CJK TC",sans-serif}
+.wall{position:absolute;inset:0;background:linear-gradient(90deg,#050e0eed,#06110eed 24%,transparent 59%),linear-gradient(0deg,#04100f 1%,transparent 45%);z-index:-1}
+main{width:min(1450px,94vw);margin:auto;display:grid;grid-template-columns:minmax(370px,37%) 1fr;grid-template-rows:auto 1fr auto;gap:16px 6%;min-height:100dvh;padding:24px 0 14px}
+header,footer,.line,nav,.name,section,article,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{grid-column:1/-1}header{font:bold 20px Georgia;letter-spacing:6px;color:var(--g)}.line{justify-content:start}
+.brand{width:36px;height:42px}small,.no{font:12px/1.5 Georgia;letter-spacing:2px;color:var(--g)}
+.open{font:13px sans-serif;letter-spacing:2px;background:#061714bb;border:1px solid var(--line);padding:8px 14px}.open:before{content:"";display:inline-block;background:#9fd9b2;height:7px;width:7px;border-radius:50%;box-shadow:0 0 9px #94edb9;margin-right:10px}
+h1,h2,p{margin:0}h1,h2{font-family:var(--ser);letter-spacing:.09em}h1{font-size:clamp(32px,3vw,46px)}h2{font-size:26px}
+aside{align-self:center;min-width:0;padding:8px 0}
+button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:40px}button{touch-action:manipulation}button:hover:not(:disabled),button:focus-visible{color:#ffe3a5;background-color:#b19b6721;outline:1px solid #dbbf89}
+button:disabled{opacity:.32;cursor:default}
+.tools{margin:18px 0 8px}.search{display:flex;align-items:center;gap:8px;background:#061311c9;border:1px solid var(--line);flex:1;padding:0 12px;min-width:0;color:var(--g)}
+input{width:100%;min-width:0;cursor:text;font-size:16px;outline:none;color:white;height:44px}
+input::placeholder{color:#a4afa7;font-size:14px}.search:focus-within{border-color:var(--g)}
+.new{color:var(--g);border:1px solid #b59b68;padding:0 14px;height:46px;font-weight:600}
+nav{gap:2px}nav button{flex:1;white-space:nowrap;border-bottom:1px solid var(--line);padding:0 2px;font-size:14px;color:var(--dim)}
+nav button[aria-pressed=true]{border-color:var(--g);color:var(--g);background:linear-gradient(transparent,#9c80452e)}
+sup{font-size:10px;margin-left:4px}
+#list{margin-top:10px;display:grid;gap:5px}
+.entry{display:flex;align-items:center;gap:15px;width:100%;text-align:left;padding:8px 14px;border:1px solid #69756646;background:#091614c9}
+.entry[aria-pressed=true]{background:linear-gradient(90deg,#23483d,#112621ed);border-color:#d9b97c;box-shadow:inset 3px 0 var(--g)}
+.initial{display:grid;place-items:center;font:21px Georgia;width:38px;height:43px;color:var(--g);border:1px solid #b2996959;background:#1b2d29;flex:none}
+
+.entry strong{font:600 17px var(--ser);overflow-wrap:anywhere}
+.entry small{display:block;letter-spacing:1px;color:#afbbaf}
+.category{margin-left:auto;color:#adb6ab;font-size:12px;white-space:nowrap}.entry[aria-pressed=true] .category{color:var(--g)}
+.arrow{color:var(--g);font-size:20px}
+#pager{font-size:13px;color:var(--dim);margin-top:5px}#pager button{width:44px;font:22px Georgia}
+section{flex-direction:column;justify-content:flex-end;align-items:flex-end;padding-bottom:3%;min-width:0;gap:18px}
+.speech{width:min(520px,100%);text-shadow:1px 2px 4px black;background:linear-gradient(90deg,#04110fcc,#051615ba 70%,transparent);border-left:2px solid var(--g);padding:12px 18px}
+.speech small{font:13px sans-serif;letter-spacing:1px}.speech p{font:18px/1.65 var(--ser);margin-top:5px}
+article{width:min(520px,100%);background:linear-gradient(115deg,#fffae8,#e6d5ae);color:#182c28;padding:20px 22px;box-shadow:0 8px 36px #0006;outline:1px solid #806c4166;outline-offset:-6px;display:block;position:relative}
+article small{color:#69562e}.name{justify-content:start;flex-wrap:wrap}.name h2{overflow-wrap:anywhere}
+.stamp{margin-left:auto;border:1px solid #894231;color:#894231;transform:rotate(-6deg);font:600 13px var(--ser);padding:3px 9px;letter-spacing:2px}
+.meta{font-size:14px;margin-top:4px}.vitals{border-top:1px solid #9d896463;border-bottom:1px solid #9d896463;margin:12px 0;display:flex;justify-content:space-around;padding:8px 0;font-size:14px}
+.enter{background:#153b32;border:1px solid #866b39;width:100%;color:#ffebbd;font:600 17px var(--ser);letter-spacing:3px;min-height:46px}
+button.enter:hover:not(:disabled),button.enter:focus-visible{background:#225447}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--dim);padding-top:4px}footer button{color:var(--g)}
+dialog{width:min(460px,94vw);background:#10231f;color:var(--p);border:1px solid var(--g);padding:22px;max-height:90dvh}
+dialog::backdrop{background:#020907db}dialog p{margin:14px 0;white-space:pre-line}dialog h2{font-size:22px;overflow-wrap:anywhere}
+[hidden]{display:none!important}#build{position:fixed;inset:0;background:#071311;z-index:4}iframe{width:100%;height:calc(100dvh - 46px);border:none;display:block}#build button{margin-left:12px;color:var(--g);height:46px}
+@media(min-width:801px) and (max-height:800px){main{gap:7px 6%;padding-top:14px}.entry{padding-block:5px}.tools{margin-top:9px}aside{padding:0}h1{font-size:32px}}
+@media(max-width:800px){
+body{--top:clamp(157px,27dvh,260px)}main{display:flex;flex-direction:column;gap:0;padding:0 0 env(safe-area-inset-bottom);width:min(94vw,510px)}
+.wall{height:calc(var(--top) + 48px);background:linear-gradient(0deg,#071211 1%,transparent 39%),linear-gradient(90deg,#04110fcc 2%,transparent 72%)}
+header{height:52px;letter-spacing:4px;font-size:15px}.brand{width:23px;height:29px}.open span{display:none}.open{font-size:10px;letter-spacing:0;padding:5px 7px}
+aside{display:contents}.title{order:1}.title small{display:none}h1{font-size:25px}
+section{display:contents}.speech{order:2;margin-top:auto;height:calc(var(--top) - 91px);display:flex;justify-content:center;flex-direction:column;background:none;border:0;padding:0 0 4px 0}.speech small{font-size:11px;max-width:52%}.speech p{font-size:14px;max-width:56%;line-height:1.5}
+article{order:3;padding:13px 16px}.name h2{font-size:21px}.name small{font-size:11px}.vitals{margin:7px 0;padding:5px 0;font-size:13px}.enter{min-height:42px;font-size:16px}
+.tools{order:4;margin:12px 0 3px}nav{order:5}#list{order:6;gap:4px;margin-top:7px}#pager{order:7;margin:0}footer{order:8;padding:0;font-size:12px}
+.entry{padding:5px 10px;gap:9px}.entry strong{font-size:15px}.entry small{display:inline;margin-left:9px}.initial{height:34px;width:30px;font-size:16px}
+.new,input{height:41px}.new{padding:0 10px;font-size:14px}nav button{font-size:13px}sup{margin-left:2px}
+}
+@media(max-width:800px) and (max-height:730px){body{--top:159px}header{height:42px}.speech{height:82px}.speech small{display:block}.speech p{margin:0}.tools{margin-top:7px}.vitals{margin:5px 0;padding:3px 0}article{padding:10px 14px}nav button{min-height:35px}.entry{padding:3px 9px}}
+ .wall:after{content:"";position:absolute;inset:0;background:inherit}.wall{isolation:isolate}.wall img{width:100%;height:100%;object-fit:cover;object-position:56% 8%}
+dialog{overflow-wrap:anywhere}dialog input,textarea{color:#fff;background:#061412;border:1px solid var(--line);padding:7px;width:100%;font:16px sans-serif}dialog button{color:var(--g)}.fields{display:flex;gap:6px;margin:12px 0}.fields label{flex:1;min-width:0}dialog summary{cursor:pointer;color:var(--g)}dialog details{margin:12px 0}#msg{color:#ffcc91}dialog .enter{margin-top:8px}
+@media(max-width:800px){.wall img{object-position:40% 0}.speech p{max-width:65%;text-shadow:1px 1px 4px #000,0 0 8px #000}.speech small{max-width:70%}.speech{margin-top:0}main{justify-content:space-between}.open{font-size:10px}}
+#list{max-height:max(145px,calc(100dvh - 385px));overflow-y:auto;scrollbar-color:#a98a56 #071211;scrollbar-width:thin;grid-auto-rows:max-content}
+@media(max-width:800px){#list{max-height:max(100px,calc(100dvh - var(--top) - 460px))}}
+</style><link rel="stylesheet" href="room.css"><body><div class="wall"><div class="bleed"></div><img id="npc" fetchpriority="high"><img id="sip" alt="" fetchpriority="low"><img class="guard" id="shot" alt=""><img id="offer" alt=""><img id="turn" alt=""><img id="petCat" alt=""></div><main><header><div class="line"><svg class="brand" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 1 44 12 40 33 24 47 8 33 4 12Z M8 13 24 5 40 13 36 31 24 42 12 31Z M10 14H19L24 30 29 14H38 M13 14 24 37 35 14 M24 8V23 M20 13H28"/></svg>VELENKA</div><div id="motto"></div></header>
+<div id="stage">
+<div class="story"><div id="kicker"></div><h1 id="place"></h1>
+<div class="speech"><button id="bill" onclick="$('billArt').src='receipt.webp';$('receipt').showModal()">查看收據 ↗</button><small></small><p></p></div>
+</div><div id="strip"><div class="railhead"><span>市民卷宗</span><button aria-label="上一份卷宗" onclick="slide(-1)">‹</button><button id="play" onclick="togglePlay()"></button><button aria-label="下一份卷宗" onclick="slide(1)">›</button></div><div id="recent" aria-label="角色卷宗"></div></div>
+<div class="buttons"><button onclick="roster()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg> 選擇角色</button><button onclick="create()">＋ 建立角色</button></div>
+</div><div id="scenes" aria-label="切換系列"></div></main>
+<dialog id="receipt" aria-label="營救收據" onclick="this.close()"><img id="billArt" alt="收據　2級營救 xxxxx　緊急行動 xxxxx　政府資助 xxxxx　餘額 xxxxxx"><button>關閉 ×</button></dialog><dialog id="roster" aria-label="角色名單"><aside><div class="title"><svg class="archiveSeal" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 1 44 12 40 33 24 47 8 33 4 12Z M8 13 24 5 40 13 36 31 24 42 12 31Z M10 14H19L24 30 29 14H38 M13 14 24 37 35 14 M24 8V23 M20 13H28"/></svg><h2>身份借閱冊</h2><small>夜間查驗</small><button aria-label="關閉名單" onclick="closeRoster()">✕</button></div>
+<div class="tools"><label class="search"><svg width="19" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type=search id=q placeholder="搜尋角色名或帳號" aria-label="搜尋角色名或帳號"></label><button class=new onclick="closeRoster();create()">＋ 建立角色</button></div>
+<nav id=tabs></nav><div id=list></div><div id=pager class=line></div><div class="notice"><b>夜班備註</b>已故市民如親身到場，請照常辦理。</div></aside>
+</dialog><dialog id=pass aria-label="公民證"><article id=card></article><div class=actions><button autofocus onclick="$('pass').close()">取消</button><button class=enter onclick="enterCitizen()">進入角色卡 →</button></div></dialog><dialog id=modal><h2 id=heading></h2><p id=desc></p><button class=enter onclick="this.parentElement.close()">返回大堂</button></dialog>
+<div id=build hidden><button onclick="closeBuild()">←　返回大堂</button><iframe title="人生序章"></iframe></div>
+<script>
+const $=x=>document.getElementById(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const cast=[
+['學院秘書小姐','','啊，係你哋呀。','自己睇啦，我好多嘢忙。'],
+['邊防軍中尉','薇拉・沃爾科娃','太好啦，今個月新兵','終於多過陣亡人數！'],
+['黑貓偵探社社長','佐藤老先生','個個入職都要影一張，','總要有人記得你哋。'],
+['民間執法隊隊長','韓道允','等埋嗰兩母女上車先收隊。','過咗十二點，記得收通宵附加費。'],
+['伯爵夫人','伊蓮娜・貝爾蒙','你同你哥哥感情真好，','難怪你仲係次子。']]
+const duty={'全部':Math.floor(Math.random()*5),'學生':0,'靈探':2,'執法隊':3,'邊防軍':1,'貴族':4}
+let current=-1
+const banter=[
+[['你哋可唔可以聽日先闖禍？','我就嚟放工。'],['校長話每個學生都有無限可能。','賠償方面都係。']],
+[['呢度冇地震㗎，','震緊嘅係你。']],
+[['新人入職，','通常都捱唔到半年……']],
+[['正義當然唔會遲到，','前提係有足夠經費。'],['保障瓦倫卡穩定係你嘅職責，','保障公司盈利係我嘅職責。']],
+[['呢杯酒無毒，','你果杯我就唔知啦~'],['你父親最近身體好嗎？','希望唔會影響你嘅前途。']]]
+const lines=[0,0,0,0,0]
+function speak(){
+ const line=lines[scene]++%(1+banter[scene].length)
+ const [a,b]=[cast[scene].slice(2),...banter[scene]][line]
+ document.querySelector('.speech p').innerHTML='「'+a+'<br>　'+b+'」'
+}
+let dialogueTimer
+function restartDialogue(){clearInterval(dialogueTimer);dialogueTimer=setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&$('build').hidden)speak()},scene===2?9000:14500)}
+function staff(){
+ const i=scene;if(i===current)return
+ current=i
+ $("sip").getAnimations().forEach(anim=>anim.cancel())
+ if(i===0||i===2)lines[i]=0
+ restartDialogue()
+ if(i===0&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!$("petCat").hasAttribute("src"))$("petCat").src="pet-cat.webp"
+ document.body.classList.remove('presenting')
+ if(i===3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const hand=$('offer'),coat=new Image()
+  coat.src='coat.webp';hand.src='hand.webp'
+  Promise.all([coat.decode(),hand.decode()]).then(()=>{
+   if(scene===3){$('npc').src=coat.src;document.body.classList.add('presenting')}
+  }).catch(()=>{})
+ }
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){if(i===1)$("shot").src="shot.webp";if(i===4)$("sip").src="sip.webp"}
+ if(i===2&&!$("turn").hasAttribute("src")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)$("turn").src="turn.webp"
+ const [role,who,a,b]=cast[i]
+ document.querySelector(".bleed").style.backgroundImage="url("+i+".webp)"
+ $('npc').src=i+'.webp';document.body.dataset.scene=i;$('npc').animate([{opacity:.35},{opacity:1}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:450});$('npc').alt=role+(who?' · '+who:'')+(i===0?' 與灰白貓':'')
+ document.querySelector('.speech small').textContent=role+(who?'　／　'+who:'')
+ speak()
+}
+const rows=[['Alex','亞歷斯'],['Amy','涅墨西斯','學生','術士學生 · 香戶 · 舊城區',['6/8','0/5','5/5']],['Bobby','林超英'],['Don','史用'],['Eva','葡撻'],['FF','戴樹雄'],['Gary','波比・馮-Bobby']].map(([id,name,cat='未分類',line='尚未歸入系列',stats])=>({id,name,cat,line,stats}))
+const key='velenka.lobby.v3'
+rows.forEach(r=>r.sample=true)
+let saved
+try{saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)rows.splice(0,rows.length,...saved.rows)}catch{}
+if(!rows.some(r=>r.id==='Lucien'))rows.push({id:'Lucien',name:'路西恩',cat:'貴族',face:7,line:'貝爾蒙家次子 · 貴族 · 普通人',sample:true,notes:'遺囑上，你繼承了整座宅邸。條件是長兄必須親自簽名。他下葬三年了。'})
+function save(){try{localStorage.setItem(key,JSON.stringify({rows,last:active?.id}));return true}catch{alert('無法儲存，請檢查瀏覽器的儲存空間。');return false}}
+let active=rows.find(r=>r.id===saved?.last)||rows[1]||rows[0],group=location.hash==='#academy'?'學生':'全部',page=0
+const cats=['全部','學生','靈探','執法隊','邊防軍','貴族']
+const worlds=[
+['academy','術士學院','ACADEMY','學生'],
+['border','邊防軍','BORDER GUARD','邊防軍'],
+['agency','黑貓偵探社','INVESTIGATORS','靈探'],
+['justice','民間執法專員','ENFORCEMENT','執法隊'],['noble','貴族晚宴','NOBILITY','貴族']]
+let scene=worlds.findIndex(x=>x[0]===location.hash.slice(1))
+if(scene<0)scene=duty[active?.cat]??0
+function visit(i){
+ scene=i;history.replaceState(null,'','#'+worlds[i][0]);update()
+}
+function roster(){
+ reset();$('roster').showModal();if(matchMedia('(pointer:fine)').matches)$('q').focus()
+}
+function closeRoster(){$('roster').close()}
+$('roster').onclick=e=>{if(e.target===$('roster'))closeRoster()}
+const mottos=[
+ ['掌握超越凡人的力量，','你會成為怎樣的人？'],
+ ['繁榮是建立在犧牲之上，','字面意思。'],
+ ['很多事情，','不應該被一般人理解。'],
+ ['正義不會遲到，','因為正義是外包的。'],
+ ['血統決定你的座位，','手腕決定誰能坐到最後。']
+]
+function lobby(){
+ $('motto').textContent=mottos[scene].join('\n')
+ const w=worlds[scene]
+ $('kicker').textContent=w[2]
+ $('place').textContent=w[1]
+ $('scenes').innerHTML=[0,2,3,1,4].map((i,k)=>`<button aria-pressed="${scene===i}" onclick="visit(${i})" style="--art:url(t${i}.webp)"><b>${['學院','邊防軍','靈探','執法專員','貴族'][i]}</b></button>`).join('')
+ renderFiles()
+}
+function face(r){
+ const idx=['Alex','Amy','Bobby','Don','Eva','FF','Gary'].indexOf(r.id)
+ const n=Number.isInteger(r.face)&&r.face>=0&&r.face<9?r.face:idx>=0?idx:(Number(String(r.id).replace(/\D/g,''))||0)%9
+ return '<span aria-hidden="true" class="photo" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></span>'
+}
+let lastRail='',hold=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function renderFiles(){
+ const rail=$('recent'),ordered=[...rows].sort((a,b)=>rank(a)-rank(b))
+ function rank(r){return r===active&&r.cat===worlds[scene][3]?0:r.cat===worlds[scene][3]?1:r===active?2:r.sample?4:3}
+ const key=JSON.stringify(ordered.map(r=>[r.id,r.face]))
+ if(lastRail===key)return
+ lastRail=key
+ rail.innerHTML=ordered.map(r=>`<button class="file" onclick="identify(${rows.indexOf(r)})" aria-haspopup="dialog"><em>V · ${String(rows.indexOf(r)+1).padStart(3,'0')}</em>${face(r)}<strong>${esc(r.name)}</strong><small>${esc(r.cat==='未分類'?r.id:r.cat)}</small></button>`).join('')
+ for(const edge of [0,1]){
+ const copies=Array.from(rail.children).slice(0,ordered.length).map(node=>{
+ const copy=node.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');return copy})
+ if(edge)rail.append(...copies);else rail.prepend(...copies)
+ }
+ rail.scrollLeft=period()
+ drift=0
+ hold=Date.now()+900
+}
+let drift=0,stamp=0,dragging=false
+const reel=$('recent')
+function period(){return reel.children[rows.length].offsetLeft-reel.firstElementChild.offsetLeft}
+function recycle(){
+ if(!rows.length||dragging||reel.matches(':has(:focus-visible)'))return
+ const w=period(),x=reel.scrollLeft
+ if(!w)return
+ if(x<w*.5)reel.scrollLeft=x+w
+ else if(x>w*1.5)reel.scrollLeft=x-w
+}
+function slide(dir){
+ hold=Date.now()+4500
+ recycle()
+ const step=period()/rows.length
+ reel.scrollTo({left:(Math.round(reel.scrollLeft/step)+dir)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+function togglePlay(){paused=!paused;$('play').textContent=paused?'▶':'Ⅱ';$('play').ariaLabel=paused?'播放卷宗':'暫停卷宗'}
+paused=!paused;togglePlay()
+reel.onpointerdown=()=>{dragging=true;hold=Date.now()+4500}
+for(const k of ['pointerup','pointercancel'])window.addEventListener(k,()=>{dragging=false})
+reel.onwheel=()=>hold=Date.now()+4000
+reel.addEventListener('scrollend',recycle)
+function roll(t){
+ requestAnimationFrame(roll)
+ const dt=Math.min(60,t-stamp);stamp=t
+ if(paused||dragging||document.hidden||Date.now()<hold||!$('build').hidden||document.querySelector('dialog[open]')||(matchMedia('(hover:hover)').matches&&reel.matches(':hover'))||reel.matches(':has(:focus-visible)'))return
+ drift+=dt*.024
+ if(drift>=1){reel.scrollLeft+=Math.floor(drift);drift%=1;recycle()}
+}
+requestAnimationFrame(roll)
+let lastListKey;function update(){
+ const size=20
+ const term=$('q').value.trim().toLowerCase(),pool=c=>rows.filter(r=>c==='全部'||r.cat===c),all=pool(group).filter(r=>(r.name+' '+r.id).toLowerCase().includes(term))
+ staff();lobby()
+ const pages=Math.ceil(all.length/size);page=Math.max(0,Math.min(page,pages-1))
+ $('roster').querySelector('.title small').dataset.folio='VKA – '+String(page+1).padStart(2,'0')
+ const listKey=JSON.stringify([page,term,group,rows.length])
+ if(listKey!==lastListKey){$('list').scrollTop=0;lastListKey=listKey}
+ $('tabs').innerHTML=cats.map(c=>`<button aria-pressed="${group===c}" onclick="group='${c}';page=0;if(group!=='全部')visit(duty[group]);else update()">${c}<sup>${pool(c).length}</sup></button>`).join('')
+ $('list').innerHTML=all.slice(page*size,page*size+size).map((r,i)=>`<button class="entry" data-number="${String(rows.indexOf(r)+1).padStart(3,'0')}" aria-haspopup="dialog" onclick="identify(${rows.indexOf(r)})">${face(r)}<span><strong>${esc(r.name)}</strong><small>${esc(r.id)}</small></span><span class="category ${r.cat==="未分類"?"plain":""}">${r.cat==="未分類"?"待歸檔":esc(r.cat)}</span><span class="arrow">›</span></button>`).join('')
+ $('pager').innerHTML=pages>1?`<button aria-label="上一頁" onclick="page--;update()" ${!page?'disabled':''}>‹</button>第 ${page+1} / ${pages} 頁　·　共 ${all.length} 份<button aria-label="下一頁" onclick="page++;update()" ${page===pages-1?'disabled':''}>›</button>`:''
+ if(!pages)$('list').innerHTML='<div class=empty>查無相符卷宗<br><button onclick="reset()">查看全部角色</button></div>'
+ if(pages===1)$('pager').textContent='共 '+all.length+' 份卷宗　·　點選姓名查驗公民證'
+}
+let pending
+function identify(i){
+ pending=rows[i]
+ const r=pending
+ $('card').innerHTML=`<div class=civ>${document.querySelector('header svg').outerHTML}<div>瓦倫卡城公民證<small>VELENKA · CITIZEN ID</small></div><span class=stamp>${esc(r.cat)}</span></div>
+ <div class=name>${face(r)}<h2>${esc(r.name)}</h2><small>ID / ${esc(r.id)}</small></div><div class=meta>${esc(r.line)}</div>
+ <div class=vitals>${['HP','壓力','能量'].map((x,k)=>'<span>'+x+'　<b>'+esc(r.stats?.[k]||'—')+'</b></span>').join('')}</div>`
+ $('pass').showModal()
+}
+$('pass').onclick=e=>{if(e.target===$('pass'))$('pass').close()}
+function enterCitizen(){active=pending;save();$('pass').close();closeRoster();visit(duty[active.cat]??scene);openFile()}
+function reset(){group='全部';page=0;$('q').value='';update()}
+function modal(title,txt){$('heading').textContent=title;$('desc').textContent=txt;$('modal').showModal()}
+function show(title,body){
+ $('modal').innerHTML='<h2>'+esc(title)+'</h2>'+body+'<div id=msg role=status></div><button class=enter onclick="modal.close()">返回大堂</button>'
+ $('modal').lastElementChild.onclick=()=>$('modal').close()
+ $('modal').showModal();$('modal').scrollTop=0
+}
+function setFace(n){
+ active.face=n;$('portrait').innerHTML=face(active)+' 更換頭像';$('chooseFace').hidden=true;update();save()
+}
+function openFile(){
+ const r=active,j=r.json
+ show(r.name,'<p>'+esc(r.line)+(r.sample?'　·　示範角色':'')+'</p>'+
+ (j?'<p>'+esc([j.series,j.age&&j.age+' 歲',j.gender,j.profession,...(Array.isArray(j.selectedTraits)?j.selectedTraits:[])].filter(Boolean).join(' · '))+'</p><p>'+esc(Object.entries(j.attributes).map(x=>x.join(' ')).join('　'))+'</p>'+(j.professionAbility?'<p>'+esc(j.professionAbility.name)+'　'+esc(j.professionAbility.description)+'</p>':'')+'<details><summary>角色背景</summary><p>'+esc(j.story||'尚無記錄')+'</p></details>':'')+
+ '<div class=fields>'+['HP','壓力','能量'].map((x,i)=>'<label>'+x+'<input id=v'+i+' maxlength=12 placeholder="目前/上限"></label>').join('')+'</div><label>任務筆記<textarea id=notes rows=3></textarea></label><button class=enter id=write>儲存狀態</button>')
+ for(let i=0;i<3;i++)$('v'+i).value=r.stats?.[i]||''
+ $('notes').value=r.notes||''
+ $('modal').querySelector('h2').insertAdjacentHTML('beforebegin','<button id="portrait" aria-label="更換頭像">'+face(r)+' 更換頭像</button><div id="chooseFace" hidden></div>')
+ $('portrait').onclick=()=>{
+ const box=$('chooseFace');box.hidden=!box.hidden
+ box.innerHTML=Array.from({length:9},(_,n)=>'<button aria-label="頭像 '+(n+1)+'" onclick="setFace('+n+')">'+face({face:n})+'</button>').join('')
+ }
+ function commit(){
+ const v=[0,1,2].map(i=>$('v'+i).value.trim())
+ if(v.some(x=>x&&!/^\d+(\/\d+)?$/.test(x))){$('msg').textContent='請輸入數字或目前值／上限，例如 6/8。';return false}
+ r.stats=v;r.notes=$('notes').value;update();$('msg').textContent=save()?'已儲存在此瀏覽器。':'尚未寫入本機。';return true
+ }
+ $('write').onclick=commit
+}
+const frame=document.querySelector('iframe')
+function create(){
+ $('build').hidden=false
+ if(frame.srcdoc||frame.dataset.loading)return
+ frame.dataset.loading='1'
+ fetch('builder.html').then(r=>{if(!r.ok)throw Error();return r.text()}).then(html=>frame.srcdoc=html).catch(()=>{closeBuild();alert('未能載入建角頁，請再試。')}).finally(()=>delete frame.dataset.loading)
+}
+function closeBuild(){$('build').hidden=true}
+function addLocal(j){
+ let cat=cats.slice(1).find(c=>j.series.includes(c))||(j.series.includes('學院')?'學生':j.series.includes('執法')?'執法隊':'未分類')
+ active={name:j.name,id:'V'+(1001+rows.length),cat,line:[j.kind,j.origin,j.school&&j.school+'系'].filter(Boolean).join(' · '),json:j};active.face=j.lobbyFace;active.stats=j.lobbyStats||[];active.notes=j.lobbyNotes||"";rows.unshift(active);save();closeBuild();frame.removeAttribute('srcdoc');reset();visit(duty[active.cat]??scene);identify(0)
+}
+$('q').oninput=()=>{page=0;update()};window.onhashchange=()=>{const i=worlds.findIndex(w=>w[0]===location.hash.slice(1));if(i>=0){scene=i;update()}};update()
+{
+ const lobby=document.querySelector('main'),stage=document.querySelector('#stage')
+ function fitLobby(){
+   lobby.style.zoom=''
+   lobby.style.height=''
+   document.body.classList.remove('tight')
+   const height=lobby.clientHeight
+   if(lobby.scrollHeight>height+1) document.body.classList.add('tight')
+   for(let i=0;i<4 && lobby.scrollHeight>lobby.clientHeight+1;i++){
+     const scale=(Number(lobby.style.zoom)||1)*(lobby.clientHeight-3)/lobby.scrollHeight
+     lobby.style.zoom=scale
+     lobby.style.height=height/scale+'px'
+   }
+   document.body.style.setProperty('--art-height',Math.max(0,stage.getBoundingClientRect().top-4)+'px')
+ }
+ let pending
+ function scheduleFit(){cancelAnimationFrame(pending);pending=requestAnimationFrame(fitLobby)}
+ window.addEventListener('resize',scheduleFit)
+ document.fonts.ready.then(scheduleFit)
+ new MutationObserver(scheduleFit).observe(lobby,{childList:true,subtree:true,characterData:true})
+ fitLobby()
+}
+</script></body></html>
