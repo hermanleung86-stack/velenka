@@ -3,10 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
 import { toast } from "sonner";
 import {
+  DRESS_NONE,
   DRESS_OPTIONS,
   DRESS_PARTS,
   dressName,
   emptyPick,
+  isDressNone,
   type DressPartId,
   type DressPick,
 } from "@/lib/sheet/dressing-catalog";
@@ -46,13 +48,21 @@ export function DressingRoom({ id, onClose }: { id: string; onClose: () => void 
   const empty = Math.max(0, 5 - slots.length);
 
   function choose(part: DressPartId, name: string) {
-    setPick((current) => ({ ...current, [part]: name }));
+    setPick((current) => ({ ...current, [part]: current[part] === name && name !== DRESS_NONE ? DRESS_NONE : name }));
+  }
+
+  function clearPart(part: DressPartId) {
+    setPick((current) => ({ ...current, [part]: DRESS_NONE }));
+  }
+
+  function clearSet() {
+    setPick(emptyPick());
   }
 
   async function wear(lookId: string) {
     try {
       await wearDressingLookFn({ data: { id, lookId, clerkPin: isAdminUnlocked() ? ADMIN_PIN : "" } });
-      window.location.href = `/card.html?v=52&id=${encodeURIComponent(id)}`;
+      window.location.href = `/card.html?v=66&id=${encodeURIComponent(id)}`;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "換不回去");
     }
@@ -64,7 +74,7 @@ export function DressingRoom({ id, onClose }: { id: string; onClose: () => void 
     try {
       const started = await startDressingJobFn({ data: { id, pick, clerkPin: isAdminUnlocked() ? ADMIN_PIN : "" } });
       void queryClient.invalidateQueries({ queryKey: ["dressing-looks", id] });
-      window.location.href = `/card.html?v=52&id=${encodeURIComponent(id)}&dressJob=${encodeURIComponent(started.jobId)}`;
+      window.location.href = `/card.html?v=66&id=${encodeURIComponent(id)}&dressJob=${encodeURIComponent(started.jobId)}`;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "沒有開始生成");
       setSending(false);
@@ -124,15 +134,16 @@ export function DressingRoom({ id, onClose }: { id: string; onClose: () => void 
                   <div className="mt-2 grid grid-cols-4 gap-2">
                     {DRESS_OPTIONS[part.id].map((name) => {
                       const on = pick[part.id] === name;
+                      const none = isDressNone(name);
                       return (
                         <button
                           key={name}
                           type="button"
                           onClick={() => choose(part.id, name)}
-                          className={on ? "rounded-[var(--radius-sm)] bg-fg p-2 text-bg" : "rounded-[var(--radius-sm)] bg-elevated p-2"}
+                          className={on ? "rounded-[var(--radius-sm)] bg-fg p-2 text-bg" : none ? "rounded-[var(--radius-sm)] border border-dashed border-border p-2 text-muted" : "rounded-[var(--radius-sm)] bg-elevated p-2"}
                         >
                           <span className="mx-auto grid size-12 place-items-center">
-                            <PartMark part={part.id} />
+                            {none ? <span className="text-lg">—</span> : <PartMark part={part.id} />}
                           </span>
                           <span className="mt-1 block truncate text-[11px]">{name}</span>
                         </button>
@@ -144,28 +155,42 @@ export function DressingRoom({ id, onClose }: { id: string; onClose: () => void 
             </div>
             <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg/95 px-2 py-2 backdrop-blur">
               <div className="flex gap-1 overflow-x-auto">
-                {DRESS_PARTS.map((part) => (
-                  <button
-                    key={part.id}
-                    type="button"
-                    onClick={() => document.getElementById(`dress-row-${part.id}`)?.scrollIntoView({ block: "nearest" })}
-                    className="w-16 shrink-0 text-center"
-                  >
-                    <span className="mx-auto grid size-10 place-items-center rounded-[var(--radius-sm)] bg-elevated">
-                      <PartMark part={part.id} />
-                    </span>
-                    <span className="mt-0.5 block text-[10px] text-muted">{part.label}</span>
-                    <span className="block truncate text-[10px]">{pick[part.id]}</span>
-                  </button>
-                ))}
+                {DRESS_PARTS.map((part) => {
+                  const none = isDressNone(pick[part.id]);
+                  return (
+                    <div key={part.id} className="relative w-16 shrink-0 text-center">
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById(`dress-row-${part.id}`)?.scrollIntoView({ block: "nearest" })}
+                        className="w-full"
+                      >
+                        <span className="mx-auto grid size-10 place-items-center rounded-[var(--radius-sm)] bg-elevated">
+                          <PartMark part={part.id} />
+                        </span>
+                        <span className="mt-0.5 block text-[10px] text-muted">{part.label}</span>
+                        <span className={"block truncate text-[10px]" + (none ? " text-muted" : "")}>{pick[part.id]}</span>
+                      </button>
+                      {none ? null : (
+                        <button
+                          type="button"
+                          aria-label={`取消${part.label}`}
+                          onClick={() => clearPart(part.id)}
+                          className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-fg text-[10px] leading-none text-bg"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
                 <button
                   type="button"
-                  onClick={() => document.getElementById("dress-row-top")?.scrollIntoView({ block: "nearest" })}
+                  onClick={clearSet}
                   className="w-16 shrink-0 text-center"
                 >
                   <span className="mx-auto grid size-10 place-items-center rounded-[var(--radius-sm)] bg-elevated text-[10px]">套</span>
                   <span className="mt-0.5 block text-[10px] text-muted">套裝</span>
-                  <span className="block truncate text-[10px]">{dressName(pick)}</span>
+                  <span className={"block truncate text-[10px]" + (isDressNone(dressName(pick)) ? " text-muted" : "")}>{isDressNone(dressName(pick)) ? "不選" : dressName(pick)}</span>
                 </button>
               </div>
               <button type="button" disabled={sending} onClick={() => void confirm()} className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg disabled:opacity-50">

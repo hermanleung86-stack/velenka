@@ -7,6 +7,7 @@ import { readHpMigration } from "./hp-rules.ts";
 import { cashBalance } from "./cash.ts";
 import { readGearLoadout, starterGear } from "./gear.ts";
 import { clearAllBreaks, normalizeStressBreaks, rollStressBreak } from "./stress-break.ts";
+import { toPhysique } from "./physique.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
 import type { Character, Resource, RosterEntry } from "./types.ts";
 import { TRAIT_TONES } from "./types.ts";
@@ -673,6 +674,7 @@ export function ensureCharacter(character): Character {
 		...c,
 		tabId: c.tabId || "",
 		name: c.name || "",
+		physique: c.physique ? toPhysique(String(c.physique), c.gender, c.height) : "",
 		hp: clampResource({
 			...emptyResource("生命"),
 			...c.hp ?? {}

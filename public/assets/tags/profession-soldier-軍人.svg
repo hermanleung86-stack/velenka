@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：系列・軍人（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="系列・軍人圓章">
+<title>系列・軍人</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path d="M-21,-1 C-22,-14 -14,-21 0,-21 C14,-21 22,-14 21,-1 Z"/><polygon class="brass" points="0,-18 2.1,-13 7.6,-12.8 3.3,-9.5 4.9,-4.4 0,-7.5 -4.9,-4.4 -3.3,-9.5 -7.6,-12.8 -2.1,-13"/><rect class="brass" x="-21" y="-1" width="42" height="7"/><circle class="cut" cx="-16" cy="2.5" r="1.8"/><circle class="cut" cx="16" cy="2.5" r="1.8"/><path d="M-26,11 Q0,20 26,11 L21,6 H-21 Z"/></g></svg>

@@ -89,7 +89,8 @@ import { maybeDailyBackup } from "./backup.ts";
 import { needsCoreRebuild } from "./core-rebuild.ts";
 import { downtimeOf } from "./upgrade.ts";
 import { withCutouts } from "./cutout.ts";
-import { saveCutoutToDb, listCutoutMeta, saveOriginalToDb } from "./portrait-db.ts";
+import { saveCutoutToDb, saveOriginalToDb } from "./portrait-db.ts";
+import { cardZoomUrl } from "./close-url.server.ts";
 import { characterCutoutPath, portraitFileKey } from "./portrait-url.ts";
 import { readStressBase, spiritAttribute, stressMaxBonus, writeStressBase } from "./session-boost.ts";
 import {
@@ -755,20 +756,11 @@ export const loadRoster = createServerFn({ method: "GET" }).handler(
   async (): Promise<RosterEntry[]> => {
     await loadHubSnapshot();
     const buried = new Set((await listGraveIds()).map((id) => id.trim().toLowerCase()));
-    const zoomAt = new Map<string, number>();
-    try {
-      for (const row of await listCutoutMeta()) {
-        if (row.kind === "zoom" && row.updatedAt) zoomAt.set(row.tabId, row.updatedAt);
-      }
-    } catch {
-      /* roster still loads with the stored portrait */
-    }
     return listHubCharacters()
       .filter((character) => !buried.has(character.tabId.trim().toLowerCase()))
       .map((character) => {
       const entry = toRosterEntry({ ...character, tabId: character.tabId });
-      const stamp = zoomAt.get(portraitFileKey(character.tabId));
-      if (stamp) entry.portrait = characterCutoutPath(character.tabId, "zoom", String(stamp));
+      entry.portrait = cardZoomUrl(character.tabId);
       return entry;
     });
   },

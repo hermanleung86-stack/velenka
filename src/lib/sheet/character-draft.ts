@@ -1,4 +1,5 @@
 import type { SheetUpdate } from "./write.ts";
+import { toPhysique } from "./physique.ts";
 
 export type CharacterDraft = {
   sheetName: string;
@@ -194,7 +195,7 @@ function applySlot(draft: CharacterDraft, index: number, value: string) {
   if (!text || /^(階層|出身|身高|體型|体型|性格|名字|姓名|性別|性别)$/.test(text)) return;
   if (index === 1) draft.origin = nearestOrigin(text);
   else if (index === 2) draft.height = /^\d+(?:\.\d+)?$/.test(text) ? `${text}cm` : text;
-  else if (index === 3) draft.physique = text;
+  else if (index === 3) draft.physique = toPhysique(text);
   else if (index === 4) draft.traits = listItems(text).slice(0, 4);
   else if (index === 5) draft.alignment = text;
   else if (index === 6) draft.legality = text;
@@ -260,7 +261,7 @@ function readPiece(draft: CharacterDraft, text: string) {
     const key = rankKey(label.replace(/（.*?）|\(.*?\)/g, "").replace(/\s+/g, ""));
     if (/階層|出身/.test(key)) draft.origin = nearestOrigin(value) || draft.origin;
     else if (/身高/.test(key)) draft.height = value;
-    else if (/體型|体型/.test(key)) draft.physique = value;
+    else if (/體型|体型|體格|體重/.test(key)) draft.physique = toPhysique(value, draft.gender, draft.height);
     else if (/性格/.test(key)) draft.traits = listItems(value).slice(0, 4);
     else if (/名字|姓名/.test(key)) draft.name = value;
     else if (/性別|性别/.test(key)) draft.gender = value;

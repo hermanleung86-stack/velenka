@@ -77,7 +77,7 @@ function roleBlob(entry: RosterEntry) {
 
 function matchesRole(entry: RosterEntry, view: RosterView) {
   const blob = roleBlob(entry);
-  if (view === "student") return /學生/.test(blob);
+  if (view === "student") return /學生|術士學院/.test(blob);
   if (view === "detective") return /靈探|偵探/.test(blob);
   if (view === "enforcer") return /執法/.test(blob);
   if (view === "border") return /邊防|小隊長/.test(blob);
@@ -131,7 +131,8 @@ function Home() {
       try { sessionStorage.setItem("velenka-roster", JSON.stringify(rows)); } catch { /* private mode */ }
       return rows;
     },
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchOnMount: "always",
     refetchOnWindowFocus: false,
   });
   const account = useQuery({
@@ -159,10 +160,9 @@ function Home() {
   }, [queryClient]);
 
   useEffect(() => {
-    if (!create || isPending || !user) return;
-    setCreating(true);
-    void navigate({ to: "/roster", search: {}, replace: true });
-  }, [create, isPending, navigate, user]);
+    if (!create) return;
+    window.location.href = "/builder.html?v=67";
+  }, [create]);
 
   useEffect(() => {
     setClerk(isAdminUnlocked());
@@ -186,7 +186,7 @@ function Home() {
     if (place.startsWith("/c/") && window.location.pathname === "/") {
       const id = decodeURIComponent(place.slice(3));
       window.sessionStorage.setItem("velenka-place", "/");
-      if (id) window.location.assign(`/card.html?v=52&id=${encodeURIComponent(id)}`);
+      if (id) window.location.assign(`/card.html?v=66&id=${encodeURIComponent(id)}`);
     }
   }, [navigate]);
 
@@ -277,7 +277,7 @@ function Home() {
   function openFile(tabId: string) {
     const next = tabId.trim();
     if (!next) return;
-    window.location.assign(`/card.html?v=52&id=${encodeURIComponent(next)}`);
+    window.location.assign(`/card.html?v=66&id=${encodeURIComponent(next)}`);
   }
 
   function tapCat() {
@@ -432,12 +432,7 @@ function Home() {
           <button
             type="button"
             onClick={() => {
-              if (!user) {
-                toast.error("登入後才能創建角色");
-                void navigate({ to: "/lobby", search: { create: true } });
-                return;
-              }
-              setCreating(true);
+              window.location.href = "/builder.html?v=67";
             }}
             className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg font-serif text-base text-bg"
           >
@@ -462,8 +457,12 @@ function Home() {
                         <span className="h-12 w-9 shrink-0 rounded-[var(--radius-sm)] bg-elevated" />
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-serif text-sm leading-tight">{group.label}</span>
-                        <span className="block truncate text-xs text-muted">{face.name}</span>
+                        <span className="block truncate font-serif text-sm leading-tight">
+                          {group.entries.length === 1 ? group.entries[0]?.name || group.label : group.label}
+                        </span>
+                        <span className="block truncate text-xs text-muted">
+                          {group.entries.length === 1 ? group.entries[0]?.id : face.name}
+                        </span>
                       </span>
                       <ChevronDown className={cn("size-4 shrink-0 text-muted transition-transform", open && "rotate-180")} />
                     </button>
@@ -553,9 +552,9 @@ function Home() {
       {settings ? <SettingsPanel onClose={() => setSettings(false)} /> : null}
       {upgradeId ? <UpgradeOverlay id={upgradeId} onClose={() => setUpgradeId(null)} /> : null}
       {creating ? createPortal(
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-bg">
-          <div className="mx-auto max-w-lg px-4 pb-20 pt-5">
-            <div className="flex items-start justify-end">
+        <div className="fixed inset-0 z-40 flex flex-col bg-bg">
+          <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-3 sm:px-6">
+            <div className="flex shrink-0 items-center justify-end pt-[max(0.5rem,env(safe-area-inset-top))]">
               <button type="button" onClick={() => setCreating(false)} aria-label="返回" className="flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-elevated hover:text-fg">
                 <X className="size-5" />
               </button>

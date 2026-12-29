@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：階層・富戶（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="階層・富戶圓章">
+<title>階層・富戶</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><polygon points="-7,-11 -12,-22 -3,-17 0,-25 4,-17 12,-22 7,-11"/><path d="M-6,-11 C-18,-3 -22,7 -17,16 C-12,26 12,26 17,16 C22,7 18,-3 6,-11 Z"/><rect class="brass" x="-8" y="-13" width="16" height="4.5" rx="2.2"/><circle class="cut" cx="0" cy="8" r="7.5"/><circle class="brass" cx="0" cy="8" r="4.6"/><rect class="cut" x="-1.6" y="4.8" width="3.2" height="6.4"/></g></svg>

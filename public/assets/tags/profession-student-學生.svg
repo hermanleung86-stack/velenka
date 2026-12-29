@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：系列・學生（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="系列・學生圓章">
+<title>系列・學生</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><polygon points="-27,-8 0,-20 27,-8 0,4"/><path d="M-15,-2 V10 Q0,18 15,10 V-2 Q0,6 -15,-2 Z"/><path class="line" d="M27,-8 V8" stroke-width="2.6"/><circle class="brass" cx="27" cy="12" r="3.2"/><circle class="brass" cx="0" cy="-8" r="2.6"/></g></svg>

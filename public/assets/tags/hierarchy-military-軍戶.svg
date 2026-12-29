@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：階層・軍戶（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="階層・軍戶圓章">
+<title>階層・軍戶</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path d="M0,-25 L20,-18 V3 Q20,17 0,26 Q-20,17 -20,3 V-18 Z"/><path class="cut" d="M0,-18 L13,-13 V2 Q13,12 0,19 Q-13,12 -13,2 V-13 Z"/><polygon class="brass" points="0,-11 2.4,-4.8 9,-4.6 3.8,-0.8 5.6,5.6 0,1.8 -5.6,5.6 -3.8,-0.8 -9,-4.6 -2.4,-4.8"/><circle class="cut" cx="-15" cy="-14" r="1.9"/><circle class="cut" cx="15" cy="-14" r="1.9"/></g></svg>

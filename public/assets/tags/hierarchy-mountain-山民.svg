@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：階層・山民（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="階層・山民圓章">
+<title>階層・山民</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><circle class="brass" cx="-19" cy="-19" r="5.2"/><polygon points="-28,20 -11,-15 5,20"/><polygon points="-7,20 10,-24 28,20"/><polygon class="cut" points="-15,-7 -11,-15 -7,-7 -9.5,-9.5 -11,-6.5 -13,-9.5"/><polygon class="cut" points="3.5,-12.5 10,-24 16.5,-12.5 12.5,-15.5 10,-11.5 7,-15.5"/><rect x="-27" y="20" width="54" height="4" rx="2"/></g></svg>

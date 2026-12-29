@@ -225,7 +225,7 @@ export function enemyFromCharacter(character: Character): Enemy {
   ].filter((a) => nonempty(a.name) || nonempty(a.desc));
 
   const facts: EnemyFact[] = [
-    character.physique && { label: "體型", value: character.physique },
+    character.physique && { label: "體格", value: character.physique },
     character.height && { label: "身高", value: character.height },
     character.age && { label: "年齡", value: character.age },
     character.gender && { label: "性別", value: character.gender },

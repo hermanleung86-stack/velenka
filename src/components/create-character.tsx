@@ -14,7 +14,7 @@ import { claimOwnSheetFn, getAccountFn, nextSheetFn } from "@/lib/sheet/account"
 import { isAdminUnlocked, ADMIN_PIN } from "@/lib/admin-gate";
 import { getRulesFn } from "@/lib/sheet/rules";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { commitCoreRebuildFn } from "@/lib/sheet/core-rebuild-server";
+import { attachCreationPortraitsFn, generateCreationLookFn, reviseCreationSurfaceFn } from "@/lib/sheet/creation-portrait";
 import { REBUILD_STEPS, rebuildBrief } from "@/lib/sheet/core-rebuild";
 import type { Character } from "@/lib/sheet/types";
 
@@ -130,6 +130,9 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
     return initial;
   });
   const [busy, setBusy] = useState(false);
+  const [look, setLook] = useState("");
+  const [surfaceNote, setSurfaceNote] = useState("");
+  const [surfaceUsed, setSurfaceUsed] = useState(false);
   useEffect(() => {
     setClerk(isAdminUnlocked());
   }, []);
@@ -224,8 +227,8 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
         return;
       }
       const cm = heightCm(answers.height ?? "");
-      if (cm == null || cm < 135 || cm > 210) {
-        toast.error("身高要在 135 到 210 厘米之間");
+      if (cm == null || cm < 145 || cm > 185) {
+        toast.error("身高要在 145 到 185 厘米之間");
         return;
       }
       const numberedSheet = await nextSheetFn();
@@ -305,12 +308,63 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
       } catch {
         toast.success(`分頁 ${draft.sheetName} 已建立。主頁名冊稍後會出現。`);
       }
+      if (look) {
+        try {
+          await attachCreationPortraitsFn({ data: { id: draft.sheetName, body: look } });
+        } catch {
+          toast.error("角色已建立，但人物圖沒有存上。");
+        }
+      }
       setAnswers({});
       setAt(0);
       setReview(false);
+      setLook("");
+      setSurfaceNote("");
+      setSurfaceUsed(false);
       onDone?.();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "沒有建立");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function beginLook() {
+    setBusy(true);
+    try {
+      const result = await generateCreationLookFn({
+        data: {
+          gender: answers.gender ?? "",
+          origin: answers.origin ?? "",
+          series: answers.series ?? "",
+          height: answers.height ?? "",
+          physique: answers.physique === "其他" ? (answers.physiqueNote ?? "").trim() : (answers.physique ?? ""),
+          age: answers.age ?? "",
+          kind: isMage(answers) ? "術士" : "普通",
+          school: answers.school ?? "",
+          profession: answers.profession ?? answers.occupation ?? "",
+        },
+      });
+      setLook(result.image);
+      setSurfaceNote("");
+      setSurfaceUsed(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "人物沒有生成");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reviseSurface() {
+    const note = surfaceNote.trim();
+    if (!look || surfaceUsed || !note) return;
+    setBusy(true);
+    try {
+      const result = await reviseCreationSurfaceFn({ data: { image: look, note } });
+      setLook(result.image);
+      setSurfaceUsed(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "沒有改成");
     } finally {
       setBusy(false);
     }
@@ -359,7 +413,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
     step.id === "name"
       ? Boolean((answers.name ?? "").trim())
       : step.id === "height"
-        ? cm != null && cm >= 135 && cm <= 210
+        ? cm != null && cm >= 145 && cm <= 185
         : step.id === "physique"
           ? Boolean(answers.physique) && (answers.physique !== "其他" || Boolean(answers.physiqueNote?.trim()))
           : step.id === "traits"
@@ -395,7 +449,8 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
   const samples = step.id === "bio" ? backgroundSamples(answers.origin ?? "", answers.series ?? "") : [];
 
   return (
-    <div className="mt-2">
+    <div className="flex min-h-0 flex-1 flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="shrink-0">
       <p className="kicker">{rebuild ? "市民檔案更新" : "新市民"}</p>
       <h2 className="mt-1 font-serif text-2xl leading-tight">{rebuild ? "市民檔案更新" : "創建角色"}</h2>
       {rebuild ? (
@@ -421,13 +476,59 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
         <div className="h-full bg-fg" style={{ width: `${((review ? shown.length : index) / shown.length) * 100}%` }} />
       </div>
       <p className="mt-2 text-xs tabular-nums text-subtle">{review ? "確認" : `${index + 1} / ${shown.length}`}</p>
-      {review ? (
-        <>
-          {!rebuild && numbered.data?.sheet ? <p className="mt-3 text-sm text-muted">檔案編號會是 {numbered.data.sheet}，排在你的帳號後面。</p> : null}
-          <Review steps={shown} answers={answers} busy={busy} nextLabel={rebuild ? "確認更新" : "建立角色"} onBack={() => setReview(false)} onNext={() => void create()} />
-        </>
+      </div>
+      {look ? (
+        <article className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            <h3 className="font-serif text-xl leading-tight">人物</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">正常站姿，衣服按階層。看完之後可以改一次，只限五官、髮型、膚色、疤痕。衣服和姿勢不會改。</p>
+            <img src={look} alt="新人物全身" className="mx-auto mt-3 max-h-[52dvh] w-auto max-w-full object-contain" />
+            {surfaceUsed ? (
+              <p className="mt-3 text-sm text-muted">已經改過一次。</p>
+            ) : (
+              <label className="mt-3 block text-xs text-muted">
+                要改的表面特徵
+                <textarea
+                  value={surfaceNote}
+                  onChange={(event) => setSurfaceNote(event.target.value.slice(0, 200))}
+                  rows={3}
+                  placeholder="例如：短黑髮、膚色深一點、左眉有一道疤"
+                  className="mt-1 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 py-2 text-sm text-fg outline-none"
+                />
+              </label>
+            )}
+          </div>
+          <div className="flex shrink-0 gap-2 border-t border-border p-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setLook("");
+                setSurfaceNote("");
+                setSurfaceUsed(false);
+              }}
+              className="h-11 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-40"
+            >
+              返回
+            </button>
+            {surfaceUsed ? null : (
+              <button type="button" disabled={busy || !surfaceNote.trim()} onClick={() => void reviseSurface()} className="h-11 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-40">
+                改一次
+              </button>
+            )}
+            <button type="button" disabled={busy} onClick={() => void create()} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">
+              用這張建立
+            </button>
+          </div>
+        </article>
+      ) : review ? (
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {!rebuild && numbered.data?.sheet ? <p className="text-sm text-muted">檔案編號會是 {numbered.data.sheet}，排在你的帳號後面。</p> : null}
+          <Review steps={shown} answers={answers} busy={busy} nextLabel={rebuild ? "確認更新" : "生成人物"} onBack={() => setReview(false)} onNext={() => void (rebuild ? create() : beginLook())} />
+        </div>
       ) : (
-        <article className="mt-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+        <article className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           {editingCopy ? (
             <CopyFields
               step={step}
@@ -458,9 +559,9 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
                 placeholder="請輸入厘米或幾尺幾"
                 className="h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none"
               />
-              <p className="mt-2 text-xs text-muted">填厘米，或填幾尺幾。5尺3 會變成 177 cm。範圍 135 到 210。</p>
+              <p className="mt-2 text-xs text-muted">填厘米，或填幾尺幾。5尺3 會變成 177 cm。範圍 145 到 185。</p>
               {answers.height ? (
-                <p className={cm != null && cm >= 135 && cm <= 210 ? "mt-1 text-sm" : "mt-1 text-sm text-hp"}>
+                <p className={cm != null && cm >= 145 && cm <= 185 ? "mt-1 text-sm" : "mt-1 text-sm text-hp"}>
                   {cm == null ? "請輸入厘米，或像 5尺3 這樣填" : `${cm} cm`}
                 </p>
               ) : null}
@@ -481,7 +582,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
           ) : step.id === "skill1" || step.id === "weak" ? (
             <div className="mt-4">
               <p className="text-xs text-muted">{step.id === "skill1" ? "請選擇兩個" : "請選擇一個"}</p>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {(step.id === "skill1" ? choices : choices).map((item) => {
                   const on = step.id === "skill1" ? skillPicks.includes(item.label) : value === item.label;
                   return (
@@ -520,8 +621,8 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
               />
             </div>
           ) : step.id === "physique" ? (
-            <div className="mt-4 space-y-2">
-              <p className="text-xs text-muted">請選擇一個</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <p className="text-xs text-muted sm:col-span-2">請選擇一個</p>
               {choices.map((item) => (
                 <ChoiceButton key={item.label} item={item} on={value === item.label} onPick={() => pick(item.label)} />
               ))}
@@ -530,7 +631,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
                   value={answers.physiqueNote ?? ""}
                   onChange={(event) => setAnswers((current) => ({ ...current, physiqueNote: event.target.value }))}
                   placeholder="請輸入體型"
-                  className="h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none"
+                  className="col-span-full h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none"
                 />
               ) : null}
             </div>
@@ -542,15 +643,16 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
               className="mt-4 h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none ring-accent focus:ring-1"
             />
           ) : (
-            <div className="mt-4 space-y-2">
-              <p className="text-xs text-muted">請選擇一個</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <p className="text-xs text-muted sm:col-span-2">請選擇一個</p>
               {choices.map((item) => (
                 <ChoiceButton key={item.label} item={item} on={value === item.label} onPick={() => pick(item.label)} />
               ))}
             </div>
           )}
-          <div className="mt-4 flex gap-2">
-            <button type="button" disabled={index === 0} onClick={() => setAt(Math.max(0, index - 1))} className="h-10 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-40">
+          </div>
+          <div className="flex shrink-0 gap-2 border-t border-border p-3">
+            <button type="button" disabled={index === 0} onClick={() => setAt(Math.max(0, index - 1))} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm disabled:opacity-40">
               上一題
             </button>
             <button
@@ -560,7 +662,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
                 if (index >= shown.length - 1) setReview(true);
                 else setAt(index + 1);
               }}
-              className="h-10 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40"
+              className="h-11 flex-1 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40"
             >
               {index >= shown.length - 1 ? "看一遍" : "下一題"}
             </button>
@@ -715,31 +817,37 @@ function TraitGrid({
   const bad = choices.filter((item) => item.explain.startsWith("負面"));
   const other = choices.find((item) => item.label === "其他");
   return (
-    <div className="mt-4">
-      <div className="grid grid-cols-4 gap-1.5">
-        {good.map((item) => (
-          <TraitChip key={item.label} label={item.label} on={picked.includes(item.label)} onToggle={() => onToggle(item.label)} />
-        ))}
-      </div>
-      <div className="mt-2 grid grid-cols-4 gap-1.5">
-        {bad.map((item) => (
-          <TraitChip key={item.label} label={item.label} on={picked.includes(item.label)} onToggle={() => onToggle(item.label)} />
-        ))}
-      </div>
+    <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <section>
+        <p className="mb-2 text-xs text-muted">正面</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {good.map((item) => (
+            <TraitChip key={item.label} label={item.label} on={picked.includes(item.label)} onToggle={() => onToggle(item.label)} />
+          ))}
+        </div>
+      </section>
+      <section>
+        <p className="mb-2 text-xs text-muted">負面</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {bad.map((item) => (
+            <TraitChip key={item.label} label={item.label} on={picked.includes(item.label)} onToggle={() => onToggle(item.label)} />
+          ))}
+        </div>
+      </section>
       {other ? (
-        <div className="mt-2">
+        <div className="md:col-span-2">
           <TraitChip label="其他" on={picked.includes("其他")} onToggle={() => onToggle("其他")} />
           {picked.includes("其他") ? (
             <input
               value={note}
               onChange={(event) => onNote(Array.from(event.target.value.replace(/\s/g, "")).slice(0, 2).join(""))}
               placeholder="請輸入兩個字"
-              className="mt-2 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none"
+              className="mt-2 h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm outline-none"
             />
           ) : null}
         </div>
       ) : null}
-      <p className="mt-2 text-xs text-muted">已選 {picked.length} / 2</p>
+      <p className="text-xs text-muted md:col-span-2">已選 {picked.length} / 2。正面、負面都可以選。</p>
     </div>
   );
 }
@@ -781,7 +889,7 @@ function AttributeAssign({ mage, raw, onChange }: { mage: boolean; raw: string; 
 
 function TraitChip({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
-    <button type="button" onClick={onToggle} className={on ? "rounded-[var(--radius-sm)] border border-fg bg-elevated px-1 py-2 text-center text-sm" : "rounded-[var(--radius-sm)] border border-border px-1 py-2 text-center text-sm"}>
+    <button type="button" onClick={onToggle} className={on ? "min-h-11 rounded-[var(--radius-sm)] border border-fg bg-elevated px-2 py-2 text-center text-sm" : "min-h-11 rounded-[var(--radius-sm)] border border-border px-2 py-2 text-center text-sm"}>
       {label}
     </button>
   );

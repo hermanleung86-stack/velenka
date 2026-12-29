@@ -134,7 +134,7 @@ var TABS = [{
   label: "經歷",
   icon: BookOpen
 }];
-var FACT_FIELDS = [["職業", "occupation"], ["所屬", "affiliation"], ["年齡", "age"], ["性別", "gender"], ["體型", "physique"], ["身高", "height"]];
+var FACT_FIELDS = [["職業", "occupation"], ["所屬", "affiliation"], ["年齡", "age"], ["性別", "gender"], ["體格", "physique"], ["身高", "height"]];
 var IDENTITY_FIELDS = [["出身", "origin"], ["傾向", "alignment"], ["立場", "legality"], ["資產", "wealth"]];
 function elementIcon(name) {
   if (name.includes("火")) return Flame;
@@ -297,9 +297,7 @@ export function CharacterView({
   function confirmRest() {
     setAskRest(false);
     onPlayPatch(c => applyRest(c, sheetRestBaseline(c)));
-    toast("已休息", {
-      description: "生命和能量已補滿，壓力歸零。"
-    });
+    toast("已休息");
   }
   const strain = Math.max(0, Math.min(4, 4 - Math.round(character.stress.max)));
   const hpNow = Math.round(character.hp.current);
@@ -364,7 +362,7 @@ export function CharacterView({
           const active = tab === item.id;
           const Icon = item.icon;
           return <li key={item.id}><button type="button" onClick={() => setTab(item.id)} className={cn("relative flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[10px] tracking-wide transition-colors", active ? "is-active text-fg" : "text-subtle")}><Icon className="size-4" strokeWidth={active ? 2.2 : 1.8} />{item.label}</button></li>;
-        })}</ul></nav> : null}{lookOpen ? createPortal(<LookBoard character={character} manage={(gmEdit || clerk) && viewAs === "off"} onBody={onBody} onZoom={onZoom} onMotion={onMotion} onChange={next => onPlayPatch(() => next)} onClose={() => setLookOpen(false)} />, document.body) : null}{askRest ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 sm:items-center" role="dialog" aria-modal="true"><article className="w-full max-w-sm rounded-[var(--radius-sm)] bg-bg px-4 py-4 shadow-lg"><p className="font-serif text-lg">確定要休息？</p><p className="mt-2 text-sm leading-relaxed text-muted">壓力歸零。生命和能量補滿。壓力上限和能量上限回到角色表原本的數值。</p><div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={() => setAskRest(false)} className="h-11 rounded-[var(--radius-sm)] border border-border text-sm">取消</button><button type="button" onClick={confirmRest} className="h-11 rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg">休息</button></div></article></div> : null}{adminDialog}</div>;
+        })}</ul></nav> : null}{lookOpen ? createPortal(<LookBoard character={character} manage={(gmEdit || clerk) && viewAs === "off"} onBody={onBody} onZoom={onZoom} onMotion={onMotion} onChange={next => onPlayPatch(() => next)} onClose={() => setLookOpen(false)} />, document.body) : null}{askRest ? <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 sm:items-center" role="dialog" aria-modal="true"><article className="w-full max-w-sm rounded-[var(--radius-sm)] bg-bg px-4 py-4 shadow-lg"><p className="font-serif text-lg">確定要休息？</p><div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={() => setAskRest(false)} className="h-11 rounded-[var(--radius-sm)] border border-border text-sm">取消</button><button type="button" onClick={confirmRest} className="h-11 rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg">休息</button></div></article></div> : null}{adminDialog}</div>;
 }
 function MiniFace({
   character,
@@ -464,13 +462,14 @@ function OverviewTab({
   });
   const scene = character.downtime?.look?.scene || "";
   const sceneShown = sceneSrc(scene);
-  const place = Math.min(100, Math.max(0, Math.round(Number(character.downtime?.look?.place ?? 50) || 50)));
-  const zoom = Math.min(2.6, Math.max(1, Number(character.downtime?.look?.zoom) === 1.4 ? 1.5 : Number(character.downtime?.look?.zoom) || 1.5));
-  const zoomX = Math.min(100, Math.max(0, Math.round(Number.isFinite(Number(character.downtime?.look?.zoomX)) ? Number(character.downtime?.look?.zoomX) : 50)));
-  const zoomY = Math.min(100, Math.max(0, Math.round(Number.isFinite(Number(character.downtime?.look?.zoomY)) ? Number(character.downtime?.look?.zoomY) : 30)));
-  const bodyScale = Math.min(2.6, Math.max(1, Number(character.downtime?.look?.bodyScale) === 1.7 ? 1.5 : Number(character.downtime?.look?.bodyScale) || 1.5));
-  const bodyYRaw = Number(character.downtime?.look?.bodyY);
-  const bodyY = Math.min(100, Math.max(0, Math.round(Number.isFinite(bodyYRaw) ? bodyYRaw : 50)));
+  const framedFace = Boolean(character.wornZoom || character.zoomPortrait);
+  const framedBody = Boolean(character.wornBody || character.bodyPortrait);
+  const place = 50;
+  const zoom = framedFace ? 1 : 1.5;
+  const zoomX = 50;
+  const zoomY = framedFace ? 50 : 30;
+  const bodyScale = framedBody ? 1 : 1.5;
+  const bodyY = 50;
   const edgeMode = character.downtime?.look?.edge === "white" ? "white" : character.downtime?.look?.edge ? "black" : "off";
   const edgeClass = edgeMode === "white" ? "figure-edge-white absolute inset-0" : edgeMode === "black" ? "figure-edge absolute inset-0" : "absolute inset-0";
   const rules = useGameRules();

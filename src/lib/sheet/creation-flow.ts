@@ -93,21 +93,20 @@ export function defaultCreationFlow(): CreationFlow {
           choice("貧民", "沒有家底。公民號碼沒有字母。"),
         ],
       ),
-      step("height", "身高", "請輸入厘米，或幾尺幾。5尺3 會換成 177 cm。最低 135，最高 210。", "請輸入身高", "text"),
+      step("height", "身高", "請輸入厘米，或幾尺幾。5尺3 會換成 177 cm。最低 145，最高 185。", "請輸入身高", "text"),
       step(
         "physique",
-        "體型",
-        "選最接近的一個。都不是的話，選其他，自己填幾個字。",
+        "體格",
+        "選最接近的一個。",
         "請選擇一個",
         "choice",
         [
-          choice("瘦削", "偏瘦，衣服容易顯得空。"),
+          choice("瘦弱", "很瘦，骨架清楚。"),
+          choice("偏瘦", "瘦，但還是成人的肩和手。"),
           choice("普通", "不特別瘦，也不特別壯。"),
-          choice("結實", "有肌肉，或常常勞動。"),
-          choice("高大", "看起來比周圍的人高一截。"),
-          choice("矮小", "個子不高，身形也小。"),
-          choice("肥胖", "胖，佔的地方比較大。"),
-          choice("其他", "上面都不是。自己填幾個字。"),
+          choice("健壯", "有肌肉，肩膀比較寬。"),
+          choice("微胖", "肉比較多，不是巨漢。"),
+          choice("肥胖", "胖，身形寬。"),
         ],
       ),
       step("traits", "性格", "請選2個 或其他自填", "請選擇兩個", "choice", [
@@ -271,11 +270,11 @@ export function normalizeCreationFlow(value: unknown): CreationFlow {
       : [];
     ordered.push({
       id,
-      title: String(row.title ?? fallback.title).trim().slice(0, 40) || fallback.title,
-      explain: String(row.explain ?? fallback.explain).trim().slice(0, 400),
-      example: String(row.example ?? fallback.example).trim().slice(0, 200),
+      title: id === "physique" ? "體格" : String(row.title ?? fallback.title).trim().slice(0, 40) || fallback.title,
+      explain: id === "physique" ? fallback.explain : String(row.explain ?? fallback.explain).trim().slice(0, 400),
+      example: id === "physique" ? fallback.example : String(row.example ?? fallback.example).trim().slice(0, 200),
       kind: fallback.kind,
-      choices: fallback.kind === "choice" ? choices : [],
+      choices: id === "physique" ? fallback.choices : fallback.kind === "choice" ? choices : [],
     });
     byId.delete(id);
   }

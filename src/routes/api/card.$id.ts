@@ -3,7 +3,11 @@ import { ensureHubLoaded, findHubCharacter, writeHubCharacter } from "@/lib/shee
 import { applyStat } from "@/lib/sheet/parse";
 import { savePlaySnapshot } from "@/lib/sheet/play-db";
 import { baseAttributeValue, baseBodyValue, partMaxFromBody, totalHpFromBody } from "@/lib/sheet/hp-rules";
-import { loadCutoutFromDb } from "@/lib/sheet/portrait-db";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { cardZoomUrl } from "@/lib/sheet/close-url.server";
+import { portraitFileKey } from "@/lib/sheet/portrait-url";
+import { cashBalance } from "@/lib/sheet/cash";
 import type { Character } from "@/lib/sheet/types";
 
 function score(character: Character, name: string) {
@@ -11,13 +15,26 @@ function score(character: Character, name: string) {
   return baseAttributeValue(row);
 }
 
+function savedArt(id: string, kind: "zoom" | "body") {
+  const file = join(process.cwd(), ".data/hub/card-art", `${portraitFileKey(id)}-${kind}.png`);
+  if (!existsSync(file)) return "";
+  return `/api/card-art/${encodeURIComponent(id)}?kind=${kind}&v=${Math.round(statSync(file).mtimeMs)}`;
+}
+
+function previousArt(id: string, kind: "zoom" | "body") {
+  const saved = savedArt(id, kind);
+  if (saved) return saved;
+  if (id.trim().toLowerCase() === "amy-01") {
+    return kind === "zoom" ? cardZoomUrl(id) : "/assets/amy-default-full.webp";
+  }
+  return kind === "zoom"
+    ? cardZoomUrl(id)
+    : `https://cdn.jsdelivr.net/gh/hermanleung86-stack/velenka-art@main/cutouts/${encodeURIComponent(id)}/${kind}.png`;
+}
+
 function carried(current: number, oldMax: number, nextMax: number) {
   const missing = Math.max(0, Math.round(oldMax) - Math.round(current));
   return Math.max(0, Math.min(nextMax, nextMax - missing));
-}
-
-function cutout(id: string, kind: "zoom" | "body") {
-  return `https://cdn.jsdelivr.net/gh/hermanleung86-stack/velenka-art@main/cutouts/${encodeURIComponent(id)}/${kind}.png`;
 }
 
 export const Route = createFileRoute("/api/card/$id")({
@@ -30,22 +47,17 @@ export const Route = createFileRoute("/api/card/$id")({
         const body = baseBodyValue(character);
         const sense = score(character, "感知");
         const spirit = score(character, "精神");
+        const knowledge = score(character, "知識");
         const totalHp = totalHpFromBody(body);
         const energyMax = 3 + sense;
-        const stressMax = 2 + spirit;
+        const stressMax = Math.min(5, Math.max(0, 2 + spirit));
+        const strategyMax = Math.max(0, knowledge);
+        const storedStressMax = Math.round(Number(character.stress?.max) || 0);
+        const storedStress = Math.round(Number(character.stress?.current) || 0);
+        const stressCurrent = storedStress > 5 || (storedStress > 0 && storedStress === storedStressMax && storedStressMax > 5)
+          ? 0
+          : Math.max(0, Math.min(stressMax, storedStress));
         const caps = partMaxFromBody(body);
-        const [zoomRow, bodyRow, wornZoomRow, wornBodyRow] = await Promise.all([
-          loadCutoutFromDb(character.tabId, "zoom").catch(() => null),
-          loadCutoutFromDb(character.tabId, "body").catch(() => null),
-          loadCutoutFromDb(character.tabId, "wornzoom").catch(() => null),
-          loadCutoutFromDb(character.tabId, "worn").catch(() => null),
-        ]);
-        const cutoutUrl = (kind: "zoom" | "body" | "worn" | "wornzoom", row: { updatedAt: number } | null, fileKind?: "zoom" | "body") =>
-          row
-            ? `/api/character-cutout/${encodeURIComponent(character.tabId)}?kind=${kind}&v=${row.updatedAt}`
-            : fileKind
-              ? cutout(character.tabId, fileKind)
-              : null;
         const partKeys = ["head", "torso", "lhand", "rhand", "lfoot", "rfoot"] as const;
         const partCurrent = Object.fromEntries(partKeys.map((id) => {
           const cap = caps[id];
@@ -65,18 +77,25 @@ export const Route = createFileRoute("/api/card/$id")({
           personality: (character.personality ?? []).filter(Boolean),
           bio: character.bio,
           affiliation: character.affiliation,
+          elementName: character.elementName,
+          cash: cashBalance(character),
+          skillAdjustments: Object.fromEntries(
+            (character.specialties ?? [])
+              .map((row) => [row.label, Number(row.value)] as const)
+              .filter((row) => row[0] && Number.isFinite(row[1]) && row[1] !== 0),
+          ),
           portrait: character.portrait,
-          zoomCutout: cutoutUrl("wornzoom", wornZoomRow) || cutoutUrl("zoom", zoomRow, "zoom"),
-          bodyCutout: cutoutUrl("worn", wornBodyRow) || cutoutUrl("body", bodyRow, "body"),
+          zoomCutout: previousArt(character.tabId, "zoom"),
+          bodyCutout: previousArt(character.tabId, "body"),
           hpCurrent: carried(character.hp?.current ?? totalHp, character.hp?.max ?? totalHp, totalHp),
           energyCurrent: carried(character.energy?.current ?? energyMax, character.energy?.max ?? energyMax, energyMax),
           stressCurrent: Math.max(0, Math.min(stressMax, Math.round(character.stress?.current ?? 0))),
           armor: character.armor ?? 0,
-          elementName: character.elementName,
           body,
           totalHp,
           energyMax,
           stressMax,
+          strategyMax,
           stressCap: Number.isFinite(Number(character.stress?.max)) ? Number(character.stress.max) : stressMax,
           partMax: caps,
           partCurrent,

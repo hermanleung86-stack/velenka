@@ -11,7 +11,7 @@ function LookPage() {
     <DressingRoom
       id={id}
       onClose={() => {
-        window.location.href = `/card.html?v=52&id=${encodeURIComponent(id)}`;
+        window.location.href = `/card.html?v=66&id=${encodeURIComponent(id)}`;
       }}
     />
   );

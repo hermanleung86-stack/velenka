@@ -26,7 +26,7 @@ describe("character draft", () => {
     assert.equal(draft.name, "亞歷斯");
     assert.equal(draft.gender, "男");
     assert.equal(draft.height, "180cm");
-    assert.equal(draft.physique, "高大肥");
+    assert.equal(draft.physique, "肥胖");
     assert.equal(draft.origin, "山民");
     assert.deepEqual(draft.traits, ["傲慢", "厭蠢（愛吐槽）"]);
     assert.equal(draft.alignment, "邪惡");
@@ -86,7 +86,7 @@ describe("character draft", () => {
     assert.equal(dawn.gender, "男");
     assert.equal(dawn.origin, "菁英");
     assert.equal(dawn.height, "180cm");
-    assert.equal(dawn.physique, "高大");
+    assert.equal(dawn.physique, "普通");
     assert.deepEqual(dawn.traits, ["毒舌", "好奇心旺盛"]);
     assert.equal(dawn.alignment, "中立");
     assert.equal(dawn.legality, "灰色地帶");
@@ -115,7 +115,7 @@ id。new
     assert.equal(ivu.gender, "女性");
     assert.equal(ivu.origin, "貧民");
     assert.equal(ivu.height, "1米99");
-    assert.equal(ivu.physique, "龐形巨物");
+    assert.equal(ivu.physique, "肥胖");
     assert.deepEqual(ivu.traits, ["中意哂命", "仆街一個（同無職轉生隻基斯一樣）"]);
     assert.equal(ivu.alignment, "中立");
     assert.equal(ivu.legality, "灰色地帶");
@@ -140,7 +140,7 @@ id。new
 id。成`);
     assert.equal(numbered.origin, "平民");
     assert.equal(numbered.height, "170cm");
-    assert.equal(numbered.physique, "普通偏瘦");
+    assert.equal(numbered.physique, "偏瘦");
     assert.deepEqual(numbered.traits, ["大膽", "愛冒險"]);
     assert.equal(numbered.alignment, "善良");
     assert.equal(numbered.legality, "不守法");
@@ -165,7 +165,7 @@ id。成`);
 9。 性別 男`);
     assert.equal(knight.origin, "軍戶");
     assert.equal(knight.height, "170cm");
-    assert.equal(knight.physique, "中等偏瘦");
+    assert.equal(knight.physique, "偏瘦");
     assert.deepEqual(knight.traits, ["沉默寡言", "外冷內熱"]);
     assert.equal(knight.alignment, "中立");
     assert.equal(knight.legality, "灰色地帶");

@@ -1,0 +1,120 @@
+{
+  "count": 19,
+  "style": "象牙底 #f7ecd4、雙黃銅環、深綠刻紋 #3d4028、黃銅點綴 #b08d4f，圓外透明底，viewBox 34 2.5 92 92，預設 512x512",
+  "tags": [
+    {
+      "category": "階層",
+      "name": "貴族",
+      "emblem": "皇冠",
+      "file": "hierarchy-noble-貴族.svg"
+    },
+    {
+      "category": "階層",
+      "name": "菁英",
+      "emblem": "書頁金星",
+      "file": "hierarchy-elite-菁英.svg"
+    },
+    {
+      "category": "階層",
+      "name": "官戶",
+      "emblem": "門廊",
+      "file": "hierarchy-official-官戶.svg"
+    },
+    {
+      "category": "階層",
+      "name": "富戶",
+      "emblem": "錢袋",
+      "file": "hierarchy-rich-富戶.svg"
+    },
+    {
+      "category": "階層",
+      "name": "軍戶",
+      "emblem": "盾",
+      "file": "hierarchy-military-軍戶.svg"
+    },
+    {
+      "category": "階層",
+      "name": "法戶",
+      "emblem": "天平",
+      "file": "hierarchy-law-法戶.svg"
+    },
+    {
+      "category": "階層",
+      "name": "平民",
+      "emblem": "屋",
+      "file": "hierarchy-commoner-平民.svg"
+    },
+    {
+      "category": "階層",
+      "name": "香戶",
+      "emblem": "香爐",
+      "file": "hierarchy-xianghu-香戶.svg"
+    },
+    {
+      "category": "階層",
+      "name": "山民",
+      "emblem": "山峰",
+      "file": "hierarchy-mountain-山民.svg"
+    },
+    {
+      "category": "階層",
+      "name": "貧民",
+      "emblem": "破碗",
+      "file": "hierarchy-poor-貧民.svg"
+    },
+    {
+      "category": "系列",
+      "name": "學生",
+      "emblem": "畢業帽",
+      "file": "profession-student-學生.svg"
+    },
+    {
+      "category": "系列",
+      "name": "靈探",
+      "emblem": "放大鏡＋火焰",
+      "file": "profession-investigator-靈探.svg"
+    },
+    {
+      "category": "系列",
+      "name": "反應組",
+      "emblem": "盾＋閃電",
+      "file": "profession-response-反應組.svg"
+    },
+    {
+      "category": "系列",
+      "name": "貴族",
+      "emblem": "皇冠",
+      "file": "profession-noble-貴族.svg"
+    },
+    {
+      "category": "系列",
+      "name": "軍人",
+      "emblem": "軍帽＋星",
+      "file": "profession-soldier-軍人.svg"
+    },
+    {
+      "category": "系列",
+      "name": "邊防",
+      "emblem": "城樓＋旗",
+      "file": "profession-border-邊防.svg"
+    },
+    {
+      "category": "身份",
+      "name": "術士",
+      "emblem": "尖帽",
+      "file": "identity-sorcerer-術士.svg"
+    },
+    {
+      "category": "身份",
+      "name": "專家",
+      "emblem": "齒輪",
+      "file": "identity-expert-專家.svg"
+    },
+    {
+      "category": "身份",
+      "name": "普通人",
+      "emblem": "人像（代替術士位）",
+      "file": "identity-ordinary-普通人.svg"
+    }
+  ]
+}

@@ -18,12 +18,16 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RosterRouteImport } from './routes/roster'
 import { Route as ShotsRouteImport } from './routes/shots'
 import { Route as StageRouteImport } from './routes/stage'
+import { Route as ApiBuilderRouteImport } from './routes/api/builder'
 import { Route as ApiDailySheetPushRouteImport } from './routes/api/daily-sheet-push'
+import { Route as ApiLobbyCastRouteImport } from './routes/api/lobby-cast'
+import { Route as ApiLobbyDeleteRouteImport } from './routes/api/lobby-delete'
 import { Route as ApiScareImageRouteImport } from './routes/api/scare-image'
 import { Route as ApiWardrobeNextRouteImport } from './routes/api/wardrobe-next'
 import { Route as CIdRouteImport } from './routes/c.$id'
 import { Route as LookIdRouteImport } from './routes/look.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCardArtIdRouteImport } from './routes/api/card-art.$id'
 import { Route as ApiCardIdRouteImport } from './routes/api/card.$id'
 import { Route as ApiCharacterCutoutIdRouteImport } from './routes/api/character-cutout.$id'
 import { Route as ApiCharacterLookIdRouteImport } from './routes/api/character-look.$id'
@@ -82,9 +86,24 @@ const StageRoute = StageRouteImport.update({
   path: '/stage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBuilderRoute = ApiBuilderRouteImport.update({
+  id: '/api/builder',
+  path: '/api/builder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDailySheetPushRoute = ApiDailySheetPushRouteImport.update({
   id: '/api/daily-sheet-push',
   path: '/api/daily-sheet-push',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLobbyCastRoute = ApiLobbyCastRouteImport.update({
+  id: '/api/lobby-cast',
+  path: '/api/lobby-cast',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLobbyDeleteRoute = ApiLobbyDeleteRouteImport.update({
+  id: '/api/lobby-delete',
+  path: '/api/lobby-delete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiScareImageRoute = ApiScareImageRouteImport.update({
@@ -110,6 +129,11 @@ const LookIdRoute = LookIdRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCardArtIdRoute = ApiCardArtIdRouteImport.update({
+  id: '/api/card-art/$id',
+  path: '/api/card-art/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCardIdRoute = ApiCardIdRouteImport.update({
@@ -185,12 +209,16 @@ export interface FileRoutesByFullPath {
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
   '/stage': typeof StageRoute
+  '/api/builder': typeof ApiBuilderRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
+  '/api/lobby-cast': typeof ApiLobbyCastRoute
+  '/api/lobby-delete': typeof ApiLobbyDeleteRoute
   '/api/scare-image': typeof ApiScareImageRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/look/$id': typeof LookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/card-art/$id': typeof ApiCardArtIdRoute
   '/api/card/$id': typeof ApiCardIdRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -214,12 +242,16 @@ export interface FileRoutesByTo {
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
   '/stage': typeof StageRoute
+  '/api/builder': typeof ApiBuilderRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
+  '/api/lobby-cast': typeof ApiLobbyCastRoute
+  '/api/lobby-delete': typeof ApiLobbyDeleteRoute
   '/api/scare-image': typeof ApiScareImageRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/look/$id': typeof LookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/card-art/$id': typeof ApiCardArtIdRoute
   '/api/card/$id': typeof ApiCardIdRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -244,12 +276,16 @@ export interface FileRoutesById {
   '/roster': typeof RosterRoute
   '/shots': typeof ShotsRoute
   '/stage': typeof StageRoute
+  '/api/builder': typeof ApiBuilderRoute
   '/api/daily-sheet-push': typeof ApiDailySheetPushRoute
+  '/api/lobby-cast': typeof ApiLobbyCastRoute
+  '/api/lobby-delete': typeof ApiLobbyDeleteRoute
   '/api/scare-image': typeof ApiScareImageRoute
   '/api/wardrobe-next': typeof ApiWardrobeNextRoute
   '/c/$id': typeof CIdRoute
   '/look/$id': typeof LookIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/card-art/$id': typeof ApiCardArtIdRoute
   '/api/card/$id': typeof ApiCardIdRoute
   '/api/character-cutout/$id': typeof ApiCharacterCutoutIdRoute
   '/api/character-look/$id': typeof ApiCharacterLookIdRoute
@@ -275,12 +311,16 @@ export interface FileRouteTypes {
     | '/roster'
     | '/shots'
     | '/stage'
+    | '/api/builder'
     | '/api/daily-sheet-push'
+    | '/api/lobby-cast'
+    | '/api/lobby-delete'
     | '/api/scare-image'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/look/$id'
     | '/api/auth/$'
+    | '/api/card-art/$id'
     | '/api/card/$id'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -304,12 +344,16 @@ export interface FileRouteTypes {
     | '/roster'
     | '/shots'
     | '/stage'
+    | '/api/builder'
     | '/api/daily-sheet-push'
+    | '/api/lobby-cast'
+    | '/api/lobby-delete'
     | '/api/scare-image'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/look/$id'
     | '/api/auth/$'
+    | '/api/card-art/$id'
     | '/api/card/$id'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -333,12 +377,16 @@ export interface FileRouteTypes {
     | '/roster'
     | '/shots'
     | '/stage'
+    | '/api/builder'
     | '/api/daily-sheet-push'
+    | '/api/lobby-cast'
+    | '/api/lobby-delete'
     | '/api/scare-image'
     | '/api/wardrobe-next'
     | '/c/$id'
     | '/look/$id'
     | '/api/auth/$'
+    | '/api/card-art/$id'
     | '/api/card/$id'
     | '/api/character-cutout/$id'
     | '/api/character-look/$id'
@@ -363,12 +411,16 @@ export interface RootRouteChildren {
   RosterRoute: typeof RosterRoute
   ShotsRoute: typeof ShotsRoute
   StageRoute: typeof StageRoute
+  ApiBuilderRoute: typeof ApiBuilderRoute
   ApiDailySheetPushRoute: typeof ApiDailySheetPushRoute
+  ApiLobbyCastRoute: typeof ApiLobbyCastRoute
+  ApiLobbyDeleteRoute: typeof ApiLobbyDeleteRoute
   ApiScareImageRoute: typeof ApiScareImageRoute
   ApiWardrobeNextRoute: typeof ApiWardrobeNextRoute
   CIdRoute: typeof CIdRoute
   LookIdRoute: typeof LookIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCardArtIdRoute: typeof ApiCardArtIdRoute
   ApiCardIdRoute: typeof ApiCardIdRoute
   ApiCharacterCutoutIdRoute: typeof ApiCharacterCutoutIdRoute
   ApiCharacterLookIdRoute: typeof ApiCharacterLookIdRoute
@@ -448,11 +500,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/builder': {
+      id: '/api/builder'
+      path: '/api/builder'
+      fullPath: '/api/builder'
+      preLoaderRoute: typeof ApiBuilderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/daily-sheet-push': {
       id: '/api/daily-sheet-push'
       path: '/api/daily-sheet-push'
       fullPath: '/api/daily-sheet-push'
       preLoaderRoute: typeof ApiDailySheetPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/lobby-cast': {
+      id: '/api/lobby-cast'
+      path: '/api/lobby-cast'
+      fullPath: '/api/lobby-cast'
+      preLoaderRoute: typeof ApiLobbyCastRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/lobby-delete': {
+      id: '/api/lobby-delete'
+      path: '/api/lobby-delete'
+      fullPath: '/api/lobby-delete'
+      preLoaderRoute: typeof ApiLobbyDeleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/scare-image': {
@@ -488,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/card-art/$id': {
+      id: '/api/card-art/$id'
+      path: '/api/card-art/$id'
+      fullPath: '/api/card-art/$id'
+      preLoaderRoute: typeof ApiCardArtIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/card/$id': {
@@ -587,12 +667,16 @@ const rootRouteChildren: RootRouteChildren = {
   RosterRoute: RosterRoute,
   ShotsRoute: ShotsRoute,
   StageRoute: StageRoute,
+  ApiBuilderRoute: ApiBuilderRoute,
   ApiDailySheetPushRoute: ApiDailySheetPushRoute,
+  ApiLobbyCastRoute: ApiLobbyCastRoute,
+  ApiLobbyDeleteRoute: ApiLobbyDeleteRoute,
   ApiScareImageRoute: ApiScareImageRoute,
   ApiWardrobeNextRoute: ApiWardrobeNextRoute,
   CIdRoute: CIdRoute,
   LookIdRoute: LookIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCardArtIdRoute: ApiCardArtIdRoute,
   ApiCardIdRoute: ApiCardIdRoute,
   ApiCharacterCutoutIdRoute: ApiCharacterCutoutIdRoute,
   ApiCharacterLookIdRoute: ApiCharacterLookIdRoute,

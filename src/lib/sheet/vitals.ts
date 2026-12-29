@@ -61,14 +61,17 @@ function bar(
   oldMax: number,
   nextMax: number,
   label: string,
+  emptyStartsAtZero = false,
 ): Character["hp"] {
   const max = Math.max(0, Math.round(nextMax));
+  const unset = Math.round(oldMax) <= 0 && Math.round(current) <= 0;
+  if (unset && emptyStartsAtZero) return { current: 0, max, label };
   const wasFull = Math.round(current) >= Math.round(oldMax);
   const next = wasFull ? max : Math.min(Math.max(0, Math.round(current)), max);
   return { current: next, max, label };
 }
 
-/** Legacy: HP = 4 + 靈巧. Batch 1 (vitalsFormula 3): HP = 6 + base 體術. Energy and stress stay 3+感知 and 2+精神. */
+/** Legacy: HP = 4 + 靈巧. Batch 1 (vitalsFormula 3): HP = 6 + base 體術. Energy stays 3+感知. Stress is 2+精神, and the card ceiling is 5. */
 export function applyFormulaVitals(character: Character): Character {
   const dex = attrValue(character, "靈巧");
   const sense = attrValue(character, "感知");
@@ -89,8 +92,9 @@ export function applyFormulaVitals(character: Character): Character {
   const stress = bar(
     character.stress?.current ?? 0,
     character.stress?.max ?? 0,
-    spirit == null ? (character.stress?.max ?? 0) : 2 + spirit,
+    spirit == null ? (character.stress?.max ?? 0) : Math.min(5, 2 + spirit),
     "壓力",
+    true,
   );
   const next: Character = {
     ...character,

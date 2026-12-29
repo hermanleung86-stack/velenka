@@ -373,12 +373,14 @@ export function findHubCharacter(id): Character | undefined {
 	if (named.length === 1) return named[0];
 	if (named.length > 1) return named.find((row) => /-\d+$/.test(row.tabId)) ?? named.sort((a, b) => b.tabId.length - a.tabId.length)[0];
 }
-export function writeHubCharacter(character, source, now = Date.now(), opts: { replaceCard?: boolean; replacePortrait?: boolean } | undefined = undefined): Character {
+export function writeHubCharacter(character, source, now = Date.now(), opts: { replaceCard?: boolean; replacePortrait?: boolean; keepNames?: boolean } | undefined = undefined): Character {
 	if (deletedSet().has(keyOf(character?.tabId || ""))) return cloneCharacter(character);
 	const hub = peekHub();
 	const nameKey = nameKeyOf(character.name);
 	const sameName = Object.values(hub.entries).filter((row) => nameKey && nameKeyOf(row.character.name) === nameKey);
-	const tabId = pickCanonicalTabId(character.tabId, sameName.map((row) => row.character.tabId));
+	const tabId = opts?.keepNames
+		? String(character.tabId || "").trim()
+		: pickCanonicalTabId(character.tabId, sameName.map((row) => row.character.tabId));
 	const key = keyOf(tabId);
 	const prevRow = hub.entries[key];
 	const prev = prevRow?.character;
@@ -509,7 +511,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 	hub.entries[key] = row;
 	if (source === "play") hub.playAt = now;
 	if (source === "sheet" && !opts?.replacePortrait) hub.pulledAt = now;
-	dropDuplicateNames(nameKey, key);
+	if (!opts?.keepNames) dropDuplicateNames(nameKey, key);
 	persistOneCard(key, row);
 	return copy;
 }
@@ -856,6 +858,63 @@ function stampCitizenIds() {
 		persistOneCard(keyOf(row.character.tabId), row);
 	}
 }
+const ROSTER_REFILL = "2026-12-29-full";
+var refillOnce = null;
+async function refillRosterOnce() {
+	if (refillOnce) return refillOnce;
+	refillOnce = (async () => {
+		const { getSql } = await import("../db.ts");
+		let sql;
+		try {
+			sql = await getSql();
+		} catch {
+			return;
+		}
+		await sql.query(`create table if not exists app_flags (key text primary key, value text)`);
+		const found = await sql.query(`select value from app_flags where key = $1`, ["roster_refill"]);
+		if (found[0] && found[0].value === ROSTER_REFILL) return;
+		const { savePlaySnapshot } = await import("./play-db.ts");
+		const { emptyLoadout } = await import("./gear.ts");
+		const { emptyStressBreaks } = await import("./stress-break.ts");
+		const { baseAttributeValue, baseBodyValue, partMaxFromBody, totalHpFromBody } = await import("./hp-rules.ts");
+		const at = Date.now();
+		for (const row of Object.values(peekHub().entries)) {
+			const character = row.character;
+			if (!character || needsCoreRebuild(character)) continue;
+			const body = baseBodyValue(character);
+			const sense = (character.attributes ?? []).find((item) => item.skillName?.trim() === "感知" || item.name?.trim() === "感知");
+			const spirit = (character.attributes ?? []).find((item) => item.skillName?.trim() === "精神" || item.name?.trim() === "精神");
+			const energyMax = 3 + baseAttributeValue(sense);
+			const stressMax = Math.min(5, Math.max(0, 2 + baseAttributeValue(spirit)));
+			const totalHp = totalHpFromBody(body);
+			const next = {
+				...character,
+				hp: { label: "生命", current: totalHp, max: totalHp },
+				energy: { label: "能量", current: energyMax, max: energyMax },
+				stress: { label: "壓力", current: 0, max: stressMax },
+				parts: partMaxFromBody(body),
+				items: [],
+				weapons: [],
+				armors: [],
+				gear: emptyLoadout(),
+				armor: 0,
+				stressBreaks: emptyStressBreaks(),
+				stressTemp: 0,
+				nativeStressMax: stressMax
+			};
+			writeHubCharacter(next, "play", at, { replaceCard: true });
+			try {
+				await savePlaySnapshot(next, at);
+			} catch {}
+		}
+		await sql.query(
+			`insert into app_flags (key, value) values ('roster_refill', $1)
+			 on conflict (key) do update set value = excluded.value`,
+			[ROSTER_REFILL]
+		);
+	})().catch(() => undefined);
+	return refillOnce;
+}
 export async function ensureHubLoaded() {
 	await loadDeletedIds();
 	if (g.__velenkaHubLoaded__ && g.__velenkaHub__) {
@@ -863,6 +922,7 @@ export async function ensureHubLoaded() {
 		stripDeleted(peekHub());
 		if (!vitalsLocking) await lockFormulaVitals();
 		stampCitizenIds();
+		await refillRosterOnce();
 		return peekHub();
 	}
 	g.__velenkaHubLoading__ ??= (async () => {
@@ -876,6 +936,7 @@ export async function ensureHubLoaded() {
 		stripDeleted(g.__velenkaHub__);
 		await lockFormulaVitals();
 		stampCitizenIds();
+		await refillRosterOnce();
 		if (entryCount(merged) > 0 && !g.__velenkaHubSkipPersist__) (await hubDb()).persistHubToDb(merged);
 		return g.__velenkaHub__;
 	})();

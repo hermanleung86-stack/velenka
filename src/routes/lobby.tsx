@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -7,9 +7,20 @@ import { startGmail } from "@/components/gmail-qr";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { confirmResetFn, getAccountFn, lookupRecoveryFn, requestResetFn, resetByRecoveryFn, resolveLoginFn, setHandleFn } from "@/lib/sheet/account";
 import { GmLine } from "@/components/gm-line";
+import { loadRoster } from "@/lib/sheet/server";
 
 export const Route = createFileRoute("/lobby")({
-  validateSearch: (search): { create?: boolean } => ({ create: search.create === true ? true : undefined }),
+  validateSearch: (search): { auth?: "1"; create?: boolean; gmail?: "1"; googleError?: "1" } => ({
+    auth: search.auth === "1" || search.auth === 1 ? "1" : undefined,
+    create: search.create === true || search.create === "true" ? true : undefined,
+    gmail: search.gmail === "1" || search.gmail === 1 ? "1" : undefined,
+    googleError: search.googleError === "1" || search.googleError === 1 ? "1" : undefined,
+  }),
+  beforeLoad: ({ location }) => {
+    const href = location.href ?? "";
+    if (href.includes("?")) return;
+    throw redirect({ href: "/hall/index.html", reloadDocument: true });
+  },
   component: LoginPage,
 });
 
@@ -20,7 +31,6 @@ function mediumPassword(value: string) {
 const field = "mt-1 h-12 w-full rounded-[var(--radius-lg)] border border-border bg-surface px-3 text-base";
 
 function LoginPage() {
-  const navigate = useNavigate();
   const { create } = Route.useSearch();
   const googleReturn = create ? "/lobby?create=true" : "/lobby";
   const googleErrorReturn = create ? "/lobby?create=true&googleError=1" : "/lobby?googleError=1";
@@ -30,6 +40,12 @@ function LoginPage() {
     queryKey: ["account"],
     queryFn: () => getAccountFn(),
     enabled: !isPending && Boolean(user),
+  });
+  const cast = useQuery({
+    queryKey: ["roster"],
+    queryFn: () => loadRoster(),
+    staleTime: 0,
+    refetchOnMount: "always",
   });
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [login, setLogin] = useState("");
@@ -65,15 +81,15 @@ function LoginPage() {
 
   useEffect(() => {
     if (isPending || !user || !account.data?.handle) return;
-    void navigate({ to: "/roster", search: { create } });
-  }, [account.data?.handle, create, isPending, navigate, user]);
+    window.location.replace("/lobby");
+  }, [account.data?.handle, isPending, user]);
 
   function recoveryData() {
     return { recovery: signupRecovery, question, answer };
   }
 
   async function signInNow(address: string) {
-    const result = await authClient.signIn.email({ email: address, password, rememberMe: true, callbackURL: "/roster" });
+    const result = await authClient.signIn.email({ email: address, password, rememberMe: true, callbackURL: "/lobby" });
     if (result.error) throw new Error(result.error.message || "登入失敗");
   }
 
@@ -114,7 +130,7 @@ function LoginPage() {
         }
         await queryClient.invalidateQueries({ queryKey: ["account"] });
         toast.success("註冊了");
-        void navigate({ to: "/roster", search: { create } });
+        window.location.replace("/lobby");
       } else {
         const resolved = await resolveLoginFn({ data: { login: login.trim() } });
         await signInNow(resolved.email);
@@ -146,7 +162,7 @@ function LoginPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["account"] });
       toast.success("用戶ID已定");
-      void navigate({ to: "/roster", search: { create } });
+      window.location.replace("/lobby");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "用戶ID沒有定下來");
     } finally {
@@ -226,20 +242,13 @@ function LoginPage() {
     }
   }
 
-  if (!authEnabled) {
-    return (
-      <main className="px-5 py-10">
-        <p className="text-sm text-muted">登入還沒打開。</p>
-      </main>
-    );
-  }
-
   const needsHandle = Boolean(user) && account.data && !account.data.handle;
 
   return (
     <main className="mx-auto max-w-sm px-5 py-10">
       <GmLine id="login.kicker" fallback="瓦倫卡市政廳" className="kicker" />
       <h1 className="mt-2 font-serif text-3xl">{needsHandle ? "補上市民資料" : mode === "up" ? "註冊" : mode === "reset" ? "忘記密碼" : "登入"}</h1>
+      <CastList rows={cast.data} pending={cast.isPending} />
       <GmLine
         id="login.note"
         fallback="用戶ID要跟角色檔名前面一樣，例如 amy 對上 amy-01。電話讓 GM 找得到你，不用填區號。生日只填月和日，可以不填。登入後會保持登入。忘記密碼可以自選自動找回，GM 安全碼永遠可用。"
@@ -392,6 +401,30 @@ function LoginPage() {
         返回名冊
       </Link>
     </main>
+  );
+}
+
+function CastList({ rows, pending }: { rows: { id: string; name: string; occupation?: string }[] | undefined; pending: boolean }) {
+  const people = [...(rows ?? [])].sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id, "zh-Hant"));
+  return (
+    <section className="mt-6">
+      <p className="kicker">角色</p>
+      {pending && people.length === 0 ? <p className="mt-2 text-sm text-muted">正在讀取角色…</p> : null}
+      {!pending && people.length === 0 ? <p className="mt-2 text-sm text-muted">還沒有角色。</p> : null}
+      <ul className="mt-2 space-y-1">
+        {people.map((entry) => (
+          <li key={entry.id}>
+            <a
+              href={`/card.html?v=66&id=${encodeURIComponent(entry.id)}`}
+              className="flex items-baseline justify-between gap-3 rounded-[var(--radius-sm)] px-1 py-2 hover:bg-elevated"
+            >
+              <span className="truncate font-serif">{entry.name || entry.id}</span>
+              <span className="shrink-0 text-xs text-muted">{entry.occupation || entry.id}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

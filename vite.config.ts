@@ -138,7 +138,10 @@ function cardPagesPlugin(): Plugin {
       server.middlewares.use((req, res, next) => {
         const pathOnly = (req.url ?? "").split("?", 1)[0] ?? "";
         const key = pathOnly.length > 1 && pathOnly.endsWith("/") ? pathOnly.slice(0, -1) : pathOnly;
-        const rel = pages[key];
+        const query = (req.url ?? "").split("?")[1] ?? "";
+        const scenes = new Set(["/academy", "/border", "/agency", "/justice", "/noble"]);
+        const lobby = scenes.has(key) || (key === "/lobby" && query.length === 0);
+        const rel = lobby ? "hall/index.html" : pages[key];
         if (!rel || (req.method ?? "GET").toUpperCase() !== "GET") {
           next();
           return;

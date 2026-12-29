@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1K medium / low</title>
+<style>
+  body{margin:0;background:#1c1914;color:#f3ead4;font:15px/1.45 "Source Han Sans TC",sans-serif}
+  h1{font-size:18px;font-weight:600;margin:16px 16px 8px}
+  p{margin:0 16px 16px;color:#cbbfa6}
+  .row{display:flex;gap:12px;padding:0 16px 24px;align-items:flex-start;overflow:auto}
+  figure{margin:0;flex:1 1 280px;min-width:220px;background:#111;border:1px solid #3a3428}
+  img{display:block;width:100%;height:auto;background:#00b140}
+  figcaption{padding:8px 10px}
+  b{display:block;font-size:16px}
+  small{color:#cbbfa6}
+</style>
+</head>
+<body>
+<h1>同一張 Amy、同一句提示、都是 1K</h1>
+<p>只把上衣改成學院制服。左是原圖，中是 medium，右是 low。</p>
+<div class="row">
+  <figure>
+    <img src="/quality-compare/reference.jpg" alt="原圖" />
+    <figcaption><b>原圖</b><small>送去生成的 JPEG</small></figcaption>
+  </figure>
+  <figure>
+    <img src="/quality-compare/medium.png" alt="medium" />
+    <figcaption><b>medium · 20.2 秒</b><small>720×1280 · $0.06</small></figcaption>
+  </figure>
+  <figure>
+    <img src="/quality-compare/low.png" alt="low" />
+    <figcaption><b>low · 6.0 秒</b><small>656×1584 · $0.04</small></figcaption>
+  </figure>
+</div>
+</body>
+</html>

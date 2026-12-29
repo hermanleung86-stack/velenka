@@ -194,7 +194,7 @@ export function CharacterDraftDesk() {
           <Field label="性別" value={draft.gender} onChange={(gender) => patch({ gender })} />
           <Field label="年齡" value={draft.age} onChange={(age) => patch({ age })} />
           <Field label="身高" value={draft.height} onChange={(height) => patch({ height })} />
-          <Field label="體型" value={draft.physique} onChange={(physique) => patch({ physique })} />
+          <Field label="體格" value={draft.physique} onChange={(physique) => patch({ physique })} />
           <Field label="階層" value={draft.origin} onChange={(origin) => patch({ origin })} />
           <Field label="立場" value={draft.alignment} onChange={(alignment) => patch({ alignment })} />
           <Field label="守法" value={draft.legality} onChange={(legality) => patch({ legality })} />

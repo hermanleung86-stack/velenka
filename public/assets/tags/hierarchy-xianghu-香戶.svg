@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VELENKA tag 圓章：階層・香戶（象牙底、雙黃銅環、深綠刻紋，透明底） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 2.5 92 92" width="512" height="512" role="img" aria-label="階層・香戶圓章">
+<title>階層・香戶</title>
+<style>
+.face{fill:#f7ecd4;stroke:#84643a;stroke-width:1.7}
+.ring2{fill:none;stroke:rgba(176,141,79,.74);stroke-width:1}
+.ring3{fill:none;stroke:rgba(138,109,53,.26);stroke-width:.7}
+.highlight{fill:rgba(255,255,255,.36)}
+.emblem{color:#3d4028}
+.emblem path,.emblem rect,.emblem circle,.emblem polygon,.emblem ellipse{fill:currentColor}
+.emblem .cut{fill:#f7ecd4}
+.emblem .brass{fill:#b08d4f}
+.emblem .line{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.emblem .cutline{fill:none;stroke:#f7ecd4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path class="line" d="M0 -25 C-5 -19 5 -16 0 -10" stroke-width="2.6"/><rect x="-13" y="-12" width="3" height="17"/><rect x="-1.5" y="-15" width="3" height="20"/><rect x="10" y="-12" width="3" height="17"/><circle class="brass" cx="-11.5" cy="-14" r="2.4"/><circle class="brass" cx="0" cy="-17" r="2.4"/><circle class="brass" cx="11.5" cy="-14" r="2.4"/><rect x="-25" y="1" width="50" height="4" rx="2"/><path d="M-24 5 H24 L18 17 Q0 23 -18 17 Z"/><rect x="-14" y="19" width="4" height="6"/><rect x="10" y="19" width="4" height="6"/><rect x="-17" y="25" width="34" height="3"/></g></svg>

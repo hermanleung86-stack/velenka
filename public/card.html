@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
+<script>
+(function(){
+  var id=new URLSearchParams(location.search).get("id")||"";
+  window.__cardId=id;
+  if(id)document.documentElement.setAttribute("data-waitart","");
+  if(id && !/^amy-01$/i.test(id)) document.documentElement.setAttribute("data-card","own");
+  if(id){
+    window.__cardArtPromise=fetch("/api/card/"+encodeURIComponent(id),{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    window.__wardPromise=fetch("/api/dressing-room/jobs/looks?id="+encodeURIComponent(id),{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+  }
+})();
+</script>
 <title>VELENKA UI Concepts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;600;700&family=LXGW+WenKai+TC&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Iansui&family=Huninn&family=Chiron+GoRound+TC&family=Special+Elite&family=Playfair+Display:wght@600;800&family=Orbitron:wght@500;700&family=Zhi+Mang+Xing&family=Long+Cang&display=swap" rel="stylesheet">
@@ -11,6 +23,17 @@
 :root{color-scheme:light;--paper:#f3ecdc;--ink:#2e3a2f;--green:#22402f;--green2:#2f5540;--gold:#b08d4f;--gold2:#c9a86a;--line:#8a9a7d;--red:#9c3b32}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html[data-card="own"] #portraitImg:not([src]),
+html[data-card="own"] #standeeImg:not([src]){visibility:hidden}
+html[data-waitart]:not(.live) main.card{visibility:hidden}
+html[data-card="own"] #portraitImg:not([src]) ~ .glassbreak,
+html[data-card="own"] #portraitImg:not([src]) ~ .sfx-pressure{display:none!important}
+html[data-card="own"] #namePlate span,
+html[data-card="own"] #npPreviewText,
+html[data-card="own"] .idfields dd.name{visibility:hidden}
+html[data-card="own"].ready #namePlate span,
+html[data-card="own"].ready #npPreviewText,
+html[data-card="own"].ready .idfields dd.name{visibility:visible}
 /* body 固定做 app shell：成頁永遠不捲。不固定的話，點擊對白輸入框／
    程式 focus 那時瀏覽器會為了捲去焦點推動成張卡（版面高 929 大過窗口，
    scale 後明明看得完都照捲），頂部裁走、底部留空 */
@@ -99,8 +122,8 @@ button.nameplate:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .badge .tagimg{display:block;width:33px;height:auto;margin:0 auto;filter:drop-shadow(0 1px 1.5px rgba(60,50,20,.28))}
 .badge span{display:block;margin-top:2px;font-size:14.5px;font-weight:600;letter-spacing:.16em;text-indent:.16em;white-space:nowrap}
 .badge.centre{width:46px;flex:0 1 46px;padding-top:0;position:relative}
-.badge.centre .tagimg{width:63px;margin-left:calc(50% - 31.5px)}
-.badge.centre span{margin-top:-5px;position:relative}
+.badge.centre .tagimg{width:auto;margin:0;object-fit:contain}
+.badge.centre span{position:static;line-height:1.25}
 /* 中央階層圓章：香戶香爐（象牙底、雙黃銅圈，同兩邊 tag 同大） */
 .medal{--face:#f7ecd4;--ring:#84643a;--ring2:rgba(176,141,79,.74);--emblem:#3d4028;
  display:inline-flex;flex-direction:column;align-items:center;color:var(--emblem);line-height:1;pointer-events:none}
@@ -452,8 +475,8 @@ body.motion-off .standee,body.motion-off .standee-shadow{animation:none}
 @keyframes actLookSh{0%,50%,100%{transform:translateX(-50%) scaleX(1);opacity:.85}
  18%,32%{transform:translateX(calc(-50% - 5px)) scaleX(.94);opacity:.82}
  68%,82%{transform:translateX(calc(-50% + 5px)) scaleX(.94);opacity:.82}}
-.speech{position:absolute;top:9px;left:50%;right:auto;transform:translateX(-50%);transform-origin:50% 100%;
- z-index:5;white-space:nowrap;
+.speech{position:absolute;top:9px;left:50%;right:auto;margin-left:var(--speechx,0px);margin-top:var(--speechy,0px);transform:translateX(-50%);transform-origin:50% 100%;
+ z-index:5;white-space:nowrap;cursor:grab;touch-action:none;
  padding:6px 20px 7px;font-size:16.5px;font-weight:600;letter-spacing:.24em;text-indent:.24em;color:var(--green);
  background:linear-gradient(#fffdf4,#f6ecd2);border:1.5px solid var(--green2);border-radius:16px;
  box-shadow:0 3px 8px rgba(35,50,35,.3),inset 0 1px 0 #fff;transition:transform .15s ease}
@@ -462,7 +485,8 @@ body.motion-off .standee,body.motion-off .standee-shadow{animation:none}
 .speech::after{content:"";position:absolute;left:50%;right:auto;bottom:-7.5px;width:13px;height:13px;
  transform:translateX(-50%) rotate(45deg);background:#f3e8cc;
  border-right:1.5px solid var(--green2);border-bottom:1.5px solid var(--green2);border-bottom-right-radius:3px}
-.speech:active{transform:translateX(-50%) scale(.96)}
+.speech.dragging{cursor:grabbing;transition:none}
+body.pos-locked .speech{cursor:default}
 .speech.pop{animation:spop .32s ease}
 @keyframes spop{35%{transform:translateX(-50%) scale(1.07) rotate(-1deg)}}
 /* 特效 bubble 同正常 bubble 同一位：人物頭上、舞台頂正中（.halluline
@@ -504,8 +528,8 @@ body.night .glyph svg{width:72%;height:72%;fill:none;stroke:#ecd9a8;stroke-width
 .p4{right:8px;top:16%}
 .p5{right:8px;top:45.5%}
 .p6{right:8px;top:72.5%}
-.statusrow{display:flex;align-items:center;gap:8px;padding:7px 2px}
-.statusrow .st{flex:1;font-size:13px;letter-spacing:.12em;color:#4c5a45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.statusrow{display:flex;align-items:center;gap:6px;padding:7px 2px}
+.statusrow .st{flex:0 1 auto;margin-left:auto;max-width:42%;font-size:13px;letter-spacing:.08em;color:#4c5a45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .statusrow .st.bad{white-space:normal;overflow:visible;letter-spacing:.04em;line-height:1.45}
 .statusrow .st .sthead{display:block;font-weight:900;color:#8e2f26;letter-spacing:.08em}
 .statusrow .st .stdeg{display:block;font-size:12px;font-weight:600;color:#5c4a38}
@@ -513,11 +537,11 @@ body.night .statusrow .st .sthead{color:#f0a49a}
 body.night .statusrow .st .stdeg{color:#cdbf9e}
 .stdeg-now{display:block;margin-top:3px;font-size:13.5px;font-weight:700;line-height:1.6;color:#6e201a}
 body.night .stdeg-now{color:#f3c4ba}
-.motiontoggle{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--green);
+.motiontoggle{flex:none;display:inline-flex;align-items:center;gap:4px;padding:6px 7px;color:var(--green);
  background:linear-gradient(#fdf8ea,#eee2c6);border:1px solid var(--gold);border-radius:3px;box-shadow:0 1px 3px rgba(60,50,20,.25)}
 .motiontoggle:active{transform:translateY(1px)}
-.motiontoggle .mt-label{font-size:13.5px;font-weight:700;letter-spacing:.16em;text-indent:.16em}
-.motiontoggle .mt-cur{font-size:13px;font-weight:600;letter-spacing:.1em;color:#6d5a2e}
+.motiontoggle .mt-label{font-size:13px;font-weight:700;letter-spacing:.06em;text-indent:.06em}
+.motiontoggle .mt-cur{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:#6d5a2e}
 .motiontoggle .mt-arrow{font-size:10px;color:var(--gold);transition:transform .25s}
 .motiontoggle[aria-expanded="true"]{background:linear-gradient(#2f5540,#22402f);color:#f3ead2;border-color:var(--gold2)}
 .motiontoggle[aria-expanded="true"] .mt-cur{color:#e9dcbc}
@@ -738,11 +762,15 @@ body.night .themegrid button{color:#e6dfc9}
 .wardgrid .thumb img{position:absolute;left:50%;top:0;height:330%;width:auto;max-width:none;transform:translateX(-50%)}
 /* 三套裝專用對齊縮圖：已裁切到同一頭大小／眼線／肩線，成張填滿縮圖框 */
 .wardgrid .thumb img.aligned{left:0;top:0;width:100%;height:100%;object-fit:cover;transform:none}
+.wardgrid .wardx{position:absolute;top:2px;right:2px;z-index:2;width:16px;height:16px;border-radius:50%;
+ background:rgba(20,12,10,.82);color:#f3ead2;font-size:11px;line-height:16px;text-align:center;cursor:pointer}
 .wardgrid .empty{display:grid;place-items:center;height:100%;color:#c9d4bd;font-size:11px;line-height:1.5;letter-spacing:.1em}
 .wardgrid .empty b{display:block;font-size:20px;font-weight:400;color:#e9dcbc}
+.wardgrid .thumb.genwait{background:linear-gradient(#24362b,#17241c)}
+.wardgrid .thumb.genwait .empty{color:#f3ead2}
 .wardgrid .genbar{position:absolute;left:5px;right:5px;bottom:5px;height:5px;border-radius:3px;
  background:rgba(10,18,12,.65);overflow:hidden}
-.wardgrid .genbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#f0d9a0);transition:width .15s linear}
+.wardgrid .genbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a86a,#f0d9a0);transition:width .25s linear}
 .wardgrid .genpct{position:absolute;left:0;right:0;bottom:13px;font-size:10.5px;font-weight:700;color:#f3ead2;
  text-shadow:0 1px 3px rgba(0,0,0,.8);letter-spacing:.06em}
 .wardgrid .nm{display:block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
@@ -767,6 +795,7 @@ body.night .wardnote{color:#b6c2ab}
 .wardgen{width:100%;margin-bottom:9px;padding:10px 8px;font-size:14.5px;font-weight:800;letter-spacing:.18em;text-indent:.18em;color:#f3ead2;
  background:linear-gradient(#2f5540,#22402f);border:1px solid var(--gold2);border-radius:4px;box-shadow:0 2px 6px rgba(34,64,47,.35)}
 .wardgen:active{transform:translateY(1px)}
+#wardSave{margin-top:8px}
 /* 更衣室：全卡覆蓋，選部件（上衣／下身／鞋／飾物／髮型／表情／姿勢，每種 8 款男女通用）確認生成 */
 .dresswrap{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;overflow:hidden;
  background:radial-gradient(120% 50% at 50% 0%,rgba(255,252,240,.75),transparent 60%),linear-gradient(165deg,#f6efdd,#efe4cb 55%,#e9dcbc);
@@ -803,11 +832,18 @@ body.night .dressfoot{background:rgba(18,30,22,.7)}
 .dresssel-head b{font-size:13px;font-weight:900;letter-spacing:.3em}
 .dresssel-head span{font-size:11px;font-weight:600;letter-spacing:.08em;opacity:.68}
 .dresssel-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
-.dresssel-grid button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 3px 5px;
+.dresssel-grid .selcell{position:relative;min-width:0}
+.dresssel-grid .seljump{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-width:0;padding:4px 3px 5px;
  color:inherit;background:rgba(127,127,127,.13);border:1px solid rgba(176,141,79,.85);border-radius:7px;
  box-shadow:0 1px 3px rgba(60,50,20,.16)}
-.dresssel-grid button:active{transform:translateY(1px)}
-.dresssel-grid button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.dresssel-grid .seljump:active{transform:translateY(1px)}
+.dresssel-grid .seljump:focus-visible,.dresssel-grid .selx:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.dresssel-grid .selx{position:absolute;top:1px;right:1px;z-index:1;width:18px;height:18px;padding:0;
+ display:grid;place-items:center;font-size:11px;line-height:1;color:#f3ead2;
+ background:rgba(24,40,30,.9);border:1px solid var(--gold2);border-radius:50%}
+.dresssel-grid .selx:active{transform:translateY(1px)}
+.partgrid .partthumb.none,.dresssel-grid .selthumb.none{background-image:none;display:grid;place-items:center;font-size:20px;opacity:.55}
+.partgrid .partthumb.none::before,.dresssel-grid .selthumb.none::before{content:"—"}
 .dresssel-grid .selthumb{display:block;width:100%;aspect-ratio:6/7;border-radius:4px;border:1px solid rgba(138,154,125,.85);
  background-color:#f8f0e2;background-image:url(assets/dress-sheet.webp);background-size:800% 700%;background-repeat:no-repeat}
 .dresssel-grid .selcat{font-size:9.5px;font-weight:700;letter-spacing:.12em;line-height:1.2;opacity:.72;white-space:nowrap}
@@ -824,6 +860,13 @@ body.night .dressfoot{background:rgba(18,30,22,.7)}
 #genBar.done .genlabel{background:linear-gradient(#2f5540,#22402f)}
 #genBar .gentrack{height:5px;background:rgba(24,40,30,.55)}
 #genBar .genfill{height:100%;width:0;background:linear-gradient(90deg,#a07c3e,#c9a86a 55%,#f0d9a0);box-shadow:0 0 8px rgba(201,168,106,.9);transition:width .18s linear}
+@media(max-width:520px){
+  #genBar .genlabel{left:8px;right:8px;bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-width:none;text-align:left}
+  #genBar .gentrack{position:absolute;left:8px;right:8px;height:3px;border-radius:3px;
+    bottom:calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .card:has(#genBar.show) .page.scroll.on{padding-bottom:78px}
+}
 /* 名牌自訂面板兩層：主 list 每項顯示當前 preview，點擊入子 list 選全部選項，
    選完自動回主 list 即見 preview 更新；面板固定在名牌下方，不遮名牌本身 */
 #namePop{left:27px;top:240px;width:min(304px,calc(var(--cardw) - 48px));max-height:min(80vh,600px);overflow-y:auto}
@@ -977,19 +1020,18 @@ body.night .fpop .row{border-bottom-color:rgba(138,154,125,.55)}
 .idclose:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .idmark{position:absolute;right:-20px;top:58px;opacity:.1;pointer-events:none}
 .idmark svg{width:152px;filter:none}
-/* 相片貼齊頭四行資料高度（姓名／階層／身份／性格）；身高體重（第 5 行）同性別年齡（第 6 行）全闊行填滿相片下面，不留空白 */
+/* 相片貼齊頭四行資料高度（姓名／階層／身份／性格）；身高體格（第 5 行）同性別年齡（第 6 行）全闊行填滿相片下面，不留空白 */
 .idbody{--idlab:38px;--idgap:8px;--idans1:79px;position:relative;z-index:1;display:grid;grid-template-columns:118px 1fr;column-gap:15px;padding:15px 16px 6px}
-.idphoto{grid-row:1/5;min-height:0}
-.idphoto .ph{position:relative;height:100%;overflow:hidden;border:1.5px solid var(--green2);outline:1px solid rgba(176,141,79,.65);outline-offset:2px;background:#d8cdb2;
+.idphoto{grid-row:1/5;align-self:start;height:156px}
+.idphoto .ph{position:relative;height:156px;overflow:hidden;border:1.5px solid var(--green2);outline:1px solid rgba(176,141,79,.65);outline-offset:2px;background:#d8cdb2;
  box-shadow:0 3px 7px rgba(45,40,18,.3)}
-/* 登記相同特寫同構圖：圖盒四邊闊 18px＋scale 1.11，位置跟特寫拖動同步（--idshiftx／--idshifty） */
-.idphoto img{position:absolute;top:-18px;left:-18px;display:block;width:calc(100% + 36px);height:calc(100% + 36px);
- object-fit:cover;object-position:top center;
- transform:translate(var(--idshiftx,0px),var(--idshifty,10px)) scale(1.11)}
+.idphoto img{position:absolute;inset:0;display:block;width:100%;height:100%;
+ object-fit:cover;object-position:center 12%;
+ transform:translate(var(--idshiftx,0px),var(--idshifty,0px))}
 .idfields{display:contents}
 .idfields .fr{grid-column:2;min-width:0}
 .idfields .fr:nth-child(5),.idfields .fr:nth-child(6){grid-column:1/-1}
-/* 資料欄位成直欄對齊：標籤一欄（姓名／階層／身份／性格同體重／年齡同 x），
+/* 資料欄位成直欄對齊：標籤一欄（姓名／階層／身份／性格同體格／年齡同 x），
    答案一欄左對齊（頭四行答案同 52 kg／17 歲同 x）；身高／性別同 168 cm／女各自成欄 */
 .idfields .fr{display:grid;grid-template-columns:var(--idlab) 1fr;column-gap:var(--idgap);
  align-items:baseline;padding:5.5px 0;border-bottom:1px dashed rgba(138,154,125,.85)}
@@ -999,14 +1041,20 @@ body.night .fpop .row{border-bottom-color:rgba(138,154,125,.55)}
 .idfields dd.name{font-size:21px;font-weight:700;letter-spacing:.16em;line-height:1.25}
 .idfields dd.en{font-size:14.5px;letter-spacing:.24em}
 .idfields dd .tier{display:inline-flex;align-items:center;gap:6px}
-.idfields dd .tier .medal svg{width:31px;filter:none}
+.idfields dd .tier .medal svg,.idfields dd .tier .medal img{width:31px;height:auto;display:block;filter:none}
 .idfields .fr.duo{grid-template-columns:var(--idlab) var(--idans1) var(--idlab) 1fr}
 .idfields .pair{display:contents}
 .idfields .pair .k{text-align:left;font-size:12.5px;letter-spacing:.16em;color:#5c6a52;white-space:nowrap}
 .idfields .pair .v{min-width:0;text-align:left;font-size:15.5px;font-weight:600;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
 .idbio{position:relative;z-index:1;margin:0 16px 16px;padding:9px 66px 2px 0;border-top:1px solid var(--line)}
 .idbio h3{font-size:12.5px;font-weight:700;letter-spacing:.3em;color:#5c6a52;margin-bottom:5px}
-.idbio p{font-size:14px;line-height:1.75;color:var(--ink);text-align:justify}
+.idbio.long{display:none}
+.idstory{display:none;position:relative;z-index:1;padding:14px 16px 18px;max-height:min(68vh,540px);overflow:auto}
+.idcard.show-story .idstory{display:block}
+.idcard.show-story .idbody,.idcard.show-story .idbio,.idcard.show-story .idstamp,.idcard.show-story .idmissions{display:none}
+.idstory h3{font-size:15px;font-weight:800;letter-spacing:.3em;text-indent:.3em;text-align:center;color:var(--green);margin-bottom:10px}
+.idstory h3::before{content:"◆ ";color:var(--gold);font-size:11px;vertical-align:2px}
+.idstory p{font-size:15px;line-height:1.9;color:var(--ink);text-align:justify;text-indent:2em;margin:0 0 12px}
 .idstamp{position:absolute;right:10px;bottom:10px;z-index:2;width:70px;height:70px;border-radius:50%;pointer-events:none;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;
  color:var(--red);border:2px solid rgba(156,59,50,.8);opacity:.82;mix-blend-mode:multiply;transform:rotate(-11deg)}
@@ -1055,7 +1103,7 @@ body.night .tminfo .tmsub{color:#b6c2ab}
 .teampick .tpstep{min-width:36px;padding:7px 0;font-size:16px;text-align:center}
 .teampick .tpjoin,.teampick .tprand{padding:8px 16px;font-size:14px}
 body.night .teampick .teamno{background:#1f3528;color:#f0e6c8}
-/* 幕間階段（Downtime）：成長（A–C）6 點、生活（D–J）6 點，兩池不互通；玩完一次各 +6（上限各 6/6），花了不自動補，結算後累計進度保留 */
+/* 幕間階段（Downtime）：成長（A–C）6 點、生活（D–J）6 點，兩池不互通；花了不自動補，也沒有補點按鈕，結算後累計進度保留 */
 .dtpoints{display:flex;align-items:center;gap:8px;margin-top:9px;padding:8px 11px;
  border:1.5px solid var(--gold);border-radius:5px;background:linear-gradient(rgba(255,248,224,.85),rgba(240,226,190,.6))}
 .dtpoints .lab{white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--green)}
@@ -1595,9 +1643,8 @@ body.night .skrow .total{background:#1f3528;color:#f0e6c8}
  .tools button{height:24px;font-size:12px}
  .nameplate{width:84%;font-size:13.5px;letter-spacing:.16em;text-indent:.16em;padding:3px 0 4px}
  .badges{gap:4px;padding:0}
- .badge{width:34px;flex-basis:34px;padding-top:1px}
- .badge.centre{width:40px;flex-basis:40px}
- .badge .tagimg{width:25px}
+ .badge,.badge.centre{width:34px;flex-basis:34px;padding-top:1px}
+ .badge .tagimg{width:auto;height:23px}
  .medal svg{width:43px}
  .badge.centre .medal{margin-left:calc(50% - 21.5px)}
  .badge span{font-size:12.5px;margin-top:0}
@@ -2376,6 +2423,7 @@ body.fx-mental-edge-on .mentaledge{display:block}
 body.fx-hallu-lv2 .speech::before,body.fx-hallu-lv3 .speech::before,
 body.fx-hallu-lv3 .nameplate span::before{content:none!important;animation:none}
 .halluline{position:absolute;left:0;right:0;top:9px;z-index:18;display:none;
+ transform:translate(var(--speechx,0px),var(--speechy,0px));
  justify-content:center;pointer-events:none;padding:0 12px}
 body.fx-mental-on:has(#pg-char.on) .halluline,
 body.fx-selftalk-on:has(#pg-char.on) .halluline{display:flex}
@@ -2653,9 +2701,10 @@ body.night .sechead .secsub{color:#b6c6a8}
 .tierskill .pol.half{background:radial-gradient(circle at 35% 28%,#c9a86a,#8a6d35 75%)}
 .tierskill .pol.neg{background:radial-gradient(circle at 35% 28%,#b23a30,#6e201a 75%)}
 .tierskill .tbody{flex:1;min-width:0}
-.tierskill h4{font-size:15px;font-weight:800;letter-spacing:.12em;line-height:1.35}
-.tierskill p{margin-top:1px;font-size:13.5px;font-weight:600;line-height:1.6;opacity:.92}
-.tierskill .use{flex:none;margin-top:2px}
+.tierskill .tshead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.tierskill h4{flex:0 1 auto;min-width:0;font-size:15px;font-weight:800;letter-spacing:.12em;line-height:1.35}
+.tierskill p{margin-top:2px;font-size:13.5px;font-weight:600;line-height:1.6;opacity:.92}
+.tierskill .use{flex:1 1 12em;min-width:min(100%,12em);margin-top:1px;white-space:normal;line-height:1.45;text-align:left}
 /* 起源選擇器：10 階層起源，5×2 格，顏色跟 chips 主題 */
 .chips.originpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:2px 0 4px}
 .originpick button{padding:8px 2px;font-size:14.5px;font-weight:700;letter-spacing:.14em;text-indent:.14em;border-radius:5px}
@@ -5803,7 +5852,6 @@ body{--wound:0;--gray:0}
 .standee{filter:drop-shadow(0 6px 10px rgba(30,40,25,.35));
  transition:filter .6s ease}
 .woundlayer{display:none!important;z-index:2;pointer-events:none;aspect-ratio:501/1214;filter:none;
- -webkit-mask-image:url(assets/amy-base-full.webp);mask-image:url(assets/amy-base-full.webp);
  -webkit-mask-size:100% 100%;mask-size:100% 100%;
  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .woundlayer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -6520,6 +6568,8 @@ body.night .staticon.off{background:rgba(30,34,30,.7);color:#9aa294}
 #pg-gear .hands .val .glyph{flex:none}
 #pg-gear .hands .val .handnm{flex:none;max-width:calc(100% - 31px)}
 #pg-gear .hands .val .tag{margin-left:31px}
+#pg-gear .hands .val .tag.wlv,.detailcard h4 .wlv,.handtile .tnm .wlv,#catList .catrow .nm .wlv{
+  margin-left:4px;flex:none;padding:0 5px;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:1px}
 .handpick:active{opacity:.75}
 /* 空置／佔用標籤對齊：lab 必須是 flex（之前 display:block 覆寫令標籤
    跟 baseline 浮動，空置同佔用高低不一致）；兩款標籤同高同闊、置中 */
@@ -6581,9 +6631,8 @@ body.night .lmrow b{color:#f0e6c8}body.night .lmrow small{color:#b6c6a8}
  .tools button{height:24px;font-size:12px}
  body[class] .nameplate{font-size:13.5px;padding:3px 0 4px}
  .badges{gap:4px;padding:0}
- .badge{width:34px;flex-basis:34px;padding-top:1px}
- .badge.centre{width:40px;flex-basis:40px}
- .badge .tagimg{width:25px}
+ .badge,.badge.centre{width:34px;flex-basis:34px;padding-top:1px}
+ .badge .tagimg{width:auto;height:23px}
  .medal svg{width:43px}
  .badge.centre .medal{margin-left:calc(50% - 21.5px)}
  .badge span{font-size:12.5px;margin-top:0}
@@ -6644,9 +6693,8 @@ body.night .lmrow b{color:#f0e6c8}body.night .lmrow small{color:#b6c6a8}
  .portrait{width:32%}
  .tools button{height:23px}
  body[class] .nameplate{font-size:12.5px;padding:2px 0 3px}
- .badge{width:31px;flex-basis:31px}
- .badge.centre{width:37px;flex-basis:37px}
- .badge .tagimg{width:22px}
+ .badge,.badge.centre{width:31px;flex-basis:31px}
+ .badge .tagimg{width:auto;height:22px}
  .medal svg{width:39px}
  .badge.centre .medal{margin-left:calc(50% - 19.5px)}
  .badge span{font-size:11.5px}
@@ -6696,7 +6744,7 @@ body.night .lmrow b{color:#f0e6c8}body.night .lmrow small{color:#b6c6a8}
  .inner{padding-top:4px}
  .tools{margin-bottom:3px}
  .tools button{height:22px;font-size:11px}
- .badge .tagimg{width:21px}
+ .badge .tagimg{width:auto;height:21px}
  .medal svg{width:37px}
  .badge.centre .medal{margin-left:calc(50% - 18.5px)}
  .badge span{font-size:11px}
@@ -6726,7 +6774,7 @@ body.night .lmrow b{color:#f0e6c8}body.night .lmrow small{color:#b6c6a8}
 }
 @media(max-height:380px){
  .tools button{height:20px}
- .badge .tagimg{width:19px}
+ .badge .tagimg{width:auto;height:19px}
  .medal svg{width:33px}
  .badge.centre .medal{margin-left:calc(50% - 16.5px)}
  .xwrap{height:36px;--swapY:20px}
@@ -6826,7 +6874,10 @@ body.motion-off .partmark.lv4 .blood-drop{opacity:.85}
  background:linear-gradient(#fdf8ea,#eee2c6);border:1px solid var(--gold);border-radius:3px;
  box-shadow:0 1px 3px rgba(60,50,20,.25);transition:background .25s,color .25s}
 .partlinetoggle:active{transform:translateY(1px)}
-body.partlines-on .partlinetoggle{background:linear-gradient(#2f5540,#22402f);color:#f3ead2;border-color:var(--gold2)}
+body.partlines-on #partLineToggle,body.pos-locked #posLock{background:linear-gradient(#2f5540,#22402f);color:#f3ead2;border-color:var(--gold2)}
+body:not(.pos-locked) .plate{cursor:grab}
+body:not(.pos-locked) .plate.dragging{cursor:grabbing}
+body.pos-locked .plate,body.pos-locked #standeeImg,body.pos-locked .portrait .frame{cursor:default}
 /* ===== 圖文教學圖同主要圖差不多大：教學圖闊跟術圖（128px，手機 120px），
    高最少 112px 貼近術圖實際高度（全圖 fill 不裁切）；
    右邊文字在格內垂直置中，不貼頂留空在下面 ===== */
@@ -7755,7 +7806,8 @@ body:is(.theme-noble,.theme-board,.theme-neon,.theme-market,.theme-blood,.theme-
  .spellmain .proflab{color:var(--gold2)}
 /* 深色 theme：「虛線」開啟狀態用 theme 亮色底＋深字 */
 body.partlines-on:is(.theme-noble,.theme-board,.theme-neon,.theme-market,.theme-blood,.theme-spirit,.theme-detective,.theme-darkxmas,.theme-chart)
- .partlinetoggle{background:var(--gold2);color:#201408;border-color:var(--gold2)}
+ #partLineToggle,body.pos-locked:is(.theme-noble,.theme-board,.theme-neon,.theme-market,.theme-blood,.theme-spirit,.theme-detective,.theme-darkxmas,.theme-chart)
+ #posLock{background:var(--gold2);color:#201408;border-color:var(--gold2)}
 body:is(.theme-noble,.theme-board,.theme-neon,.theme-market,.theme-blood,.theme-spirit,.theme-detective,.theme-darkxmas,.theme-chart)
  .tempfx button.on{background:var(--gold2);color:#201408;border-color:var(--gold2)}
 /* 深色 theme：輸入框淺底＋淺字同病，改深底 */
@@ -7965,7 +8017,7 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
           <button id="toolWardrobe" aria-expanded="false" aria-label="衣櫃">👕</button><button id="toolTheme" aria-expanded="false" aria-label="主題，點擊可以選擇角色卡主題。">🎨</button>
         </div>
         <div class="frame" tabindex="0" role="group" aria-label="特寫，按住並拖動可以上下左右調整位置，也可以使用方向鍵調整位置。" title="按住並拖動可以調整位置。">
-          <div class="frameclip"><img id="portraitImg" src="assets/amy-base-close.webp" alt="涅墨西斯特寫"><div class="portraitgray" aria-hidden="true"></div><svg class="portraitwound" viewBox="0 0 768 960" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <div class="frameclip"><img id="portraitImg" alt="角色特寫"><div class="portraitgray" aria-hidden="true"></div><svg class="portraitwound" viewBox="0 0 768 960" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
             <defs>
               <filter id="pwBlur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
               <filter id="pwBlur14" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
@@ -8050,9 +8102,9 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       </div>
       <div class="right">
         <div class="badges">
-          <div class="badge"><img class="tagimg" src="assets/tag-student.png" alt="學生畢業帽圓章"><span>學生</span></div>
-          <div class="badge centre"><span class="medal" role="img" aria-label="香戶香爐圓章"><svg viewBox="34 2.5 92 92" aria-hidden="true"><circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path class="line" d="M0 -25 C-5 -19 5 -16 0 -10" stroke-width="2.6"/><rect x="-13" y="-12" width="3" height="17"/><rect x="-1.5" y="-15" width="3" height="20"/><rect x="10" y="-12" width="3" height="17"/><circle class="brass" cx="-11.5" cy="-14" r="2.4"/><circle class="brass" cx="0" cy="-17" r="2.4"/><circle class="brass" cx="11.5" cy="-14" r="2.4"/><rect x="-25" y="1" width="50" height="4" rx="2"/><path d="M-24 5 H24 L18 17 Q0 23 -18 17 Z"/><rect x="-14" y="19" width="4" height="6"/><rect x="10" y="19" width="4" height="6"/><rect x="-17" y="25" width="34" height="3"/></g></svg><span class="medal-label">香戶</span></span></div>
-          <div class="badge sorcerer"><img class="tagimg" src="assets/tag-sorcerer.png" alt="術士尖帽圓章"><span>術士</span></div>
+          <div class="badge"><img class="tagimg" data-tagimg="role" src="assets/tags/profession-student-學生.svg" alt="學生"><span data-tag="role">學生</span></div>
+          <div class="badge centre"><img class="tagimg" data-tagimg="tier" src="assets/tags/hierarchy-xianghu-香戶.svg" alt="香戶"><span data-tag="tier">香戶</span></div>
+          <div class="badge sorcerer"><img class="tagimg" data-tagimg="kind" src="assets/tags/identity-sorcerer-術士.svg" alt="術士"><span data-tag="kind">術士</span></div>
           <button class="more" id="moreBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="更多資料，點擊可以查看身份證。">更多<br>資料 →</button>
         </div>
         <div class="align">
@@ -8291,7 +8343,7 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
        </div>
        <canvas id="fxCanvas" aria-hidden="true"></canvas>
       <div class="standee-shadow" aria-hidden="true"></div>
-      <img class="standee" id="standeeImg" src="assets/amy-base-full.webp" alt="涅墨西斯立繪" tabindex="0" role="group" aria-label="全身角色，按住並拖動可以上下左右移動，也可以使用方向鍵移動。" title="按住並拖動可以移動。">
+      <img class="standee" id="standeeImg" alt="角色立繪" tabindex="0" role="group" aria-label="全身角色，按住並拖動可以上下左右移動，也可以使用方向鍵移動。" title="按住並拖動可以移動。">
 <div class="standee woundlayer" id="woundLayer" aria-hidden="true"><svg viewBox="0 0 500 1214" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <filter id="wBlur6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
@@ -8393,11 +8445,10 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       <button class="stagebtn" id="stageFx" style="right:8px" aria-haspopup="dialog" aria-expanded="false" aria-label="特效，點擊可以選擇背景動態特效，並逐個調整每個特效的密度與速度。">✨</button>
       <div class="fpop" id="statusPop" role="dialog" aria-label="休息" aria-hidden="true">
         <h3>休息<button class="x" data-pop-close="statusPop" aria-label="收起休息">✕</button></h3>
-        <p class="restnote"><b>小休息</b>會使能量、策略點、總 HP 與盾耐久各回復 1 點，<b>壓力減少 1 點</b>；<b>大休息</b>會使上述數值各回復 2 點，<b>壓力減少 2 點</b>。部位 HP 不會因休息而回復。<b>神跡術</b>會使全部數值回復至上限，並移除全部負面狀態，使用時需要輸入密碼。<b>任務開始</b>會補滿 HP、能量與策略點，使壓力回復至 0／目前上限，補滿沒有永久傷害的部位，並移除完場效果，使用時需要輸入密碼。<span class="resthallu" id="restHalluNote" hidden></span></p>
         <div class="restgrid" id="statusRows"></div>
         <div class="restbtns">
-          <button class="restbtn" id="restSmall" data-rest="1"><span class="rt">小休息 <em>+1</em></span><small></small></button>
-          <button class="restbtn big" id="restBig" data-rest="2"><span class="rt">大休息 <em>+2</em></span><small></small></button>
+          <button class="restbtn" id="restSmall" data-rest="1"><span class="rt">小休息 <em>+1</em></span></button>
+          <button class="restbtn big" id="restBig" data-rest="2"><span class="rt">大休息 <em>+2</em></span></button>
         </div>
         <button class="restbtn miracle" id="restMiracle" aria-expanded="false" aria-controls="miraclePass"><span class="rt">神跡術！</span><small></small></button>
         <div class="miraclepass" id="miraclePass" hidden>
@@ -8441,10 +8492,11 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       <button class="hideparts" id="hideParts" aria-pressed="false" aria-label="隱藏部位 HP">
         <svg viewBox="0 0 24 18" aria-hidden="true"><path class="eye" d="M1.5 9Q6 2.8 12 2.8T22.5 9Q18 15.2 12 15.2T1.5 9Z"/><circle class="iris" cx="12" cy="9" r="3.4"/><circle class="pupil" cx="12" cy="9" r="1.3"/><path class="slash" d="M3.5 16.5 20.5 1.5"/></svg>
       </button>
-      <button class="st" id="statusLine" aria-haspopup="dialog" aria-label="狀態：目前沒有異常狀態，點擊可以查看詳情。"><span class="stlab">狀態</span><span class="starrow" aria-hidden="true">›</span></button>
+      <button class="partlinetoggle" id="posLock" type="button" aria-pressed="false" aria-label="鎖定特寫、全身、對白和部位盒的位置">鎖定</button>
       <button class="motiontoggle" id="actionBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="動作，點擊可以選擇角色動作。">
         <span class="mt-label">動作</span><span class="mt-cur" id="actionCur">停止</span><span class="mt-arrow" aria-hidden="true">▾</span>
       </button>
+      <button class="st" id="statusLine" aria-haspopup="dialog" aria-label="狀態：目前沒有異常狀態，點擊可以查看詳情。"><span class="stlab">狀態</span><span class="starrow" aria-hidden="true">›</span></button>
     </div>
     </section>
     <section class="page scroll" id="pg-ability" aria-label="能力"></section><section class="page scroll" id="pg-gear" aria-label="裝備"></section><section class="page scroll" id="pg-spells" aria-label="術式"></section><section class="page scroll" id="pg-traits" aria-label="特性"></section><section class="page scroll" id="pg-relations" aria-label="關係"></section><section class="page scroll" id="pg-other" aria-label="其他"></section>
@@ -8456,7 +8508,7 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       </div>
       <div class="dressfoot">
         <div class="dresssel" aria-label="已經選擇的部件。">
-          <div class="dresssel-head"><b>你已經完成選擇。</b><span>點擊圖片可以返回該格修改。</span></div>
+          <div class="dresssel-head"><b>你已經完成選擇。</b><span>點圖片返回該格。✕ 取消這項。</span></div>
           <div class="dresssel-grid" id="dressSelGrid"></div>
         </div>
         <button class="dressgo" id="dressGo">確認生成</button>
@@ -8679,7 +8731,8 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       <span class="wptext"><b id="wardPreviewName"></b><span class="wpparts" id="wardPreviewParts"></span><span class="wpst" id="wardPreviewState"></span></span>
     </div>
     <div class="wardgrid" id="wardGrid"></div>
-    <p class="wardnote" id="wardNote">點擊造型即可即時換上；生成完成之後，系統會自動換上新造型，並將其存入衣櫃。</p>
+    <button class="wardgen" id="wardSave" type="button">確定穿戴</button>
+    <p class="wardnote" id="wardNote">選好造型後按確定，才會存成穿戴中。沒按確定就關掉，不會改掉已經穿上的圖。</p>
   </div>
   <div class="fpop" id="themePop" role="dialog" aria-label="角色卡主題" aria-hidden="true">
     <h3>主題<button class="x" data-pop-close="themePop" aria-label="收起主題選擇">✕</button></h3>
@@ -8697,16 +8750,16 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       <span class="medal idmark" aria-hidden="true"><svg viewBox="34 2.5 92 92" aria-hidden="true"><circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path class="line" d="M0 -25 C-5 -19 5 -16 0 -10" stroke-width="2.6"/><rect x="-13" y="-12" width="3" height="17"/><rect x="-1.5" y="-15" width="3" height="20"/><rect x="10" y="-12" width="3" height="17"/><circle class="brass" cx="-11.5" cy="-14" r="2.4"/><circle class="brass" cx="0" cy="-17" r="2.4"/><circle class="brass" cx="11.5" cy="-14" r="2.4"/><rect x="-25" y="1" width="50" height="4" rx="2"/><path d="M-24 5 H24 L18 17 Q0 23 -18 17 Z"/><rect x="-14" y="19" width="4" height="6"/><rect x="10" y="19" width="4" height="6"/><rect x="-17" y="25" width="34" height="3"/></g></svg></span>
       <div class="idbody">
         <div class="idphoto">
-          <div class="ph"><img id="idPhotoImg" src="assets/amy-base-close.webp" alt="涅墨西斯登記相"></div>
+          <div class="ph"><img id="idPhotoImg" alt="登記相"></div>
         </div>
         <dl class="idfields">
           <div class="fr"><dt>姓名</dt><dd class="name">涅墨西斯</dd></div>
-          <div class="fr"><dt>階層</dt><dd><span class="tier"><span class="medal" aria-hidden="true"><svg viewBox="34 2.5 92 92" aria-hidden="true"><circle class="face" cx="80" cy="48.5" r="44"/><circle class="ring2" cx="80" cy="48.5" r="40.5"/><circle class="ring3" cx="80" cy="48.5" r="37.5"/><ellipse class="highlight" cx="63" cy="27" rx="19" ry="9" transform="rotate(-24 63 27)"/><g class="emblem" transform="translate(80 48.5)"><path class="line" d="M0 -25 C-5 -19 5 -16 0 -10" stroke-width="2.6"/><rect x="-13" y="-12" width="3" height="17"/><rect x="-1.5" y="-15" width="3" height="20"/><rect x="10" y="-12" width="3" height="17"/><circle class="brass" cx="-11.5" cy="-14" r="2.4"/><circle class="brass" cx="0" cy="-17" r="2.4"/><circle class="brass" cx="11.5" cy="-14" r="2.4"/><rect x="-25" y="1" width="50" height="4" rx="2"/><path d="M-24 5 H24 L18 17 Q0 23 -18 17 Z"/><rect x="-14" y="19" width="4" height="6"/><rect x="10" y="19" width="4" height="6"/><rect x="-17" y="25" width="34" height="3"/></g></svg></span>香戶</span></dd></div>
+          <div class="fr"><dt>階層</dt><dd><span class="tier"><span class="medal" aria-hidden="true"><img data-tagimg="tier" src="assets/tags/hierarchy-xianghu-香戶.svg" alt=""></span>香戶</span></dd></div>
           <div class="fr"><dt>身份</dt><dd>術士・學生</dd></div>
           <div class="fr"><dt>性格</dt><dd>冷靜，謹慎</dd></div>
           <div class="fr duo">
             <div class="pair"><span class="k">身高</span><span class="v">168 cm</span></div>
-            <div class="pair"><span class="k">體重</span><span class="v">52 kg</span></div>
+            <div class="pair"><span class="k">體格</span><span class="v">瘦弱</span></div>
           </div>
           <div class="fr duo">
             <div class="pair"><span class="k">性別</span><span class="v">女</span></div>
@@ -8717,6 +8770,10 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
       <section class="idbio">
         <h3>背景故事</h3>
         <p>家人自小教導她只有神才值得相信，因此她不輕易相信人類，常常自言自語，彷彿正在與神對話。她經常因為想得太多而失眠，所以黑眼圈很重。</p>
+      </section>
+      <section class="idstory" id="idStory" aria-label="背景故事">
+        <h3>背景故事</h3>
+        <div id="idStoryBody"></div>
       </section>
       <div class="idstamp" aria-hidden="true"><span>術士學院</span><span>教務註冊處</span></div>
       <section class="idmissions" aria-label="任務記錄">
@@ -8729,6 +8786,7 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
     </div>
     <div class="idtabs" role="tablist" aria-label="身份證分頁">
       <button type="button" id="tabId" class="on" role="tab" aria-selected="true">身份資料</button>
+      <button type="button" id="tabStory" role="tab" aria-selected="false">背景</button>
       <button type="button" id="tabMission" role="tab" aria-selected="false">任務記錄</button>
     </div>
     </div>
@@ -8889,8 +8947,16 @@ body.theme-rune :is(.segctl button.on,.chips button.on,.btn.on){
 </main>
 
 <script>
-var state={pressure:[0,5],strategy:[0,2],energy:[5,5],hp:[6,8],shield:[8,8]};
-var parts={head:["頭部",3,3],rarm:["右臂",0,3],rleg:["右腿",4,4],torso:["軀幹",4,4],larm:["左臂",3,3],lleg:["左腿",0,4]};
+(function(){
+  if(new URLSearchParams(location.search).get("id"))return;
+  if(document.documentElement.getAttribute("data-card")==="own")return;
+  var close="assets/amy-base-close.webp",full="assets/amy-base-full.webp";
+  var portrait=document.getElementById("portraitImg");if(portrait)portrait.src=close;
+  var standee=document.getElementById("standeeImg");if(standee){standee.crossOrigin="anonymous";standee.src=full;}
+  var photo=document.getElementById("idPhotoImg");if(photo)photo.src=close;
+})();
+var state={pressure:[0,5],strategy:[0,2],energy:[5,5],hp:[8,8],shield:[0,0]};
+var parts={head:["頭部",3,3],rarm:["右臂",3,3],rleg:["右腿",4,4],torso:["軀幹",4,4],larm:["左臂",3,3],lleg:["左腿",4,4]};
 /* ===== 壓力系統 final（照 VELENKA壓力爆發表）：
    壓力滿一點擊一次過計算全部出結果（即時效果＋有沒有中病）：①即時效果 11 選 1（第 11 個是破壞欲：破壞目標由 GM 優先指定，GM 沒有指定先自己選物品／擺設／裝備）→ ②精神抵抗檢定（DC 跟爆發前上限：5=8、4=11、3=14、2=17、1=20；
    精神抵抗不受病扣減）→ ③失敗先抽精神病，成功沒有病。壓力清零、上限 −1。
@@ -9184,9 +9250,7 @@ function paintStatuses(){
   var el=document.getElementById("statusLine");if(!el)return;
   el._stW=el.clientWidth;
   var act=activeIlls(),scene=sceneFxList(),hurt=partHurtList();
-  /* 待處理即時效果排最前，卡面狀態行一眼見到，不用開狀態先知有東西未做 */
-  var bits=pendingFx.map(function(p){return p.name+"（待處理）";})
-    .concat(act.map(function(a){return a.def.name+" Lv"+a.level;}))
+  var bits=act.map(function(a){return a.def.name+" Lv"+a.level;})
     .concat(hurt.map(function(h){return h.name+"已經"+h.state.replace("部位","");}))
     .concat(scene.map(function(f){return f.name;}));
   if(lostItem&&!lostItem.found)bits.push("道具已經掉落，尚未發現。");
@@ -9263,20 +9327,7 @@ function queuePendingFx(ctx,immSub){
 }
 function showStatuses(){
   var act=activeIlls(),scene=sceneFxList(),body="";
-  /* 待處理即時效果排最前：預設收起只顯示名＋待處理，點擊名頭展開要做什麼，
-     右邊 ✕ 做完先點擊（會問確定移除） */
-  body+=pendingFx.map(function(p){
-    return '<div class="illacc pending"><button type="button" class="illhead" data-ill-toggle="pending-'+p.id+'"'+
-      ' aria-expanded="false" aria-label="'+esc(p.name)+'，目前待處理，點擊可以展開或收起。"><b>'+esc(p.name)+"</b>"+
-      '<span class="illlv">'+((p.xLeft||1)>1?"待處理，需要點擊 ✕ 兩次。":(p.idx===5?"待處理，還需要點擊 ✕ 一次。":"待處理"))+'</span>'+
-      '<span class="chev" aria-hidden="true">▾</span></button>'+statusX("pending:"+p.id,p.name+"（待處理）")+
-      '<div class="illbody" hidden>'+
-      '<div class="illsec"><span class="illlab">待處理</span><p>'+esc(p.detail)+"</p></div>"+
-      "</div></div>";
-  }).join("");
-  if(lastBurst)
-    body+='<p class="stnote">'+statusX("burst","上次爆發記錄")+'<b>上次爆發的記錄如下：</b>'+lastBurst+'</p>';
-  /* 手抖／心緒不靈等精神狀態：逐一一張卡，展開只寫卡面技能 −2，不寫其他 */
+  /* 即時效果不留記錄：不顯示待處理卡，也不顯示上次爆發摘要 */
   body+=scene.map(function(f){
     return '<div class="illacc"><button type="button" class="illhead" data-ill-toggle="scene-'+f.key+'"'+
       ' aria-expanded="false" aria-label="'+f.name+'，點擊可以展開或收起。"><b>'+f.name+"</b>"+
@@ -9509,8 +9560,6 @@ function finishBurst(){
   var ctx=burstCtx;
   state.pressure=[0,ctx.newMax];
   var immSub=applyImmediate(ctx.d10);
-  /* 即時效果入狀態等 ✕，關了結果卡都不會不記得做 */
-  ctx.pendingId=queuePendingFx(ctx,immSub);
   var d=BURST_D10[ctx.d10];
   var illMain;
   if(ctx.pass){
@@ -9531,7 +9580,6 @@ function finishBurst(){
       '<span class="bsub">'+(before?"等級由 Lv"+before+" 升至 Lv"+level+"。":"這是新患上的精神病。")+
       ILL_JOKES[def.id]+"</span></div></div>";
   }
-  lastBurst=burstSummary();
   render();
   if(typeof renderGear==="function")renderGear();
   var moon=document.getElementById("ic-pressure");
@@ -9560,8 +9608,6 @@ function finishBurst(){
        '<button type="button" data-burst-act="alone-no">身旁有人</button>'+
        '<button type="button" data-burst-act="alone-yes">身旁沒有其他人</button></div>'
       :"")+
-    '<p class="burstpending">此效果已經加入狀態：'+d.name+(ctx.pendingId?"（待處理）":"")+"。"+
-    ((ctx.d10===0||ctx.d10===1)?"確認之後，請點擊 ✕ 移除提醒。":"完成或結束之後，請點擊 ✕ 移除，不要忘記。")+"</p>"+
     '<p class="burstpress">壓力已經清零，上限由 '+ctx.maxBefore+" 降至 "+ctx.newMax+"。</p>";
   burstStage="done";
   document.getElementById("msgCancel").hidden=true;
@@ -9620,12 +9666,6 @@ document.getElementById("msgBody").addEventListener("click",function(e){
     if(sub)sub.innerHTML=burstCtx.alone
       ?"由於身旁沒有其他人，你自己的壓力增加 1 點，目前壓力為 "+state.pressure[0]+"／"+burstCtx.newMax+"。"
       :"對方必須進行檢定，難度為 <b>DC"+burstCtx.cruelDC+"</b>，失敗時壓力增加 1 點。";
-    lastBurst=burstSummary();
-    /* 發脾氣選了有沒有人，狀態裡面那張待處理卡跟著更新要做什麼 */
-    var pend=pendingFx.filter(function(p){return p.id===burstCtx.pendingId;})[0];
-    if(pend)pend.detail=burstCtx.alone
-      ?"由於身旁沒有其他人，你自己的壓力增加 1 點，目前壓力為 "+state.pressure[0]+"／"+burstCtx.newMax+"。完成之後，請點擊 ✕ 移除此項目。"
-      :"你會對身旁一名玩家發脾氣；對方必須進行檢定，難度為 DC"+burstCtx.cruelDC+"，失敗時壓力增加 1 點。完成之後，請點擊 ✕ 移除此項目。";
     render();
     var ok=document.getElementById("msgOk");
     ok.disabled=false;ok.focus({preventScroll:true});
@@ -9748,9 +9788,6 @@ function glassCorner(){
   var hairs=[
     "M38 24L52 44L58 62","M34 42L58 52","M16 48L34 62",
     "M44 12L56 26","M4 34L14 52"];
-  var arcs=[
-    "M4 34L15 39L27 35L34 24L37 14L24 6",
-    "M0 54L18 66L41 57L57 30L62 10"];
   var facets=[
     ["14,18 38,24 27,35",0],["14,18 16,48 4,34",1],
     ["14,18 44,12 38,24",0],["16,48 34,42 41,57 18,66",0],
@@ -9764,7 +9801,7 @@ function glassCorner(){
   return facets.map(function(f){
       return '<polygon class="gc-facet'+(f[1]?" d":"")+'" points="'+f[0]+'"/>';
     }).join("")+
-    pair(arcs,"arc")+pair(radials,"")+pair(hairs,"hair")+
+    pair(radials,"")+pair(hairs,"hair")+
     '<polygon class="gc-crater" points="14,11 16,16 21,15 17,19 20,24 14,21 9,25 11,19 7,16 12,15"/>'+
     '<path class="gc-glint" d="M14 10V26M6 18H22"/>'+
     '<path class="gc-glint" style="animation-delay:1.3s" d="M38 19V29M33 24H43"/>'+
@@ -9805,9 +9842,6 @@ function buildGlassCracks(){
     var hair=[
       "M138 52L124 34L112 20","M107 76L96 96L88 118","M129 130L104 142L84 158",
       "M104 58L92 42","M76 89L62 104","M147 99L164 118"];
-    var arc=[
-      "M151 39L138 52L140 79L147 99","M129 17L104 58L107 76L129 130",
-      "M70 43L76 89L113 163"];
     var fac=[
       ["168,67 138,52 140,79",0],["168,67 151,39 138,52",1],
       ["138,52 104,58 107,76 140,79",1],["140,79 107,76 129,130 147,99",0],
@@ -9820,7 +9854,7 @@ function buildGlassCracks(){
     }
     sh.innerHTML=fac.map(function(f){
         return '<polygon class="gc-facet'+(f[1]?" d":"")+'" points="'+f[0]+'"/>';
-      }).join("")+pr(arc,"arc")+pr(rad,"")+pr(hair,"hair")+
+      }).join("")+pr(rad,"")+pr(hair,"hair")+
       '<polygon class="gc-crater" points="168,59 171,65 177,64 172,68 175,74 168,71 162,75 164,68 159,65 165,64"/>'+
       '<path class="gc-glint" d="M168 58V76M159 67H177"/>'+
       '<path class="gc-glint" style="animation-delay:1.6s" d="M138 46V58M132 52H144"/>'+
@@ -9834,7 +9868,8 @@ function buildGlassCracks(){
    換造型時 applyImages 同步碎片圖 */
 function buildGlassBreak(){
   var box=document.getElementById("glassBreak");if(!box)return;
-  var src=(document.getElementById("portraitImg")||{}).src||"assets/amy-base-close.webp";
+  var src=(document.getElementById("portraitImg")||{}).getAttribute("src")||"";
+  if(!src||document.documentElement.getAttribute("data-card")==="own"&&src.indexOf("amy-base")>=0)src="";
   /* 缺失形狀似玻璃碎片：每塊都係尖角碎形，左邊鋸齒入面，唔係平滑切口 */
   var pieces=[
     ["a",[[74,0],[100,0],[100,18],[88,21],[92,27],[84,24],[86,15],[79,12],[82,5]]],
@@ -9854,7 +9889,7 @@ function buildGlassBreak(){
     html+='<div class="gvoid gv-'+p[0]+'"><svg viewBox="0 0 200 256" preserveAspectRatio="none">'+
       '<polygon points="'+pts+'"/>'+facet+'</svg></div>'+
       '<div class="gshard gs-'+p[0]+'"><div class="gshard-clip" style="clip-path:'+clip+'">'+
-      '<img src="'+src+'" alt="" aria-hidden="true"></div>'+
+      (src?'<img src="'+src+'" alt="" aria-hidden="true">':'')+'</div>'+
       '<i class="gfacet" style="clip-path:'+clip+'"></i>'+
       '<svg viewBox="0 0 200 256" preserveAspectRatio="none"><polygon points="'+pts+'"/></svg></div>';
   });
@@ -10200,7 +10235,7 @@ function paintStateFx(){
   setSrcCur("srcCur-pressure",
     actIlls.length?actIlls.map(function(a){return a.def.short+" Lv"+a.level;}).join("、")+"。":"尚未爆發。",
     actIlls.length>0&&fxSrc.pressure);
-  /* 壓力上限 4 或更低：自言自語開／關／換級（對白系統未初始化就跳過） */
+  /* 壓力上限 3 或更低才自言自語。上限 4 仍是正常對白。 */
   if(typeof dlg!=="undefined"&&dlg&&typeof syncSelfTalk==="function"){
     syncSelfTalk();
     if(typeof renderSpeech==="function")renderSpeech(false);
@@ -10621,13 +10656,8 @@ function curOriginName(){
 }
 var speech=document.getElementById("speech");
 var dlgWrap=document.getElementById("dlgWrap"),dlgTimer=null;
-/* 自言自語：壓力上限跌到 4 或更低（爆過至少一次）就開始自己跟自己說話，
-   效果只取代 chat bubble 位置——正常對白 bubble 收起，自言自語出喺
-   bubble 原本位置，用之前嗰種特效字體／顏色逐句輪換（同精神病句子
-   同一條隊、同一 bubble 位，syncMentalLine），上限越低
-   講得越不對路；自動輪流講（不受「自動講話」開關影響，忍不住的），
-   但總開關熄了就不出。休息回復上限到 5 立刻停，bubble 返嚟。
-   編輯面板預覽照顯示玩家自己那句，不給自言自語污染。 */
+/* 自言自語：壓力上限跌到 3 或更低才開始自己跟自己說話。
+   上限 4（例如 0/4）仍用正常對白，不會跳出「剛才說什麼？」。 */
 /* 自言自語一句一句：每個泡泡只講一句，逐句輪流（唔一次過兩句） */
 var SELF_TALK={
  4:["我沒事。","真的。","別想了。","別想。","剛才說什麼？","手別抖。","笑一下就好。"],
@@ -10637,7 +10667,7 @@ var SELF_TALK={
 var selfTalkIdx=0,selfTalkStage=0;
 function selfTalkStageNow(){
   var m=state.pressure[1];
-  return m<=4?Math.max(1,m):0;
+  return m<=3?Math.max(1,m):0;
 }
 /* 上限變化那時由 paintStateFx 叫：入／出自言自語、或者跌多一級，
    立刻換句同重排計時；沒有變就什麼都不做，不要打斷緊講那句 */
@@ -10968,11 +10998,12 @@ var CENTER_BASELINE=Object.freeze({
 window.__centerBaseline=CENTER_BASELINE;
 var portraitShiftX=CENTER_BASELINE.portrait.x,portraitShiftY=CENTER_BASELINE.portrait.y;
 var standShiftX=CENTER_BASELINE.standee.x,standShiftY=CENTER_BASELINE.standee.y;
+var speechShiftX=0,speechShiftY=0;
 /* 特寫＋全身位置保存：拖完（放手／方向鍵調完）即寫入本機，
    reload／重開頁先讀回，apply() 再按當時框尺寸 clamp，不露邊。
    只在拖完先寫：resize 觸發的 clamp 不會覆寫已存位置。
    本機儲存不可用（私隱模式等）就靜默跳過，位置照樣在今次停留 */
-var CHAR_POS_KEY="velenka-ui-concepts:char-pos:v1";
+var CHAR_POS_KEY="velenka-ui-concepts:char-pos:v2:"+(new URLSearchParams(location.search).get("id")||"demo");
 (function(){
   try{
     var saved=JSON.parse(localStorage.getItem(CHAR_POS_KEY)||"null");
@@ -10989,6 +11020,12 @@ var CHAR_POS_KEY="velenka-ui-concepts:char-pos:v1";
       standShiftX=num(saved.standee.x,30,standShiftX);
       standShiftY=num(saved.standee.y,22,standShiftY);
     }
+    if(saved.boxes&&typeof saved.boxes==="object")window.__boxPos=saved.boxes;
+    if(saved.speech){
+      speechShiftX=num(saved.speech.x,140,0);
+      speechShiftY=num(saved.speech.y,160,0);
+    }
+    if(saved.posLocked)document.body.classList.add("pos-locked");
   }catch(err){}
 })();
 function saveCharPos(){
@@ -10997,7 +11034,10 @@ function saveCharPos(){
       baseline:{portrait:{x:CENTER_BASELINE.portrait.x,y:CENTER_BASELINE.portrait.y},
                 standee:{x:CENTER_BASELINE.standee.x,y:CENTER_BASELINE.standee.y}},
       portrait:{x:Math.round(portraitShiftX*10)/10,y:Math.round(portraitShiftY*10)/10},
-      standee:{x:Math.round(standShiftX*10)/10,y:Math.round(standShiftY*10)/10}
+      standee:{x:Math.round(standShiftX*10)/10,y:Math.round(standShiftY*10)/10},
+      speech:{x:Math.round(speechShiftX*10)/10,y:Math.round(speechShiftY*10)/10},
+      boxes:window.__boxPos||{},
+      posLocked:document.body.classList.contains("pos-locked")
     }));
   }catch(err){}
 }
@@ -11042,6 +11082,7 @@ function syncIdPhoto(){
   }
   var drag=null;
   frame.addEventListener("pointerdown",function(e){
+    if(document.body.classList.contains("pos-locked"))return;
     if(e.button!==undefined&&e.button>0)return;
     drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:portraitShiftX,oy:portraitShiftY};
     frame.classList.add("dragging");
@@ -11069,6 +11110,7 @@ function syncIdPhoto(){
   frame.addEventListener("pointerup",endDrag);
   frame.addEventListener("pointercancel",endDrag);
   frame.addEventListener("keydown",function(e){
+    if(document.body.classList.contains("pos-locked"))return;
     var step=e.shiftKey?10:4,used=true;
     if(e.key==="ArrowLeft")portraitShiftX-=step;
     else if(e.key==="ArrowRight")portraitShiftX+=step;
@@ -11099,6 +11141,7 @@ function syncIdPhoto(){
   }
   var drag=null;
   img.addEventListener("pointerdown",function(e){
+    if(document.body.classList.contains("pos-locked"))return;
     if(e.button!==undefined&&e.button>0)return;
     drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:standShiftX,oy:standShiftY};
     img.classList.add("dragging");
@@ -11123,6 +11166,7 @@ function syncIdPhoto(){
   img.addEventListener("pointerup",endDrag);
   img.addEventListener("pointercancel",endDrag);
   img.addEventListener("keydown",function(e){
+    if(document.body.classList.contains("pos-locked"))return;
     var step=e.shiftKey?10:4,used=true;
     if(e.key==="ArrowLeft")standShiftX-=step;
     else if(e.key==="ArrowRight")standShiftX+=step;
@@ -11134,20 +11178,134 @@ function syncIdPhoto(){
   });
   apply();
 })();
+/* 對白泡可拖。鎖定鍵一併固定。自言自語跟同一個位置。 */
+(function(){
+  var bubble=document.getElementById("speech");
+  var stage=document.getElementById("stage");
+  if(!bubble||!stage)return;
+  function apply(){
+    speechShiftX=Math.max(-140,Math.min(140,speechShiftX));
+    speechShiftY=Math.max(-40,Math.min(160,speechShiftY));
+    stage.style.setProperty("--speechx",speechShiftX.toFixed(1)+"px");
+    stage.style.setProperty("--speechy",speechShiftY.toFixed(1)+"px");
+  }
+  var drag=null,moved=false;
+  bubble.addEventListener("pointerdown",function(e){
+    if(document.body.classList.contains("pos-locked"))return;
+    if(e.button!==undefined&&e.button>0)return;
+    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:speechShiftX,oy:speechShiftY};
+    moved=false;
+    bubble.classList.add("dragging");
+    if(bubble.setPointerCapture){try{bubble.setPointerCapture(e.pointerId);}catch(err){}}
+  });
+  bubble.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var cs=window.__cardScale||1;
+    var dx=(e.clientX-drag.sx)/cs,dy=(e.clientY-drag.sy)/cs;
+    if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+    speechShiftX=drag.ox+dx;
+    speechShiftY=drag.oy+dy;
+    apply();
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    drag=null;
+    bubble.classList.remove("dragging");
+    apply();
+    if(moved)saveCharPos();
+  }
+  bubble.addEventListener("pointerup",endDrag);
+  bubble.addEventListener("pointercancel",endDrag);
+  bubble.addEventListener("click",function(e){
+    if(!moved)return;
+    moved=false;
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
+  apply();
+})();
+/* 部位盒可拖。鎖定鍵同時固定特寫、全身、對白和這些盒子。位置跟角色存在本機。 */
+(function(){
+  var stage=document.getElementById("stage");
+  var lock=document.getElementById("posLock");
+  if(!stage)return;
+  window.__boxPos=window.__boxPos||{};
+  function syncLock(){
+    var on=document.body.classList.contains("pos-locked");
+    if(!lock)return;
+    lock.setAttribute("aria-pressed",on?"true":"false");
+    lock.textContent=on?"已鎖":"鎖定";
+    lock.setAttribute("aria-label",on?"解鎖特寫、全身、對白和部位盒，可以再拖動":"鎖定特寫、全身、對白和部位盒的位置");
+  }
+  syncLock();
+  if(lock)lock.addEventListener("click",function(){
+    document.body.classList.toggle("pos-locked");
+    syncLock();
+    saveCharPos();
+  });
+  function place(plate,x,y){
+    var id=plate.getAttribute("data-part");
+    if(!id)return;
+    x=Math.max(0,Math.min(92,x));
+    y=Math.max(0,Math.min(88,y));
+    window.__boxPos[id]={x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+    plate.style.left=x.toFixed(1)+"%";
+    plate.style.top=y.toFixed(1)+"%";
+    plate.style.right="auto";
+    stage.style.setProperty("--plates",Date.now().toString());
+  }
+  [].forEach.call(stage.querySelectorAll(".plate"),function(plate){
+    var id=plate.getAttribute("data-part");
+    var saved=id&&window.__boxPos[id];
+    if(saved&&isFinite(saved.x)&&isFinite(saved.y))place(plate,saved.x,saved.y);
+    var drag=null;
+    plate.addEventListener("pointerdown",function(e){
+      if(document.body.classList.contains("pos-locked"))return;
+      if(e.button!==undefined&&e.button>0)return;
+      if(e.target.closest&&e.target.closest("button,.pip,.partanchor,a,input"))return;
+      var cs=window.__cardScale||1;
+      var pr=plate.getBoundingClientRect();
+      drag={id:e.pointerId,dx:(e.clientX-pr.left)/cs,dy:(e.clientY-pr.top)/cs};
+      plate.classList.add("dragging");
+      if(plate.setPointerCapture){try{plate.setPointerCapture(e.pointerId);}catch(err){}}
+      e.preventDefault();
+    });
+    plate.addEventListener("pointermove",function(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      var cs=window.__cardScale||1;
+      var sr=stage.getBoundingClientRect();
+      var x=((e.clientX-sr.left)/cs-drag.dx)/stage.clientWidth*100;
+      var y=((e.clientY-sr.top)/cs-drag.dy)/stage.clientHeight*100;
+      place(plate,x,y);
+    });
+    function end(e){
+      if(!drag||e.pointerId!==drag.id)return;
+      drag=null;
+      plate.classList.remove("dragging");
+      saveCharPos();
+    }
+    plate.addEventListener("pointerup",end);
+    plate.addEventListener("pointercancel",end);
+  });
+})();
 /* 更多資料：翻出身份證，點擊空白／✕／Esc 收起 */
 var moreBtn=document.getElementById("moreBtn"),idWrap=document.getElementById("idWrap"),idClose=document.getElementById("idClose");
-var idCard=document.getElementById("idCard"),tabId=document.getElementById("tabId"),tabMission=document.getElementById("tabMission");
-function setIdTab(missions){
-  idCard.classList.toggle("show-missions",missions);
-  tabId.classList.toggle("on",!missions);
-  tabMission.classList.toggle("on",missions);
-  tabId.setAttribute("aria-selected",missions?"false":"true");
-  tabMission.setAttribute("aria-selected",missions?"true":"false");
+var idCard=document.getElementById("idCard"),tabId=document.getElementById("tabId"),tabStory=document.getElementById("tabStory"),tabMission=document.getElementById("tabMission");
+function setIdTab(mode){
+  idCard.classList.toggle("show-story",mode==="story");
+  idCard.classList.toggle("show-missions",mode==="missions");
+  tabId.classList.toggle("on",mode==="id");
+  tabStory.classList.toggle("on",mode==="story");
+  tabMission.classList.toggle("on",mode==="missions");
+  tabId.setAttribute("aria-selected",mode==="id"?"true":"false");
+  tabStory.setAttribute("aria-selected",mode==="story"?"true":"false");
+  tabMission.setAttribute("aria-selected",mode==="missions"?"true":"false");
 }
-tabId.onclick=function(){setIdTab(false);};
-tabMission.onclick=function(){setIdTab(true);};
+tabId.onclick=function(){setIdTab("id");};
+tabStory.onclick=function(){setIdTab("story");};
+tabMission.onclick=function(){setIdTab("missions");};
 function setId(open){
-  if(open){setIdTab(false);syncIdPhoto();}
+  if(open){setIdTab("id");syncIdPhoto();}
   idWrap.classList.toggle("open",open);
   idWrap.setAttribute("aria-hidden",open?"false":"true");
   moreBtn.setAttribute("aria-expanded",open?"true":"false");
@@ -11197,7 +11355,7 @@ function missionNeeded(){
   if(state.energy[0]<state.energy[1]||state.strategy[0]<state.strategy[1]||
      state.hp[0]<state.hp[1])return true;
   for(var k in parts)if(parts[k][1]>0&&parts[k][1]<parts[k][2])return true;
-  if(sceneFxList().length||pendingFx.length||lastBurst)return true;
+  if(sceneFxList().length)return true;
   return false;
 }
 function updateStatusPop(){
@@ -11205,8 +11363,7 @@ function updateStatusPop(){
   var ps=partsHpSum(),actIlls=activeIlls();
   var armorTxt=(typeof gear!=="undefined"&&gear&&gear.armor)?gear.armorDur[0]+"/"+gear.armorDur[1]:"目前沒有護甲。";
   var sceneNames=sceneFxList().map(function(f){return f.name;});
-  var statusTxt=pendingFx.length?("「"+pendingFx[0].name+"」目前待處理"+(pendingFx.length>1?"，共有 "+pendingFx.length+" 項":"")+"。")
-    :actIlls.length?(actIlls.length===1?"患有「"+actIlls[0].def.name+"」，等級為 Lv"+actIlls[0].level+"。"
+  var statusTxt=actIlls.length?(actIlls.length===1?"患有「"+actIlls[0].def.name+"」，等級為 Lv"+actIlls[0].level+"。"
     :"患有 "+actIlls.length+" 種精神病，總等級為 Lv"+totalMentalLevel()+"。")
     :(sceneNames.length?"目前受到場景效果影響："+sceneNames.join("、")+"。":(lostItem?"道具已經掉落，尚未發現。":"目前沒有異常狀態。"));
   box.innerHTML=REST_KEYS.map(function(pair){
@@ -11220,9 +11377,6 @@ function updateStatusPop(){
     var btn=document.querySelector('[data-rest="'+n+'"]');if(!btn)return;
     var gains=restGains(n);
     btn.disabled=locked||!gains.length;
-    btn.querySelector("small").textContent=locked?"目前已經鎖定，解鎖之後才可以休息。":
-      gains.length?gains.map(function(g){return g.label+(g.delta>0?"增加 ":"減少 ")+Math.abs(g.delta)+" 點";}).join("，")+"。"
-        :(illLevel("hallucination")>=2?"♪ 幻聽正在干擾，休息無法回復。":"已經全部回復至上限，壓力為 0。");
   });
   var hn=document.getElementById("restHalluNote");
   if(hn){
@@ -11306,16 +11460,14 @@ function doMission(){
 function doRest(n){
   var result=document.getElementById("restResult");
   if(document.body.classList.contains("locked")){result.textContent="目前已經鎖定，解鎖之後才可以休息。";return;}
-  var gains=restGains(n),name=n===2?"大休息":"小休息";
+  var gains=restGains(n);
   if(!gains.length){result.textContent=illLevel("hallucination")>=2
     ?"耳邊整夜都有聲音騷擾，本次休息無法回復任何數值。"
     :"能量、策略點、總 HP 與盾耐久已經全部回復至上限，壓力已經為 0。";return;}
   gains.forEach(function(g){state[g.k][0]=g.to;});
   render();
   gains.forEach(function(g){if(g.k==="energy"||g.k==="strategy"||g.k==="pressure")reactIcon(g.k);});
-  result.textContent=name+"已經完成："+gains.map(function(g){
-    return g.label+"由 "+g.from+" 變為 "+g.to;
-  }).join("，")+"。";
+  setPop("statusPop", false);
 }
 document.querySelectorAll("[data-rest]").forEach(function(btn){
   btn.onclick=function(){doRest(+btn.dataset.rest);};
@@ -11441,9 +11593,11 @@ var pops={srcFxPop:document.getElementById("toolNight"),
           namePop:document.getElementById("namePlate")};
 function setPop(id,open){
   var el=document.getElementById(id);
+  var wasOpen=el.classList.contains("open");
   el.classList.toggle("open",open);
   el.setAttribute("aria-hidden",open?"false":"true");
   pops[id].setAttribute("aria-expanded",open?"true":"false");
+  if(id==="wardrobePop"&&wasOpen&&!open&&typeof revertUnsavedWard==="function")revertUnsavedWard();
 }
 function togglePop(id){
   var open=!document.getElementById(id).classList.contains("open");
@@ -11453,7 +11607,7 @@ function togglePop(id){
   setPop(id,open);
   if(open&&id==="statusPop")document.getElementById("statusPop").scrollTop=0;
 }
-pops.wardrobePop.onclick=function(){togglePop("wardrobePop");};
+pops.wardrobePop.onclick=function(){renderWard();togglePop("wardrobePop");};
 pops.themePop.onclick=function(){renderTheme();togglePop("themePop");};
 pops.statusPop.onclick=function(){togglePop("statusPop");};
 pops.fxPop.onclick=function(){togglePop("fxPop");};
@@ -11820,20 +11974,116 @@ var HAIR_CLOSE=[
 var OUTFIT_NAMES=["學院制服","學院禮服","舊城夜行","宴會禮服","調查工裝","聖誕套裝","變態聖誕套裝"];
 var hairPick=0,wardWorn=0;
 var hairOwned=HAIR_FULL.map(function(row){return row.map(function(x){return !!x;});});
-/* 衣櫃清單：全部生成圖存入這裡 */
-var wardEntries=[
+/* 衣櫃只放這個角色自己的造型。Amy 的預設圖和聖誕套裝是她本人的，其他角色不載入、不能選。 */
+var AMY_DEFAULT_FULL="/assets/amy-default-full.webp";
+var AMY_DEFAULT_CLOSE="/assets/close/amy-01.webp";
+var AMY_WARD=[
+  {name:"預設",full:AMY_DEFAULT_FULL,close:AMY_DEFAULT_CLOSE,lookId:"base",base:true,parts:"原本的角色圖。不能刪除。"},
   {name:"學院制服",full:"assets/amy-base-full.webp",close:"assets/amy-base-close.webp",legacy:[0,0],parts:"這套造型包括學院制服外套、黑色長褲與棕色長靴，並保留原裝雙辮。"},
   {name:"聖誕套裝",full:"assets/outfit-xmas.webp",close:"assets/outfit-xmas-close.webp",legacy:[5,0],parts:"這套造型包括白色毛邊的聖誕老人紅外套、聖誕帽、紅綠圍巾、金色鈴鐺與禮物盒。"},
   {name:"變態聖誕套裝",full:"assets/outfit-darkxmas.webp",close:"assets/outfit-darkxmas-close.webp",legacy:[6,0],parts:"這套造型包括破爛扭曲的暗紅色聖誕裝、歪斜的聖誕帽、黑色鈴鐺飾物與壓扁的禮物盒。"}
 ];
-var wornEntry=0;
-var wardPreviewIdx=0; /* 衣櫃 preview 現在顯示哪一套（hover／點擊哪一套就哪一套） */
-function applyImages(full,close,altName){
+function ownWard(){return document.documentElement.getAttribute("data-card")==="own";}
+function hiddenWard(){
+  try{return JSON.parse(localStorage.getItem("velenka-ward-hide")||"[]");}catch(e){return [];}
+}
+function amyWard(){
+  var hide=hiddenWard();
+  return AMY_WARD.filter(function(e){return e.base||hide.indexOf(e.name)<0;}).map(function(e){return Object.assign({},e);});
+}
+var wardEntries=ownWard()?[]:amyWard();
+var wornEntry=wardEntries.length?0:-1;
+var wardPick=wornEntry;
+var wardPreviewIdx=wornEntry; /* 衣櫃裡正在看的一套。按確定之前不算穿戴中 */
+var WARD_ASSET={
+  "assets/amy-base-full.webp":"academy",
+  "assets/outfit-xmas.webp":"xmas",
+  "assets/outfit-darkxmas.webp":"darkxmas"
+};
+function cardId(){
+  var id=new URLSearchParams(location.search).get("id");
+  if(id)return id;
+  return document.documentElement.getAttribute("data-card")==="own"?"":"Amy-01";
+}
+function heightCmOf(raw){
+  var text=String(raw||"").trim().toLowerCase().replace(/\s+/g,"");
+  if(!text)return 165;
+  var combo=text.match(/(\d+(?:\.\d+)?)米(\d+(?:\.\d+)?)?/);
+  if(combo&&!/厘米|公分/.test(text))return clampCm(Number(combo[1])*100+Number(combo[2]||0));
+  var feet=text.match(/(\d+(?:\.\d+)?)(?:ft|feet|英尺|呎|')(\d+(?:\.\d+)?)?/);
+  if(feet)return clampCm(Number(feet[1])*30.48+Number(feet[2]||0)*2.54);
+  var found=text.match(/(\d+(?:\.\d+)?)/);
+  if(!found){
+    if(/矮/.test(text))return 150;
+    if(/高/.test(text)&&!/中等|普通|一般/.test(text))return 180;
+    return 165;
+  }
+  var n=Number(found[1]);
+  if(/毫米|mm/.test(text))n/=10;
+  else if(n>0&&n<3)n*=100;
+  return clampCm(n);
+}
+function clampCm(n){
+  if(!isFinite(n))return 165;
+  return Math.max(140,Math.min(200,Math.round(n)));
+}
+function standeeOpaque(img){
+  if(!img.naturalWidth)return null;
+  var w=40,h=Math.max(1,Math.round(img.naturalHeight*(w/img.naturalWidth)));
+  var c=document.createElement("canvas");
+  c.width=w;c.height=h;
+  var ctx=c.getContext("2d",{willReadFrequently:true});
+  if(!ctx)return null;
+  try{ctx.drawImage(img,0,0,w,h);}catch(err){return null;}
+  var data;
+  try{data=ctx.getImageData(0,0,w,h).data;}catch(err){return null;}
+  var top=-1,bot=-1,y,x;
+  for(y=0;y<h;y++){
+    for(x=0;x<w;x++){
+      if(data[(y*w+x)*4+3]>20){if(top<0)top=y;bot=y;break;}
+    }
+  }
+  if(top<0||bot<top)return null;
+  return {top:top/h,bottom:(bot+1)/h,span:(bot-top+1)/h};
+}
+function standeeHeightRatio(){
+  var cm=heightCmOf(window.__cardHeight);
+  var used=Math.max(145,Math.min(185,cm));
+  return used/185;
+}
+function applyStandeeHeight(){
   var img=document.getElementById("standeeImg");
-  img.src=full;img.style.height="85%";
+  var wl=document.getElementById("woundLayer");
+  if(!img)return;
+  var token=img.src;
+  var place=function(){
+    if(img.src!==token||!img.naturalWidth)return;
+    var spec=img.naturalWidth===752&&img.naturalHeight===1822;
+    var full=spec?0.92:0.9;
+    var target=full*standeeHeightRatio();
+    var box=spec?{span:0.986,bottom:1}:standeeOpaque(img);
+    var span=box&&box.span>0.25?box.span:1;
+    var pct=Math.max(40,Math.min(160,target/span*100));
+    var foot=box?(1-box.bottom)*pct:0;
+    var h=pct.toFixed(2)+"%";
+    var bottom="calc("+(-2-foot).toFixed(2)+"% - var(--standy,0px))";
+    img.style.height=h;
+    img.style.bottom=bottom;
+    if(wl){wl.style.height=h;wl.style.bottom=bottom;}
+  };
+  if(img.complete&&img.naturalWidth)place();
+  img.addEventListener("load",place,{once:true});
+}
+function applyImages(full,close,altName){
+  if(!full||!close)return;
+  var img=document.getElementById("standeeImg");
+  img.crossOrigin="anonymous";
+  img.src=full;
+  applyStandeeHeight();
   var wl=document.getElementById("woundLayer");
   if(wl){wl.style.webkitMaskImage="url("+full+")";wl.style.maskImage="url("+full+")";}
-  img.alt="涅墨西斯的立繪，造型為"+altName+"。";
+  var who=(document.querySelector("#namePlate span")||{}).textContent||"角色";
+  img.alt=who+"的立繪，造型為"+altName+"。";
   document.getElementById("portraitImg").src=close;
   /* 壓力碎玻璃碎片同特寫同一張圖，換造型同步換碎片 */
   document.querySelectorAll(".gshard img").forEach(function(im){im.src=close;});
@@ -11853,6 +12103,11 @@ function applyHairOutfit(){
 /* hover／focus 預覽：暫時換上給用戶看效果，離開還原目前造型，點擊先確認 */
 function currentImages(){
   if(wornEntry>=0&&wardEntries[wornEntry])return wardEntries[wornEntry];
+  if(wardPick>=0&&wardEntries[wardPick])return wardEntries[wardPick];
+  if(ownWard()){
+    var body=document.getElementById("standeeImg"),face=document.getElementById("portraitImg");
+    return {full:(body&&body.getAttribute("src"))||"",close:(face&&face.getAttribute("src"))||"",name:""};
+  }
   return {full:HAIR_FULL[wardWorn][hairPick]||HAIR_FULL[wardWorn][0],
           close:HAIR_CLOSE[wardWorn][hairPick]||HAIR_CLOSE[wardWorn][0],
           name:OUTFIT_NAMES[wardWorn]};
@@ -11860,9 +12115,146 @@ function currentImages(){
 function previewImages(full,close,name){
   applyImages(full,close,name);
 }
-function revertImages(){
-  var cur=currentImages();
-  applyImages(cur.full,cur.close,cur.name);
+function revertUnsavedWard(){
+  if(wardPick===wornEntry)return;
+  wardPick=wornEntry;
+  revertImages();
+  renderWard();
+}
+function selectWard(i){
+  var e=wardEntries[i];if(!e)return;
+  wardPick=i;wardPreviewIdx=i;
+  previewImages(e.full,e.close,e.name);
+  renderWard();
+  var note=document.getElementById("wardNote");
+  if(note)note.textContent=i===wornEntry?"這套已經是穿戴中。":"已選「"+e.name+"」。按確定才會存成穿戴中。";
+}
+function confirmWard(){
+  var e=wardEntries[wardPick];if(!e)return;
+  var btn=document.getElementById("wardSave");
+  if(btn){btn.disabled=true;btn.textContent="正在儲存…";}
+  var body={id:cardId()};
+  if(e.lookId)body.lookId=e.lookId;
+  else if(!ownWard())body.asset=WARD_ASSET[e.full]||"academy";
+  else{
+    if(btn){btn.disabled=false;btn.textContent="確定穿戴";}
+    var denied=document.getElementById("wardNote");
+    if(denied)denied.textContent="這套不是這個角色的造型。";
+    return;
+  }
+  fetch("/api/dressing-room/jobs/wear",{
+    method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  }).then(function(r){
+    return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"沒有存到");return j;});
+  }).then(function(){
+    wornEntry=wardPick;
+    window.__wornLocked=true;
+    applyImages(e.full,e.close,e.name);
+    renderWard();
+    var note=document.getElementById("wardNote");
+    if(note)note.textContent="已儲存穿戴中：「"+e.name+"」。重新打開也是這套，不會被換走。";
+  }).catch(function(err){
+    var note=document.getElementById("wardNote");
+    if(note)note.textContent=err.message||"沒有存到";
+  }).then(function(){
+    if(btn){btn.disabled=false;btn.textContent="確定穿戴";}
+  });
+}
+function revealCardArt(){
+  window.__artApplied=true;
+  finishCard();
+}
+function finishCard(){
+  if(!window.__sheetPainted||!window.__artApplied)return;
+  document.documentElement.classList.add("ready","live","art-ready");
+}
+function loadWard(){
+  var id=cardId();
+  if(!id)return;
+  var req=window.__wardPromise||fetch("/api/dressing-room/jobs/looks?id="+encodeURIComponent(id),{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null;});
+  req.then(function(data){
+      window.__wardSettled=true;
+      if(!data){
+        if(typeof window.__applyPendingArt==="function")window.__applyPendingArt();
+        else if(window.__velenkaLive)revealCardArt();
+        return;
+      }
+      var mine=[];
+      (data.looks||[]).slice().reverse().forEach(function(look){
+        if(!look||!look.id)return;
+        if(mine.some(function(e){return e.lookId===look.id;}))return;
+        var body=String(look.body||"");
+        if(body.indexOf("/look/"+encodeURIComponent(id)+"/")<0 && body.indexOf("/look/"+id+"/")<0)return;
+        mine.push({name:look.name,full:look.body,close:look.thumb,lookId:look.id,parts:"已儲存的生成造型。"});
+      });
+      wardEntries=(ownWard()?[]:amyWard()).concat(mine);
+      if(ownWard()&&data.base&&data.base.body){
+        wardEntries.unshift({
+          name:data.base.name||"原始頭像",
+          full:data.base.body,
+          close:data.base.thumb||data.base.body,
+          lookId:"base",
+          base:true,
+          parts:"原始頭像。不能刪除。新造型會以這張為底。"
+        });
+      }else if(!ownWard()&&wardEntries[0]){
+        wardEntries[0].base=true;
+        wardEntries[0].lookId=wardEntries[0].lookId||"base";
+      }
+      var wornId=data.wornId||"",found=-1;
+      if(wornId==="base"){
+        wardEntries.forEach(function(e,i){if(e.base)found=i;});
+      }else if(!ownWard()&&wornId.indexOf("asset:")===0){
+        var asset=wornId.slice(6);
+        wardEntries.forEach(function(e,i){if(!e.lookId&&WARD_ASSET[e.full]===asset)found=i;});
+      }else if(wornId && wornId.indexOf("asset:")!==0){
+        wardEntries.forEach(function(e,i){if(e.lookId===wornId)found=i;});
+      }
+      wornEntry=found;wardPick=found;wardPreviewIdx=found;
+      if(found>=0){
+        window.__wornLocked=true;
+        applyImages(wardEntries[found].full,wardEntries[found].close,wardEntries[found].name);
+        revealCardArt();
+      }else if(typeof window.__applyPendingArt==="function"){
+        window.__applyPendingArt();
+      }
+      renderWard();
+    }).catch(function(){
+      window.__wardSettled=true;
+      if(typeof window.__applyPendingArt==="function")window.__applyPendingArt();
+      else revealCardArt();
+    });
+}
+function confirmDeleteWard(i){
+  var e=wardEntries[i];if(!e||e.base)return;
+  showMsg("刪除造型",
+    '<p style="text-align:center;font-size:15px;font-weight:700;line-height:1.7">確定要刪除「'+esc(e.name)+'」嗎？刪除後不能復原。</p>',
+    "確定刪除",function(){
+      var worn=wornEntry===i;
+      var full=e.full||"";
+      var look=full.match(/\/look\/[^/]+\/([^/?]+)/);
+      if(e.legacy){
+        var hide=hiddenWard();
+        if(hide.indexOf(e.name)<0){
+          hide.push(e.name);
+          try{localStorage.setItem("velenka-ward-hide",JSON.stringify(hide));}catch(err){}
+        }
+      }
+      wardEntries.splice(i,1);
+      if(wornEntry>i)wornEntry--;
+      else if(worn)wornEntry=0;
+      if(worn&&wardEntries[0])wearEntry(wornEntry);
+      else renderWard();
+      if(look){
+        fetch("/api/dressing-room/jobs/drop",{
+          method:"POST",credentials:"same-origin",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:cardId(),lookId:decodeURIComponent(look[1])})
+        }).catch(function(){});
+      }
+    },"取消");
 }
 function wearEntry(i){
   var e=wardEntries[i];if(!e)return;
@@ -11871,7 +12263,31 @@ function wearEntry(i){
   applyImages(e.full,e.close,e.name);
   renderWard();
 }
-/* ---- 背景生成佇列：底部進度 bar，不阻操作 ---- */
+/* 百分比＝已過時間，半程約 45 秒；圖真的回來才跳到後段。完成前不到 100。 */
+var genClock=null;
+function stopGenClock(){if(genClock){clearInterval(genClock);genClock=null;}}
+function dressPct(job){
+  if(!job)return 0;
+  if(job.status==="done")return 100;
+  var elapsed=Math.max(0,(Date.now()-(job.started||Date.now()))/1000);
+  var byTime=Math.min(70,Math.round(70*elapsed/(elapsed+12)));
+  var floor=Math.min(96,Number(job.serverPct)||0);
+  return Math.max(1,Math.min(96,Math.max(floor,byTime)));
+}
+function paintGenPct(){
+  if(!genJob){stopGenClock();return;}
+  var elapsed=Math.max(0,(Date.now()-(genJob.started||Date.now()))/1000);
+  var pct=dressPct(genJob);
+  genJob.pct=pct;
+  genBarShow("正在生成「"+genJob.title+"」，"+pct+"%。已過 "+Math.floor(elapsed)+" 秒。",pct,false);
+  var hold=document.querySelector("#wardGrid .genwait");
+  if(hold){
+    var num=hold.querySelector("b");if(num)num.textContent=pct+"%";
+    var bar=hold.querySelector(".genbar i");if(bar)bar.style.width=pct+"%";
+  }
+  var state=document.getElementById("wardPreviewState");
+  if(state&&/正在生成/.test(state.textContent))state.textContent="正在生成，"+pct+"%。已過 "+Math.floor(elapsed)+" 秒。圖好了才放進衣櫃。";
+}
 var genQueue=[],genJob=null,genTimer=null,genHideTimer=null;
 function genBarShow(label,pct,done){
   var bar=document.getElementById("genBar");
@@ -11905,8 +12321,8 @@ function processGenQueue(){
       /* 存入衣櫃清單＋自動換上 */
       wardEntries.push(done.entry);
       if(done.onDone)done.onDone();
-      wearEntry(wardEntries.length-1);
-      genBarShow("生成已經完成，已經換上「"+done.entry.name+"」，並已存入衣櫃。 ✓",100,true);
+      selectWard(wardEntries.length-1);
+      genBarShow("生成已經完成，已放入衣櫃。按確定才會存成穿戴中。",100,true);
       if(genQueue.length){
         genHideTimer=setTimeout(processGenQueue,1400);
       }else{
@@ -11924,7 +12340,9 @@ var WARD_THUMB={
   "assets/outfit-xmas.webp":"assets/thumb-xmas.webp",
   "assets/outfit-darkxmas.webp":"assets/thumb-darkxmas.webp"
 };
-function wardThumb(full){
+function wardThumb(e){
+  var full=e&&e.full?e.full:e;
+  if(e&&e.close&&e.base)return '<img class="aligned" src="'+e.close+'" alt="">';
   var t=WARD_THUMB[full];
   return t?'<img class="aligned" src="'+t+'" alt="">':'<img src="'+full+'" alt="">';
 }
@@ -11933,7 +12351,7 @@ function showWardPreview(i){
   var e=wardEntries[i];if(!e)return;
   document.getElementById("wardPreviewName").textContent=e.name;
   document.getElementById("wardPreviewParts").textContent=e.parts||"";
-  document.getElementById("wardPreviewState").textContent=i===wornEntry?"目前正在穿著。":"點擊即可換上。";
+  document.getElementById("wardPreviewState").textContent=i===wornEntry?"目前穿戴中。":i===wardPick?"已選，按確定才會儲存。":"可以選擇。";
 }
 function renderWard(){
   var grid=document.getElementById("wardGrid");if(!grid)return;
@@ -11946,41 +12364,47 @@ function renderWard(){
   grid.innerHTML="";
   wardEntries.forEach(function(e,i){
     var b=document.createElement("button");b.type="button";
-    b.className=i===wornEntry?"on":"";
-    b.setAttribute("aria-pressed",i===wornEntry?"true":"false");
-    b.setAttribute("aria-label","造型為「"+e.name+"」，"+(i===wornEntry?"目前正在穿著。":"點擊可以換上。"));
+    b.className=(i===wardPick?"on":"")+(i===wornEntry?" worn":"");
+    b.setAttribute("aria-pressed",i===wardPick?"true":"false");
+    b.setAttribute("aria-label","造型為「"+e.name+"」，"+(i===wornEntry?"目前穿戴中。":i===wardPick?"已選，尚未儲存。":"點擊可以選擇。"));
     b.title=e.parts||e.name;
-    b.innerHTML='<span class="thumb">'+wardThumb(e.full)+'</span>'
+    b.innerHTML='<span class="thumb">'+wardThumb(e)
+      +(e.base?"":'<span class="wardx" role="button" aria-label="刪除'+e.name+'">✕</span>')
+      +'</span>'
       +'<span class="nm">'+e.name+'</span>'
-      +'<span class="st">'+(i===wornEntry?"目前正在穿著。":"可以換上。")+"</span>";
+      +'<span class="st">'+(i===wornEntry?"穿戴中":i===wardPick?"已選":"可選")+"</span>";
     b.onmouseenter=b.onfocus=function(){
       wardPreviewIdx=i;showWardPreview(i);
       previewImages(e.full,e.close,e.name+"的預覽");
     };
     b.onmouseleave=b.onblur=function(){
-      wardPreviewIdx=wornEntry;
-      showWardPreview(wornEntry>=0?wornEntry:0);
-      revertImages();
+      var sel=wardEntries[wardPick];if(!sel)return;
+      wardPreviewIdx=wardPick;
+      showWardPreview(wardPick);
+      previewImages(sel.full,sel.close,sel.name);
     };
     b.onclick=function(ev){
       ev.stopPropagation();
-      wearEntry(i);
-      document.getElementById("wardNote").textContent="已經換上「"+e.name+"」。";
+      if(ev.target.closest&&ev.target.closest(".wardx")){confirmDeleteWard(i);return;}
+      selectWard(i);
     };
     grid.appendChild(b);
   });
   /* 生成中／排隊中的造型卡 */
   var pending=(genJob?[genJob]:[]).concat(genQueue);
   pending.forEach(function(job){
-    var pct=job===genJob?Math.floor(job.pct||0):0;
-    var d=document.createElement("button");d.type="button";d.disabled=true;
-    d.setAttribute("aria-label","正在生成「"+job.entry.name+"」，目前進度為 "+pct+"%。");
-    d.innerHTML='<span class="thumb"><img '+(WARD_THUMB[job.entry.full]?'class="aligned" ':'')
-      +'src="'+(WARD_THUMB[job.entry.full]||job.entry.full)+'" alt="" style="filter:blur('
-      +Math.max(0,11*(1-pct/100)).toFixed(1)+'px) brightness(.72) saturate(.8)">'
-      +'<span class="genpct">正在生成，目前進度為 '+pct+'%。</span>'
+    var pct=Math.floor(job.pct||dressPct(job));
+    var d=document.createElement("button");d.type="button";
+    d.setAttribute("aria-label","正在生成「"+job.entry.name+"」，"+pct+"%。");
+    d.innerHTML='<span class="thumb genwait"><span class="empty"><b>'+pct+'%</b>生成中</span>'
       +'<span class="genbar"><i style="width:'+pct+'%"></i></span></span>'
       +'<span class="nm">'+job.entry.name+'</span><span class="st">正在生成。</span>';
+    d.onclick=function(ev){
+      ev.stopPropagation();
+      document.getElementById("wardPreviewName").textContent=job.entry.name;
+      document.getElementById("wardPreviewParts").textContent=job.entry.parts||"";
+      document.getElementById("wardPreviewState").textContent="正在生成。圖好了才會放進衣櫃，不會用現在這張充數。";
+    };
     grid.appendChild(d);
   });
   grid.scrollTop=keepScroll;
@@ -11988,23 +12412,42 @@ function renderWard(){
     grid.children[keepFocus].focus({preventScroll:true});
     grid.scrollTop=keepScroll;
   }
-  showWardPreview(wardPreviewIdx>=0&&wardEntries[wardPreviewIdx]
-    ?wardPreviewIdx:(wornEntry>=0?wornEntry:0));
+  if(genJob&&genJob.entry){
+    document.getElementById("wardPreviewName").textContent=genJob.entry.name;
+    document.getElementById("wardPreviewParts").textContent=genJob.entry.parts||"";
+    document.getElementById("wardPreviewState").textContent="正在生成，"+Math.floor(genJob.pct||1)+"%。圖好了才放進衣櫃。";
+  }else if(!wardEntries.length){
+    var nameEl=document.getElementById("wardPreviewName");
+    var partsEl=document.getElementById("wardPreviewParts");
+    var stateEl=document.getElementById("wardPreviewState");
+    if(nameEl)nameEl.textContent="還沒有造型";
+    if(partsEl)partsEl.textContent="這個角色的衣櫃是獨立的。";
+    if(stateEl)stateEl.textContent="只會看到自己生成的造型，不能選其他角色的。";
+    if(!grid.children.length){
+      var empty=document.createElement("p");
+      empty.style.cssText="margin:12px;color:#8d8374;font-size:13px;line-height:1.6";
+      empty.textContent="這個角色還沒有生成造型。";
+      grid.appendChild(empty);
+    }
+  }else{
+    showWardPreview(wardPreviewIdx>=0&&wardEntries[wardPreviewIdx]
+      ?wardPreviewIdx:(wornEntry>=0?wornEntry:0));
+  }
 }
 /* ---- 更衣室：只選 items，然後生成。沒有其他操作 ---- */
 /* 每種部位 8 個 iconic 選擇，男女通用一套；次序同 dress-sheet 圖鑑行列一一對應 */
 var DRESS_PARTS=[
-  ["上衣",["學院制服外套","深綠色三件式西裝","黑色夜行風衣","酒紅宴會禮服","棕色調查皮外套","白襯衫配領帶","高領針織衫","斗篷披肩"]],
-  ["下身",["黑色長褲","百褶短裙","長裙下擺","工裝長褲","高腰闊腳褲","皮短褲","格紋長褲","牛仔褲"]],
-  ["鞋",["棕色長靴","黑色短靴","高跟短靴","牛津皮鞋","運動鞋","長筒馬靴","瑪莉珍鞋","毛毛雪靴"]],
-  ["飾物",["骨牙項鍊","學院帽","紅圍巾","皮革腰包","黑手套","金色懷錶","圓框眼鏡","銀耳環"]],
-  ["髮型",["雙辮","長直髮","馬尾","短髮","捲髮","丸子頭","側分長髮","公主切"],"只顯示頭髮"],
-  ["表情",["平靜","微笑","冷酷","驚訝","生氣","害羞","堅定","疲憊"],"只顯示表情"],
-  ["姿勢",["站立","施術","回眸","坐姿","戰鬥","抱臂","雙手插袋","行走"],"只顯示姿勢剪影"],
-  ["節日套裝",["無套裝","聖誕套裝","變態聖誕套裝"]]
+  ["上衣",["不選","學院制服外套","深綠色三件式西裝","黑色夜行風衣","酒紅宴會禮服","棕色調查皮外套","白襯衫配領帶","高領針織衫","斗篷披肩"]],
+  ["下身",["不選","黑色長褲","百褶短裙","長裙下擺","工裝長褲","高腰闊腳褲","皮短褲","格紋長褲","牛仔褲"]],
+  ["鞋",["不選","棕色長靴","黑色短靴","高跟短靴","牛津皮鞋","運動鞋","長筒馬靴","瑪莉珍鞋","毛毛雪靴"]],
+  ["飾物",["不選","骨牙項鍊","學院帽","紅圍巾","皮革腰包","黑手套","金色懷錶","圓框眼鏡","銀耳環"]],
+  ["髮型",["不選","雙辮","長直髮","馬尾","短髮","捲髮","丸子頭","側分長髮","公主切"],"只顯示頭髮"],
+  ["表情",["不選","平靜","微笑","冷酷","驚訝","生氣","害羞","堅定","疲憊"],"只顯示表情"],
+  ["姿勢",["不選","站立","施術","回眸","坐姿","戰鬥","抱臂","雙手插袋","行走"],"只顯示姿勢剪影"],
+  ["套裝",["不選","聖誕套裝","變態聖誕套裝","宴會禮服","調查工裝"]]
 ];
-var dressPick=[0,0,0,0,0,0,0,0];
-var SUIT_THUMBS=["assets/amy-base-full.webp","assets/outfit-xmas.webp","assets/outfit-darkxmas.webp"];
+var dressPick=[1,1,1,1,1,1,1,0];
+var SUIT_THUMBS=["","assets/outfit-xmas.webp","assets/outfit-darkxmas.webp","assets/outfit-banquet-v2.webp","assets/outfit-investigator-v2.webp"];
 /* 預生成圖池：按部件配對最接近的全圖模擬生成結果 */
 var GEN_POOL=[
   {top:"學院制服外套",hair:0,tags:["黑色長褲","棕色長靴","骨牙項鍊","學院帽"],full:"assets/amy-base-full.webp",close:"assets/amy-base-close.webp",legacy:[0,0]},
@@ -12028,11 +12471,13 @@ function pickGenResult(picks){
   /* 節日套裝整套換上，優先過部件配對 */
   if(picks[7]===1)return GEN_POOL[9];
   if(picks[7]===2)return GEN_POOL[10];
+  if(picks[7]===3)return GEN_POOL[7];
+  if(picks[7]===4)return GEN_POOL[8];
   var chosen=dressPartsText(picks),best=null,bestScore=-1;
   GEN_POOL.forEach(function(g){
     var score=0;
     if(g.top===chosen[0])score+=10;
-    if(g.hair===picks[4])score+=6;
+    if(picks[4]>0&&g.hair===picks[4]-1)score+=6;
     chosen.slice(1,4).forEach(function(c){if(g.tags.indexOf(c)>=0)score+=2;});
     if(score>bestScore){bestScore=score;best=g;}
   });
@@ -12042,21 +12487,24 @@ function pickGenResult(picks){
 function sheetPos(row,col){return (col/7*100)+"% "+(row/6*100)+"%";}
 /* 選項格同底部已選共用同一格圖，保證底部見到的就是選了那款 */
 function dressThumbStyle(pi,oi){
+  var name=DRESS_PARTS[pi][1][oi];
+  if(name==="不選")return "";
   return pi===7
     ?'background-image:url('+SUIT_THUMBS[oi]+');background-size:auto 330%;background-position:center top'
-    :'background-position:'+sheetPos(pi,oi);
+    :'background-position:'+sheetPos(pi,oi-1);
 }
 function renderDress(){
   var box=document.getElementById("dressParts");box.innerHTML="";
   DRESS_PARTS.forEach(function(part,pi){
     var h=document.createElement("h4");
     h.setAttribute("data-dress-part",pi);
-    h.innerHTML=part[0]+(pi===7?'<small>整套造型會一併換上，立繪與特寫會同步更新。</small>':(part[2]?'<small>'+part[2]+"，共有 8 款。</small>":'<small>共有 8 款。</small>'));
+    h.innerHTML=part[0]+(pi===7?'<small>整套造型會一併換上，立繪與特寫會同步更新。可不選。</small>':(part[2]?'<small>'+part[2]+"，8 款，可不選。</small>":'<small>8 款，可不選。</small>'));
     box.appendChild(h);
     var row=document.createElement("div");row.className="partgrid";
     part[1].forEach(function(opt,oi){
+      var none=opt==="不選";
       var b=document.createElement("button");b.type="button";
-      b.innerHTML='<span class="partthumb" aria-hidden="true" style="'+dressThumbStyle(pi,oi)+'"></span><span class="partname">'+opt+"</span>";
+      b.innerHTML='<span class="partthumb'+(none?" none":"")+'" aria-hidden="true" style="'+dressThumbStyle(pi,oi)+'"></span><span class="partname">'+opt+"</span>";
       b.className=oi===dressPick[pi]?"on":"";
       b.setAttribute("aria-pressed",oi===dressPick[pi]?"true":"false");
       b.setAttribute("aria-label",part[0]+"為「"+opt+"」，點擊可以選擇。");
@@ -12081,17 +12529,37 @@ function updateDressSum(){
   var grid=document.getElementById("dressSelGrid");
   grid.innerHTML="";
   DRESS_PARTS.forEach(function(part,pi){
-    var oi=dressPick[pi],name=part[1][oi];
-    var b=document.createElement("button");b.type="button";
-    b.setAttribute("aria-label","已經選擇的"+part[0]+"為「"+name+"」，點擊可以跳回"+part[0]+"那一格修改。");
-    b.innerHTML='<span class="selthumb" aria-hidden="true" style="'+dressThumbStyle(pi,oi)+'"></span>'
+    var oi=dressPick[pi],name=part[1][oi],none=name==="不選";
+    var cell=document.createElement("div");cell.className="selcell";
+    var b=document.createElement("button");b.type="button";b.className="seljump";
+    b.setAttribute("aria-label",none?"尚未選擇"+part[0]+"，點擊可以跳回"+part[0]+"那一格。":"已經選擇的"+part[0]+"為「"+name+"」，點擊可以跳回"+part[0]+"那一格修改。");
+    b.innerHTML='<span class="selthumb'+(none?" none":"")+'" aria-hidden="true" style="'+dressThumbStyle(pi,oi)+'"></span>'
       +'<span class="selcat">'+(pi===7?"套裝":part[0])+'</span>'
       +'<span class="selname">'+name+'</span>';
     b.onclick=function(){
       var head=document.querySelector('[data-dress-part="'+pi+'"]');
       if(head)head.scrollIntoView({behavior:"smooth",block:"start"});
     };
-    grid.appendChild(b);
+    cell.appendChild(b);
+    if(!none){
+      var x=document.createElement("button");x.type="button";x.className="selx";x.textContent="✕";
+      x.setAttribute("aria-label","取消"+part[0]+"「"+name+"」");
+      x.onclick=function(ev){
+        ev.stopPropagation();
+        dressPick[pi]=0;
+        var head=document.querySelector('[data-dress-part="'+pi+'"]');
+        var row=head&&head.nextElementSibling;
+        if(row&&row.classList.contains("partgrid")){
+          for(var k=0;k<row.children.length;k++){
+            row.children[k].className=k===0?"on":"";
+            row.children[k].setAttribute("aria-pressed",k===0?"true":"false");
+          }
+        }
+        updateDressSum();
+      };
+      cell.appendChild(x);
+    }
+    grid.appendChild(cell);
   });
 }
 function setDress(open){
@@ -12113,20 +12581,80 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&document.getElementById("dressWrap").classList.contains("open"))setDress(false);
 });
 document.getElementById("dressGo").onclick=function(){
-  var chosen=dressPartsText(),result=pickGenResult();
-  var name=dressPick[7]>0?chosen[7]:chosen[0]+"配"+chosen[4];
-  setDress(false); /* 立刻回角色卡，不用看住生成 */
-  startGeneration({
-    title:name,
-    entry:{name:name,full:result.full,close:result.close,legacy:result.legacy.slice(),
-      parts:"這套造型包括"+chosen.join("、")+"。"},
-    onDone:function(){
-      wardWorn=result.legacy[0];hairPick=result.legacy[1];
-      hairOwned[result.legacy[0]][result.legacy[1]]=true;
-    }
+  var btn=this;
+  if(btn.disabled)return;
+  var names=DRESS_PARTS.map(function(p,i){return p[1][dressPick[i]];});
+  var chosen=names.filter(function(n){return n!=="不選";});
+  var name=dressPick[7]>0?names[7]:(chosen.slice(0,2).join("配")||"原造型");
+  var id=cardId();
+  var suit=names[7]!=="不選";
+  var pick={
+    top:suit?names[7]:names[0],
+    bottom:suit?"不選":names[1],
+    shoes:suit?"不選":names[2],
+    accessory:suit?"不選":names[3],
+    hair:names[4],
+    expression:names[5],
+    pose:names[6]
+  };
+  btn.disabled=true;
+  setDress(false);
+  genJob={title:name,pct:1,status:"running",serverPct:0,started:Date.now(),entry:{name:name,full:"",close:"",pending:true,parts:chosen.length?"這套造型包括"+chosen.join("、")+"。":"保持目前造型。"}};
+  genQueue=[];
+  for(var k in pops)if(k!=="wardrobePop")setPop(k,false);
+  setPop("wardrobePop",true);
+  renderWard();
+  stopGenClock();
+  paintGenPct();
+  genClock=setInterval(paintGenPct,1000);
+  fetch("/api/dressing-room/jobs/start",{
+    method:"POST",
+    credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id:id,pick:pick})
+  }).then(function(r){
+    return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"生成沒有開始");return j;});
+  }).then(function(started){
+    var timer=setInterval(function(){
+      fetch("/api/dressing-room/jobs/"+encodeURIComponent(started.jobId),{credentials:"same-origin"})
+        .then(function(r){return r.json();})
+        .then(function(job){
+          if(job.status==="failed"){
+            clearInterval(timer);stopGenClock();btn.disabled=false;genJob=null;renderWard();
+            genBarShow(job.error||"生成失敗",100,false);
+            return;
+          }
+          if(genJob){
+            genJob.status=job.status;
+            genJob.serverPct=Number(job.progress)||0;
+            if(Number(job.createdAt))genJob.started=Number(job.createdAt);
+            paintGenPct();
+          }
+          if(job.status==="done"){
+            if(!job.fullBodyUrl){
+              clearInterval(timer);stopGenClock();btn.disabled=false;genJob=null;renderWard();
+              genBarShow(job.error||"生成完成但沒有圖片",100,false);
+              return;
+            }
+            clearInterval(timer);stopGenClock();btn.disabled=false;genJob=null;
+            var stamp=Date.now();
+            var full=job.fullBodyUrl+(job.fullBodyUrl.indexOf("?")>=0?"&":"?")+"v="+stamp;
+            var close=job.closeUpUrl+(job.closeUpUrl.indexOf("?")>=0?"&":"?")+"v="+stamp;
+            var lookMatch=String(job.fullBodyUrl||"").match(/\/look\/[^/]+\/([^/?]+)/);
+            var lookId=lookMatch?decodeURIComponent(lookMatch[1]):"";
+            wardEntries.push({name:name,full:full,close:close,lookId:lookId,parts:chosen.length?"這套造型包括"+chosen.join("、")+"。":"保持目前造型。"});
+            selectWard(wardEntries.length-1);
+            genBarShow("生成已經完成，已放入衣櫃。按確定才會存成穿戴中。",100,true);
+          }
+        }).catch(function(){/* keep polling */});
+    },1500);
+  }).catch(function(err){
+    btn.disabled=false;stopGenClock();genJob=null;renderWard();
+    genBarShow(err.message||"生成沒有開始",100,false);
   });
 };
-renderWard();
+document.getElementById("wardSave").onclick=function(){confirmWard();};
+loadWard();
 /* 背景動態特效 24 個：雨／雪／櫻花／螢火蟲／霧／火花／落葉／雷電（分支閃電延長停留＋餘輝），
    加風（清爽橫向風紋＋細塵花瓣吹過＋地面草葉）／魔法陣（腳底符文圓陣）／射燈（光柱照角色＋腳底光圈），
    再加泡泡（上升）／星塵（閃爍）／灰燼（飄落）／羽毛（搖擺落）／極光（頂部波浪光帶）／
@@ -12945,12 +13473,6 @@ function renderAbility(){
   var h='<div class="pghead"><h2>能力</h2><span class="sub">本頁列出六項屬性與 28 項技能。</span></div>';
   h+='<div class="segctl"><button data-pg="abmode:attr" class="'+(abilityMode==="attr"?"on":"")+'">按屬性</button>'+
      '<button data-pg="abmode:cat" class="'+(abilityMode==="cat"?"on":"")+'">按種類</button></div>';
-  activeIlls().forEach(function(a){
-    var pen=ILL_PEN[a.level];
-    h+='<div class="illbanner" role="note">'+a.def.icon+" "+a.def.name+" Lv"+a.level+
-       '：以下技能的檢定會受到 <span class="minus">−'+pen+"</span> 修正："+esc(a.def.minusLabel)+
-       '；以下技能的檢定會受到 <span class="plus">+'+pen+"</span> 修正："+esc(a.def.plusLabel)+"。</div>";
-  });
   sceneFxList().forEach(function(f){
     h+='<div class="illbanner scene" role="note">'+f.name+"："+esc(f.label)+"</div>";
   });
@@ -12959,8 +13481,7 @@ function renderAbility(){
     var est=CATS.map(function(c){return c[1].length+1.6;}),tot=est.reduce(function(a,b){return a+b;},0),acc=0,split=1,best=1e9;
     for(var si=1;si<CATS.length;si++){acc+=est[si-1];var d=Math.abs(tot-2*acc);if(d<best){best=d;split=si;}}
     var catPanel=function(c){
-      var badge=illBadgeHTML(c[1]);
-      return '<section class="panel"><h3>'+c[0]+'<span class="sp"></span>'+badge+'<span class="catcount">'+c[1].length+' 項</span></h3>'+c[1].map(function(s){return skillRow(s,false);}).join("")+'</section>';
+      return '<section class="panel"><h3>'+c[0]+'<span class="sp"></span><span class="catcount">'+c[1].length+' 項</span></h3>'+c[1].map(function(s){return skillRow(s,false);}).join("")+'</section>';
     };
     h+='<div class="catgrid catcols"><div class="catcol">'+CATS.slice(0,split).map(catPanel).join("")+
        '</div><div class="catcol">'+CATS.slice(split).map(catPanel).join("")+'</div></div>';
@@ -12973,8 +13494,7 @@ function renderAbility(){
     var aest=agroups.map(function(g){return g[1].length+1.6;}),atot=aest.reduce(function(a,b){return a+b;},0),aacc=0,asplit=1,abest=1e9;
     for(var ai=1;ai<agroups.length;ai++){aacc+=aest[ai-1];var ad=Math.abs(atot-2*aacc);if(ad<abest){abest=ad;asplit=ai;}}
     var attrPanel=function(g){
-      var badge=illBadgeHTML(g[1]);
-      return '<section class="panel"><h3>'+g[0]+'<span class="sp"></span>'+badge+'<span class="tag gold">'+attrVal[g[0]]+'</span></h3>'+
+      return '<section class="panel"><h3>'+g[0]+'<span class="sp"></span><span class="tag gold">'+attrVal[g[0]]+'</span></h3>'+
         g[1].map(function(s){return skillRow(s,false);}).join("")+'</section>';
     };
     h+='<div class="catgrid catcols"><div class="catcol">'+agroups.slice(0,asplit).map(attrPanel).join("")+
@@ -13074,7 +13594,7 @@ var ARMORS=[["尚無護甲",0],["簡單護甲",1],["簡單護甲",2],["簡單護
 var ARMOR_QUALITIES=["差劣","一般","良好","精良","大師級"];
 var ARMOR_QUALITY_DUR={"差劣":5,"一般":10,"良好":12,"精良":15,"大師級":20};
 function armorDurMax(q){return ARMOR_QUALITY_DUR[q]||10;}
-var gear={cash:350,bag:[],left:"拳腳",right:"拳腳",shield:3,armor:4,armorQuality:"一般",armorDur:[10,10],apDist:[1,1,1,1,0,0],
+var gear={cash:350,bag:[],left:"拳腳",right:"拳腳",shield:0,armor:0,armorQuality:"一般",armorDur:[0,0],apDist:[0,0,0,0,0,0],
   showWeapons:false,showItems:false,itemGroup:"全部",itemQuery:"",bagDetail:""};
 /* 現金不再逐十加減：點擊 +／− 直接輸入要加／扣的數目，點擊金額本身直接輸入總數。
    cashAdj：1 加、-1 減、2 設總數、0 沒有開輸入行 */
@@ -13295,6 +13815,19 @@ function handName(side){
 function clearShieldState(){gear.shield=0;state.shield=[0,0];}
 function bagLoad(){return gear.bag.reduce(function(n,i){return n+i.slots*i.qty;},0);}
 function weaponOf(name){return DATA.weapons.filter(function(w){return w[0]===name;})[0]||DATA.weapons[0];}
+function weaponLevelOf(name){
+  var w=DATA.weapons.filter(function(x){return x[0]===name;})[0];
+  if(!w)return "";
+  var m=String(w[1]||"").match(/^(L\d(?:-L\d)?)/);
+  return m?m[1]:"";
+}
+function weaponLevelTag(name){
+  var lv=weaponLevelOf(name);
+  return lv?'<span class="tag gold wlv">'+esc(lv)+'</span>':"";
+}
+function weaponStatsText(info){
+  return String(info||"").replace(/^L\d(?:-L\d)?[・，]\s*/,"").replace(/・/g,"，");
+}
 function handCount(){
   if(twoHandEquip())return 2;
   var n=gear.shield?1:0;
@@ -13419,9 +13952,9 @@ function iconFor(name,cls,style){
 }
 function detailCard(hand,name){
   var w=weaponOf(name),v=voiceOf(name),disp=name==="拳腳"?"空手":name;
-  var it=DATA.items.filter(function(x){return x[0]===name;})[0];
-  var info=it?hand+'裝備：此道具佔用 '+it[2]+' 格，標價為 '+it[1]+'。':hand+'裝備：'+esc(w[1].replace(/・/g,"，"))+'。';
-  return '<div class="detailcard">'+iconFor(name)+'<div class="body"><h4>'+esc(disp)+'</h4>'+
+  var real=DATA.weapons.filter(function(x){return x[0]===name;})[0];
+  var info=it?hand+'裝備：此道具佔用 '+it[2]+' 格，標價為 '+it[1]+'。':hand+'裝備：'+esc(weaponStatsText(real?real[1]:w[1]))+'。';
+  return '<div class="detailcard">'+iconFor(name)+'<div class="body"><h4>'+esc(disp)+weaponLevelTag(name)+'</h4>'+
     '<div class="info">'+info+'</div>'+
     (v?'<div class="desc"><span class="desclab">物品描述</span>'+esc(v.plain)+'</div>':'')+
     (v&&v.quote?'<div class="quote">「'+esc(v.quote)+'」</div>':'')+'</div></div>';
@@ -13453,9 +13986,9 @@ function renderGear(){
   h+='<div class="hands"><div class="handcell count"><span class="countmain">手位 '+used+'/2</span><span>'+
     '<span class="countsub">'+(th?"正在使用雙手武器。":big?"正在使用雙手裝備。":used===2?"兩隻手都已經佔用。":used===1?"一隻手已經佔用。":"兩隻手目前空置。")+'</span></span></div>'+
     '<div class="handcell"><button class="handpick" data-pg="handPick:left" aria-haspopup="dialog" aria-label="左手手位，點擊可以選擇道具或裝備並裝上。"><span class="lab">左手'+slotTag(leftUsed)+'</span>'+
-    '<span class="val">'+iconFor(leftNm,"mini-ic")+'<span class="handnm">'+esc(leftNm==="拳腳"?"空手":leftNm)+'</span>'+thTag+'</span></button>'+(gear.shield?'<button class="x" data-pg="unshield" aria-label="'+(big?"卸下大盾":"卸下盾牌")+'">✕</button>':(gear.left!=="拳腳"?'<button class="x" data-pg="unweapon:left" aria-label="'+(th?"卸下雙手武器":"卸下左手裝備")+'">✕</button>':''))+'</div>'+
+    '<span class="val">'+iconFor(leftNm,"mini-ic")+'<span class="handnm">'+esc(leftNm==="拳腳"?"空手":leftNm)+'</span>'+weaponLevelTag(leftNm)+thTag+'</span></button>'+(gear.shield?'<button class="x" data-pg="unshield" aria-label="'+(big?"卸下大盾":"卸下盾牌")+'">✕</button>':(gear.left!=="拳腳"?'<button class="x" data-pg="unweapon:left" aria-label="'+(th?"卸下雙手武器":"卸下左手裝備")+'">✕</button>':''))+'</div>'+
     '<div class="handcell"><button class="handpick" data-pg="handPick:right" aria-haspopup="dialog" aria-label="右手手位，點擊可以選擇道具或裝備並裝上。"><span class="lab">右手'+slotTag(rightUsed)+'</span>'+
-    '<span class="val">'+iconFor(rightNm,"mini-ic")+'<span class="handnm">'+esc(rightNm==="拳腳"?"空手":rightNm)+'</span>'+thTag+'</span></button>'+(big?'<button class="x" data-pg="unshield" aria-label="卸下大盾">✕</button>':(gear.right!=="拳腳"?'<button class="x" data-pg="unweapon:right" aria-label="'+(th?"卸下雙手武器":"卸下右手裝備")+'">✕</button>':''))+'</div></div>';
+    '<span class="val">'+iconFor(rightNm,"mini-ic")+'<span class="handnm">'+esc(rightNm==="拳腳"?"空手":rightNm)+'</span>'+weaponLevelTag(rightNm)+thTag+'</span></button>'+(big?'<button class="x" data-pg="unshield" aria-label="卸下大盾">✕</button>':(gear.right!=="拳腳"?'<button class="x" data-pg="unweapon:right" aria-label="'+(th?"卸下雙手武器":"卸下右手裝備")+'">✕</button>':''))+'</div></div>';
   /* 雙手裝備（雙手武器／大盾）左右手格都顯示同一件圖名＋佔用，不顯示拳頭攻擊卡，
      詳情只顯示那一件；小／中盾＋空手、單手武器＋空手照顯示拳腳攻擊卡。 */
   if(big)h+=shieldCard();
@@ -13660,7 +14193,7 @@ function renderCatalog(keepScroll){
     var tile=function(kind,name,sub){
       var held=cur===name;
       return '<button class="handtile'+(held?" held":"")+'" data-pg="handEquip:'+kind+':'+esc(name)+'" aria-pressed="'+held+'">'+
-        iconFor(name)+'<span class="tnm">'+esc(name==="拳腳"?"空手":name)+'</span><small>'+esc(sub)+(held?"，目前正在裝備。":"。")+'</small></button>';
+        iconFor(name)+'<span class="tnm">'+esc(name==="拳腳"?"空手":name)+(kind==="weapon"?weaponLevelTag(name):"")+'</span><small>'+esc(sub)+(held?"，目前正在裝備。":"。")+'</small></button>';
     };
     var sec=function(title,tiles){return tiles?groupHead(title,tiles.split("handtile").length-1)+'<div class="handgrid">'+tiles+'</div>':"";};
     if(handGroup==="全部"||handGroup==="武器")
@@ -13683,8 +14216,8 @@ function renderCatalog(keepScroll){
       var held=gear.left===w[0]||gear.right===w[0];
       return '<button class="catrow'+(held?" held":"")+'" data-pg="weapon:'+esc(w[0])+'" '+(blocked?"disabled":"")+'>'+
         iconFor(w[0])+'<span class="body">'+
-        '<span class="nm"><span class="t">'+esc(w[0])+'</span>'+(held?'<span class="tag gold">目前正在裝備</span>':"")+'</span>'+
-        '<span class="info">'+esc(w[1].replace(/・/g,"，"))+'，屬於'+(w[2]===2?"雙手武器":w[2]===1?"單手武器":"徒手攻擊")+(two&&held?"，目前正在雙手握持":"")+"。"+
+        '<span class="nm"><span class="t">'+esc(w[0])+'</span>'+weaponLevelTag(w[0])+(held?'<span class="tag gold">目前正在裝備</span>':"")+'</span>'+
+        '<span class="info">'+esc(weaponStatsText(w[1]))+'，屬於'+(w[2]===2?"雙手武器":w[2]===1?"單手武器":"徒手攻擊")+(two&&held?"，目前正在雙手握持":"")+"。"+
         (blocked?'<span class="warn">請先空出另一隻手。</span>':"")+'</span></span></button>';
     };
     if(showAll)WEAPON_GROUPS.forEach(function(g){
@@ -14106,8 +14639,8 @@ function renderTraits(){
     '<section class="panel"><h3>階層技能：'+org.name+'</h3>'+
     org.skills.map(function(sk){
       return '<div class="tierskill"><span class="pol '+sk[0]+'" aria-label="'+sk[4]+'">'+sk[1]+'</span>'+
-        '<div class="tbody"><h4>'+sk[2]+'</h4><p>'+sk[3]+'</p></div>'+
-        '<span class="tag gold use">'+sk[4]+'</span></div>';
+        '<div class="tbody"><div class="tshead"><h4>'+sk[2]+'</h4>'+
+        '<span class="tag gold use">'+sk[4]+'</span></div><p>'+sk[3]+'</p></div></div>';
     }).join("")+"</section>";
   if(tierTableOpen)h+=tierTable;
   h+=traitSection("origin","階層介紹",org.name,originBody);
@@ -14503,13 +15036,15 @@ function dtLifeSpent(){return dtSum(dtAlloc);}
 function dtSpent(){return dtGrowSpent()+dtLifeSpent();}
 /* 累計進度、未結算分配、待決抉擇寫入本機，reload／重開頁都保留；
    本機儲存不可用就靜默跳過，進度照樣在今次停留 */
-var DT_KEY="velenka-ui-concepts:downtime:v4";
+var DT_KEY="velenka-ui-concepts:downtime:v4:"+(new URLSearchParams(location.search).get("id")||"demo");
 (function(){
   try{
     var saved=JSON.parse(localStorage.getItem(DT_KEY)||"null"),legacy=!saved;
-    if(!saved)saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v3")||"null");
-    if(!saved)saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v2")||"null");
-    if(!saved)saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v1")||"null");
+    if(!saved && document.documentElement.getAttribute("data-card")!=="own"){
+      saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v3")||"null");
+      if(!saved)saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v2")||"null");
+      if(!saved)saved=JSON.parse(localStorage.getItem("velenka-ui-concepts:downtime:v1")||"null");
+    }
     if(!saved)return;
     var gBal=parseInt(saved.growBal,10),lBal=parseInt(saved.lifeBal,10);
     if(isFinite(gBal)||isFinite(lBal)){
@@ -15487,7 +16022,6 @@ function renderOther(){
   }else if(otherMode==="downtime"){
     var spent=dtSpent();
     var growLeft=Math.max(0,dtGrowBal-dtGrowSpent()),lifeLeft=Math.max(0,dtLifeBal-dtLifeSpent());
-    var dtFull=dtGrowBal>=DT_POINTS&&dtLifeBal>=DT_POINTS;
     h+='<section class="panel"><h3>幕間階段<span class="sp"></span>'+
       (dtPending.length?'<button class="btn on" data-pg="dtResume">待決事項共有 '+dtPending.length+' 項</button>':"")+
       '<button class="btn dtrewardbtn" data-pg="dtRewardOpen" aria-haspopup="dialog" aria-label="劇本獎勵會直接給予，不需要進度或結算。">劇本獎勵</button></h3>'+
@@ -15497,11 +16031,7 @@ function renderOther(){
           '<span class="dtpips" aria-hidden="true">'+
           [0,1,2,3,4,5].map(function(i){return '<i class="'+(i<pool[1]?"on":"")+'"></i>';}).join("")+
           '</span></div>';
-      }).join("")+'</div>'+
-      '<div class="dtactions" style="margin:9px 0 0"><button class="btn" data-pg="dtGrant"'+
-      (dtFull?' disabled':'')+'>'+
-      (dtFull?'成長與生活點數已經全滿：成長為 '+DT_POINTS+'／'+DT_POINTS+'，生活為 '+DT_POINTS+'／'+DT_POINTS+'。'
-             :'一局已經結束，成長與生活各增加 '+DT_POINTS+' 點。')+'</button></div></section>';
+      }).join("")+'</div></section>';
     DT_GROUPS.forEach(function(g,gi){
       h+='<section class="panel"><h3>'+g[0]+'<span class="sp"></span><span class="tag gold" aria-label="'+g[0]+'餘下 '+(gi===0?growLeft:lifeLeft)+' 點。">餘下 '+
         (gi===0?growLeft:lifeLeft)+'／'+DT_POINTS+' 點</span></h3>'+g[1].map(function(a){
@@ -16231,13 +16761,6 @@ document.addEventListener("click",function(e){
     var db=document.querySelector('[data-pg="dtAlloc:'+dk+':'+parts[2]+'"]');
     if(db&&!db.disabled)db.focus({preventScroll:true});
   }
-  else if(act==="dtGrant"){
-    if(dtGrowBal>=DT_POINTS&&dtLifeBal>=DT_POINTS)return;
-    dtGrowBal=Math.min(DT_POINTS,dtGrowBal+DT_POINTS);
-    dtLifeBal=Math.min(DT_POINTS,dtLifeBal+DT_POINTS);
-    dtMsg="幕間點數已經補充：成長為 "+dtGrowBal+"／"+DT_POINTS+"，生活為 "+dtLifeBal+"／"+DT_POINTS+"。";
-    saveDt();renderOther();
-  }
   else if(act==="dtClear"){dtAlloc={};dtAttrAlloc={};dtTrainAlloc={};dtSpellAlloc={};dtMsg="分配已經撤銷。";saveDt();renderOther();}
   else if(act==="dtResume"){if(dtPending.length)dtPopShow();}
   else if(act==="dtDefer"){dtPickMode="";dtReward="";dtRewardTarget=null;dtRewardPwErr=false;dtRewardText="";dtPopClose();renderOther();}
@@ -16448,9 +16971,9 @@ function resetPages(){
   attrVal={"體術":2,"靈巧":2,"感知":4,"社交":2,"知識":2,"精神":3};
   skillAdj={};trainLevel={};trainProg={};attrProg={};dtAttrAlloc={};dtTrainAlloc={};dtAttrSel="";dtTrainSel="";dtAttrCredit=0;dtTrainCredit=0;spellProg={};dtSpellAlloc={};dtSpellSel="";dtSpellCredit=0;dtSpellMode="";dtSpellMentor="";dtSpellSchool="";dtSpellLearnKey="";dtSpellDrawn=null;dtJobSel="";dtJobLv=1;dtJobPick="";dtCashAmt=0;dtCashJob="";dtCashNote="";dtRelSel="";dtRelDir=1;delete dtAlloc.G;delete dtAlloc.H;delete dtAlloc.I;dtIntel=0;dtIntelLog=[];dtIntelAmt=1;dtIntelTarget="";dtRestKind="normal";dtRestDir="cur";dtReward="";dtRewardTarget=null;traitOn={"警覺性高":true,"陰沉":true};traitSec={origin:true,training:false,personality:false,align:false};tierTableOpen=false;originSel="香戶";applyOriginPreset("香戶",false);
   cashAdj=0;bagReturnConfirm=false;
-  gear={cash:350,bag:[],left:"拳腳",right:"拳腳",shield:3,armor:4,armorQuality:"一般",armorDur:[10,10],apDist:[1,1,1,1,0,0],
+  gear={cash:350,bag:[],left:"拳腳",right:"拳腳",shield:0,armor:0,armorQuality:"一般",armorDur:[0,0],apDist:[0,0,0,0,0,0],
     showWeapons:false,showItems:false,itemGroup:"全部",itemQuery:"",bagDetail:""};
-  state.shield=[8,8];
+  state.shield=[0,0];
   learned={};DATA.schools.forEach(function(sch){
     if(sch[0]==="風系")sch[2].forEach(function(sp){if(!sp[5])learned[sch[0]+":"+sp[0]]=true;});
   });
@@ -17073,41 +17596,254 @@ glossifyAll();
   var saveTimer = 0;
   function paintLive(card) {
     window.__velenkaLive = card;
+    window.__cardHeight = card.height || "";
     var plate = document.querySelector("#namePlate span");
     if (plate && card.name) plate.textContent = card.name;
     document.title = (card.name || id) + " · VELENKA";
     var face = document.getElementById("portraitImg");
-    if (face && card.zoomCutout) {
-      face.src = card.zoomCutout;
-      face.alt = card.name || "";
+    function offerArt(img, kind, label) {
+      if (!img) return;
+      img.onerror = function () {
+        var host = img.parentElement;
+        if (!host || host.querySelector('[data-art-pick="' + kind + '"]')) return;
+        if (getComputedStyle(host).position === "static") host.style.position = "relative";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.artPick = kind;
+        btn.textContent = label;
+        btn.style.cssText = "position:absolute;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%);padding:8px 12px;font:700 14px/1 system-ui,sans-serif;color:#22402f;background:#fbf4df;border:1.5px solid #c9a86a;border-radius:8px";
+        var input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.hidden = true;
+        btn.onclick = function (event) { event.stopPropagation(); input.click(); };
+        input.onchange = function () {
+          var file = input.files && input.files[0];
+          if (!file) return;
+          btn.disabled = true;
+          btn.textContent = "處理中";
+          var body = new FormData();
+          body.append("kind", kind);
+          body.append("file", file);
+          fetch("/api/card-art/" + encodeURIComponent(id), { method: "POST", body: body })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (!data.url) throw new Error();
+              img.onerror = null;
+              img.src = data.url;
+              if (kind === "zoom") {
+                var photo = document.getElementById("idPhotoImg");
+                if (photo) photo.src = data.url;
+              }
+              if (kind === "body" && typeof applyStandeeHeight === "function") applyStandeeHeight();
+              btn.remove();
+            })
+            .catch(function () { btn.disabled = false; btn.textContent = label; });
+        };
+        host.appendChild(input);
+        host.appendChild(btn);
+      };
     }
-    if (card.bodyCutout) {
-      document.querySelectorAll("img").forEach(function (img) {
-        var src = img.getAttribute("src") || "";
-        if (src.indexOf("amy-base-full") >= 0 || src.indexOf("stage-") >= 0 && img.classList.contains("stand")) img.src = card.bodyCutout;
-      });
-      var stand = document.querySelector(".stand img, .standee img, #standImg, [data-role=body]");
-      if (stand) stand.src = card.bodyCutout;
+    function showCutouts(){
+      if (window.__wornLocked) {
+        if (typeof revealCardArt === "function") revealCardArt();
+        return;
+      }
+      if (face && card.zoomCutout) {
+        offerArt(face, "zoom", "選特寫");
+        face.src = card.zoomCutout;
+        face.alt = card.name || "";
+        var photo = document.getElementById("idPhotoImg");
+        if (photo) { photo.src = card.zoomCutout; photo.alt = (card.name || "") + "登記相"; }
+      }
+      if (card.bodyCutout) {
+        var standee = document.getElementById("standeeImg");
+        if (standee) {
+          offerArt(standee, "body", "選全身");
+          standee.crossOrigin = "anonymous";
+          standee.src = card.bodyCutout;
+          standee.alt = (card.name || "") + "立繪";
+        }
+      } else if (document.documentElement.getAttribute("data-card") === "own") {
+        ["portraitImg", "standeeImg", "idPhotoImg"].forEach(function (pid) {
+          var el = document.getElementById(pid);
+          if (!el) return;
+          var cur = el.getAttribute("src") || "";
+          if (!cur || cur.indexOf("amy-base") >= 0 || cur.indexOf("outfit-") >= 0 || cur.indexOf("hair-") >= 0) el.removeAttribute("src");
+        });
+      }
+      if (typeof applyStandeeHeight === "function") applyStandeeHeight();
+      if (typeof revealCardArt === "function") revealCardArt();
     }
+    if (!window.__wardSettled) {
+      window.__pendingCard = card;
+      window.__applyPendingArt = showCutouts;
+    } else showCutouts();
     if (window.state) {
       if (Number.isFinite(card.hpCurrent) && Number.isFinite(card.totalHp)) state.hp = [card.hpCurrent, card.totalHp];
-      if (Number.isFinite(card.stressCurrent) && Number.isFinite(card.stressMax)) state.pressure = [card.stressCurrent, card.stressMax];
+      if (Number.isFinite(card.stressCurrent) && Number.isFinite(card.stressMax)) {
+        var cap = Math.min(5, Math.max(0, card.stressMax));
+        var cur = Math.max(0, Math.min(cap, card.stressCurrent));
+        state.pressure = [cur, cap];
+      }
       if (Number.isFinite(card.energyCurrent) && Number.isFinite(card.energyMax)) state.energy = [card.energyCurrent, card.energyMax];
+      if (Number.isFinite(card.strategyMax)) state.strategy = [card.strategyMax, card.strategyMax];
+      if (card.partCurrent && typeof parts !== "undefined") {
+        var partMap = { head: "head", torso: "torso", lhand: "larm", rhand: "rarm", lfoot: "lleg", rfoot: "rleg" };
+        Object.keys(partMap).forEach(function (id) {
+          var ui = partMap[id];
+          if (!parts[ui]) return;
+          var cap = card.partMax && Number.isFinite(Number(card.partMax[id])) ? Number(card.partMax[id]) : parts[ui][2];
+          var cur = Number.isFinite(Number(card.partCurrent[id])) ? Number(card.partCurrent[id]) : cap;
+          parts[ui] = [parts[ui][0], Math.max(0, Math.min(cap, cur)), cap];
+        });
+      }
       if (typeof render === "function") render();
     }
-    var occ = document.querySelector(".badge span");
-    if (occ && card.occupation) occ.textContent = card.occupation;
-    if (Array.isArray(card.attributes)) {
-      card.attributes.forEach(function (row) {
-        document.querySelectorAll(".skillrow, .abrow, [data-skill]").forEach(function (el) {
-          var label = (el.getAttribute("data-skill") || el.textContent || "").trim();
-          if (label.indexOf(row.name) >= 0) {
-            var strong = el.querySelector("strong, .val, b");
-            if (strong) strong.textContent = String(row.value);
-          }
+    var occ = document.querySelector(".idfields dd");
+    if (document.documentElement.getAttribute("data-card") === "own") {
+      var blob = [card.occupation || "", card.affiliation || "", (card.tags || []).join(" ")].join(" ");
+      var role = "";
+      var roleFile = "";
+      if (/靈探|偵探/.test(blob)) { role = "靈探"; roleFile = "profession-investigator-靈探.svg"; }
+      else if (/反應|執法|特殊部隊/.test(blob)) { role = "反應組"; roleFile = "profession-response-反應組.svg"; }
+      else if (/邊防|小隊長/.test(blob)) { role = "邊防"; roleFile = "profession-border-邊防.svg"; }
+      else if (/軍人|士兵/.test(blob)) { role = "軍人"; roleFile = "profession-soldier-軍人.svg"; }
+      else if (/貴族/.test(card.occupation || "") || /貴族/.test(card.affiliation || "")) { role = "貴族"; roleFile = "profession-noble-貴族.svg"; }
+      else if (/學生|學院/.test(blob) || !String(card.occupation || "").trim()) { role = "學生"; roleFile = "profession-student-學生.svg"; }
+      if (!role) role = String(card.occupation || "學生").replace(/術士/g, "").trim().slice(0, 4) || "學生";
+      var school = String(card.elementName || "").replace(/系$/, "");
+      var mage = !!school || /術士/.test(blob);
+      var kind = "普通";
+      var kindFile = "identity-ordinary-普通人.svg";
+      if (/專家/.test(blob)) { kind = "專家"; kindFile = "identity-expert-專家.svg"; }
+      else if (mage) { kind = "術士"; kindFile = "identity-sorcerer-術士.svg"; }
+      var tierName = card.origin || "平民";
+      var tierMap = {
+        "貴族": "hierarchy-noble-貴族.svg",
+        "菁英": "hierarchy-elite-菁英.svg",
+        "精英": "hierarchy-elite-菁英.svg",
+        "官戶": "hierarchy-official-官戶.svg",
+        "官員": "hierarchy-official-官戶.svg",
+        "富戶": "hierarchy-rich-富戶.svg",
+        "富人": "hierarchy-rich-富戶.svg",
+        "軍戶": "hierarchy-military-軍戶.svg",
+        "軍隊": "hierarchy-military-軍戶.svg",
+        "法戶": "hierarchy-law-法戶.svg",
+        "平民": "hierarchy-commoner-平民.svg",
+        "香戶": "hierarchy-xianghu-香戶.svg",
+        "山民": "hierarchy-mountain-山民.svg",
+        "貧民": "hierarchy-poor-貧民.svg"
+      };
+      var tierFile = tierMap[tierName] || "hierarchy-commoner-平民.svg";
+      function putTag(which, label, file) {
+        var el = document.querySelector("[data-tag=" + which + "]");
+        if (el) el.textContent = label;
+        document.querySelectorAll("[data-tagimg=" + which + "]").forEach(function (img) {
+          img.src = "assets/tags/" + file;
+          img.alt = label;
         });
+      }
+      if (roleFile) putTag("role", role, roleFile);
+      else {
+        var roleEl = document.querySelector("[data-tag=role]");
+        if (roleEl) roleEl.textContent = role;
+      }
+      if (card.origin) putTag("tier", tierName, tierFile);
+      putTag("kind", kind, kindFile);
+      if (typeof gear !== "undefined") {
+        gear.bag = [];
+        gear.left = "拳腳";
+        gear.right = "拳腳";
+        gear.shield = 0;
+        gear.armor = 0;
+        gear.armorQuality = "一般";
+        gear.armorDur = [0, 0];
+        gear.apDist = [0, 0, 0, 0, 0, 0];
+        gear.cash = Number.isFinite(card.cash) ? card.cash : 0;
+        state.shield = [0, 0];
+      }
+      if (typeof learned !== "undefined") {
+        learned = {};
+        mastered = {};
+        quickCast = {};
+        if (mage && school) OWN_SCHOOL = school + "系";
+      }
+      if (typeof renderGear === "function") renderGear();
+      if (typeof renderSpells === "function") renderSpells();
+      if (typeof render === "function") render();
+    }
+    if (Array.isArray(card.attributes) && typeof attrVal !== "undefined") {
+      card.attributes.forEach(function (row) {
+        if (row && row.name && Number.isFinite(Number(row.value))) attrVal[row.name] = Math.max(0, Math.min(9, Math.round(Number(row.value))));
       });
     }
+    if (card.skillAdjustments && typeof skillAdj !== "undefined") {
+      Object.keys(skillAdj).forEach(function (key) { delete skillAdj[key]; });
+      Object.keys(card.skillAdjustments).forEach(function (key) {
+        var n = Number(card.skillAdjustments[key]);
+        if (Number.isFinite(n) && n) skillAdj[key] = n;
+      });
+    }
+    if (card.origin && typeof ORIGIN_LINES !== "undefined" && ORIGIN_LINES[card.origin]) {
+      originSel = card.origin;
+      if (typeof applyOriginPreset === "function") applyOriginPreset(card.origin, true);
+    }
+    if (Array.isArray(card.personality) && typeof traitOn !== "undefined" && typeof TRAIT_MODS !== "undefined") {
+      Object.keys(traitOn).forEach(function (key) { traitOn[key] = false; });
+      card.personality.forEach(function (name) { if (TRAIT_MODS[name]) traitOn[name] = true; });
+    }
+    var nameDd = document.querySelector(".idfields dd.name");
+    if (nameDd && card.name) nameDd.textContent = card.name;
+    document.querySelectorAll(".idfields .fr").forEach(function (row) {
+      var dt = row.querySelector("dt");
+      var dd = row.querySelector("dd");
+      if (!dt || !dd) return;
+      var label = dt.textContent.trim();
+      if (label === "階層" && card.origin) {
+        var tier = dd.querySelector(".tier");
+        if (tier) {
+          var medal = tier.querySelector(".medal");
+          tier.textContent = "";
+          if (medal) tier.appendChild(medal);
+          tier.appendChild(document.createTextNode(card.origin));
+        }
+      } else if (label === "身份" && card.occupation) dd.textContent = card.occupation;
+      else if (label === "性格" && Array.isArray(card.personality) && card.personality.length) dd.textContent = card.personality.join("，");
+    });
+    document.querySelectorAll(".idfields .pair").forEach(function (row) {
+      var k = row.querySelector(".k");
+      var v = row.querySelector(".v");
+      if (!k || !v) return;
+      var label = k.textContent.trim();
+      if (label === "身高" && card.height) v.textContent = String(card.height).replace(/cm$/i, " cm");
+      else if (label === "體格" && card.physique) v.textContent = String(card.physique).replace(/\s*kg$/i, "");
+      else if (label === "性別" && card.gender) v.textContent = card.gender;
+      else if (label === "年齡" && card.age) v.textContent = /歲/.test(String(card.age)) ? String(card.age) : String(card.age) + " 歲";
+    });
+    var bio = document.querySelector(".idbio");
+    var storyBox = document.getElementById("idStoryBody");
+    if (card.bio) {
+      var parts = String(card.bio).split(/\n+/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (storyBox) storyBox.replaceChildren.apply(storyBox, parts.map(function (line) {
+        var p = document.createElement("p");
+        p.textContent = line;
+        return p;
+      }));
+      var short = parts.join("").length <= 90;
+      if (bio) {
+        bio.classList.toggle("long", !short);
+        var bp = bio.querySelector("p");
+        if (bp) bp.textContent = short ? (parts[0] || "") : "";
+      }
+    }
+    var stamp = document.querySelector(".idstamp span");
+    if (stamp && card.affiliation) stamp.textContent = card.affiliation;
+    try { if (typeof renderAbility === "function") renderAbility(); } catch (err) {}
+    try { if (typeof renderTraits === "function") renderTraits(); } catch (err) {}
+    window.__sheetPainted = true;
+    if (typeof finishCard === "function") finishCard();
+    else document.documentElement.classList.add("ready", "live");
   }
   function persist() {
     if (!window.__velenkaLive || !window.state) return;
@@ -17127,10 +17863,11 @@ glossifyAll();
   document.addEventListener("click", function (event) {
     if (event.target.closest && event.target.closest("[data-adj], [data-icon], [data-part-adj]")) persist();
   });
-  fetch("/api/card/" + encodeURIComponent(id))
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (card) { if (card) paintLive(card); })
-    .catch(function () {});
+  var cardReq = window.__cardArtPromise || fetch("/api/card/" + encodeURIComponent(id)).then(function (response) { return response.ok ? response.json() : null; });
+  cardReq.then(function (card) {
+    if (card) paintLive(card);
+    else { window.__sheetPainted = true; if (typeof revealCardArt === "function") revealCardArt(); }
+  }).catch(function () { window.__sheetPainted = true; if (typeof revealCardArt === "function") revealCardArt(); });
 })();
 </script>
 
