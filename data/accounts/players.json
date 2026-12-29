@@ -1,0 +1,89 @@
+{
+  "exportedFrom": "database snapshot 2026-12-07",
+  "note": "Registered player accounts. Password hashes, login tokens, and recovery answers are not included.",
+  "players": [
+    {
+      "userId": "5AWj5lXrEfDMYPJytiLxUaH4ta9cLxq7",
+      "name": "mavisc",
+      "handle": "mavisc",
+      "display": "mavisc",
+      "email": "mavischan0502@gmail.com",
+      "whatsapp": "64393563",
+      "birthday": "1991-05-12",
+      "recovery": "",
+      "characters": [
+        "mavis-01",
+        "mavis-02",
+        "mavis-03"
+      ],
+      "ledger": {
+        "meows": 3,
+        "titles": [],
+        "cats": [],
+        "goodwill": 0,
+        "catUnlocked": false,
+        "catDone": false,
+        "tokens": 0,
+        "exchange": 0,
+        "figures": [],
+        "looks": [
+          "w-mvy20k0i-sdsz",
+          "w-mvupt2ku-n88u",
+          "w-mvzc4e16-pwsk",
+          "w-mvupt2kp-bhad",
+          "w-mvzc448a-j4az",
+          "w-mvzc46wu-1g34",
+          "w-mvzc4av8-f47j",
+          "w-mvy20jn7-xpbc",
+          "w-mvy20jor-wa3n"
+        ],
+        "blockedLooks": [],
+        "avatar": ""
+      },
+      "createdAt": "2026-11-12T14:11:32.666Z"
+    },
+    {
+      "userId": "ieJLbNdNe2XbT6J0fS3IQZLjG0wJVDhL",
+      "name": "nkknight",
+      "handle": "nkknight",
+      "display": "nkknight",
+      "email": "hermanleung86@gmail.com",
+      "whatsapp": "90970570",
+      "birthday": "07-09",
+      "recovery": "phone",
+      "characters": [],
+      "ledger": {
+        "meows": 65,
+        "titles": [
+          "撩貓者"
+        ],
+        "cats": [],
+        "goodwill": 0,
+        "catUnlocked": false,
+        "catDone": false,
+        "tokens": 8,
+        "exchange": 0,
+        "figures": [],
+        "looks": [
+          "w-mwgmnp1e-4dq1",
+          "w-mvy20jxj-eopz"
+        ],
+        "avatar": ""
+      },
+      "createdAt": "2026-11-15T16:22:42.824Z"
+    },
+    {
+      "userId": "12FRPhAlA2nU0laSHNhgT4UDUodsZvOI",
+      "name": "美籽講經 Mavis Small Talk",
+      "handle": "mavischanyogi",
+      "display": "mavischanyogi",
+      "email": "mavisyogi@gmail.com",
+      "whatsapp": "",
+      "birthday": "05-02",
+      "recovery": "",
+      "characters": [],
+      "ledger": {},
+      "createdAt": "2026-12-02T08:34:43.120Z"
+    }
+  ]
+}
