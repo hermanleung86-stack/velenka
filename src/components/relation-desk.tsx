@@ -40,11 +40,10 @@ function LevelLegend() {
   });
   const rows = levels.data ?? [];
   return (
-    <div className="panel mt-4 p-3">
+    <div className="panel mt-2 p-2.5">
       <p className="kicker">關係等級</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted">-8 到 8。改意思後，角色卡的關係頁會看到同一張表。</p>
-      <div className="mt-3 overflow-hidden rounded-[var(--radius-xs)] border border-border">
-        <div className="grid grid-cols-[3.5rem_1fr] border-b border-border bg-elevated text-xs text-muted">
+      <div className="mt-2 grid overflow-hidden rounded-[var(--radius-xs)] border border-border lg:grid-cols-3">
+        <div className="hidden grid-cols-[3.5rem_1fr] border-b border-border bg-elevated text-xs text-muted lg:col-span-3">
           <span className="px-2 py-1.5">等級</span>
           <span className="px-2 py-1.5">意思</span>
         </div>
@@ -100,10 +99,9 @@ function RelationOptions() {
   });
   const rows = options.data ?? [];
   return (
-    <div className="panel mt-4 p-3">
+    <div className="panel mt-2 p-2.5">
       <p className="kicker">關係選項</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted">這些會出現在角色卡的 NPC 欄。每一邊可以選「對他/她」或「是他/她的」。</p>
-      <div className="mt-3 space-y-2">
+      <div className="mt-2 grid gap-1.5 lg:grid-cols-2 xl:grid-cols-3">
         {rows.map((row) => (
           <div key={row.id} className="flex gap-2">
             <input
@@ -151,7 +149,6 @@ export function RelationDesk() {
   return (
     <FoldSection title="關係設定" className="mt-8">
       <p className="kicker">關係</p>
-      <p className="text-sm text-muted">改選項和等級意思。角色卡的關係頁會跟著變。</p>
       <RelationOptions />
       <LevelLegend />
     </FoldSection>

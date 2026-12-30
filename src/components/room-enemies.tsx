@@ -82,13 +82,13 @@ export function RoomEnemies() {
       if (result.sheetWritten) {
         toast.success(
           result.ids.length
-            ? "已公開敵人。玩家打開角色卡的「資料」分頁即可看到。"
-            : "已清空公開敵人。玩家分頁會變回空白。",
+            ? "已公開敵人"
+            : "已清空公開敵人",
         );
       } else if (readWebhook()) {
-        toast.error("本機已決定，但寫回 Sheet 失敗。請檢查設定裡的網址。");
+        toast.error("寫回 Sheet 失敗");
       } else {
-        toast.success("已決定這次敵人。要讓其他裝置看到，請到設定貼上 Apps Script 網址。");
+        toast.success("已決定這次敵人");
       }
     },
     onError: () => toast.error("決定失敗"),
@@ -103,7 +103,7 @@ export function RoomEnemies() {
       <SectionLabel>這次敵人</SectionLabel>
       {catalog.data?.error === "PRIVATE_SHEET" ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          還讀不到敵人表。請把該試算表設成「知道連結的人可以檢視」（與角色卷宗相同），然後再打開這頁。
+          還讀不到敵人表。
           {" "}
           <a
             href={ENEMY_SPREADSHEET_URL}
@@ -123,15 +123,12 @@ export function RoomEnemies() {
       ) : null}
       {enemies.length === 0 && !catalog.data?.error && !catalog.isFetching ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          敵人表裡還沒有可讀的分頁。每個分頁會成為一張敵人卡。
+          敵人表裡還沒有可讀的分頁。
         </p>
       ) : null}
 
       {enemies.length > 0 ? (
         <>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            勾選後按決定，隊伍角色卡的「敵人」分頁才會出現這些資料。預設全部隱藏。
-          </p>
           <ul className="mt-3 space-y-2">
             {enemies.map((enemy) => {
               const on = picked.includes(enemy.id);
@@ -164,9 +161,6 @@ export function RoomEnemies() {
                     ? `公開 ${picked.length} 名敵人`
                     : "清空玩家可見敵人"}
             </Button>
-            <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-              不勾選並決定，玩家的敵人分頁會維持空白。
-            </p>
           </div>
         </>
       ) : null}

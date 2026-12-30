@@ -273,9 +273,6 @@ export function GmFab() {
         <div data-gm-ui="" className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 p-4 sm:items-center">
           <article className="w-full max-w-sm rounded-[var(--radius-sm)] bg-bg px-3 py-3 shadow-lg">
             <p className="font-serif text-lg">{ask.mission && ask.field ? "改這一項" : editing || ask.copyKey ? "改這段文字" : "這個位置有動作"}</p>
-            <p className="mt-1 text-sm text-muted">
-              {ask.mission && ask.field ? "保存後，主頁和後台的這份任務都會改。" : "同一句字會一起改。也可以改大小。"}
-            </p>
             {editing || (ask.mission && ask.field) || ask.copyKey ? (
               <textarea
                 value={draft}

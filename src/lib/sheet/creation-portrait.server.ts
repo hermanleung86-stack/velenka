@@ -22,7 +22,84 @@ const Facts = z.object({
   kind: z.string().max(20).optional(),
   school: z.string().max(20).optional(),
   profession: z.string().max(40).optional(),
+  skinTone: z.enum(["白皙", "自然", "麥色", "古銅", "深棕", "深色"]).optional(),
+  faceType: z.enum(["亞洲人", "外國人"]).optional(),
+  hairColor: z.enum(["黑色", "深啡", "淺啡", "金色", "紅色", "銀灰", "白色", "藍色", "綠色", "粉紅", "紫色"]).optional(),
+  eyeColor: z.enum(["黑色", "深啡", "淺啡", "灰色", "藍色", "綠色", "琥珀色", "紅色", "紫色", "金色"]).optional(),
 });
+
+// Appearance choices are whitelisted: only the exact option labels below are
+// mapped into the prompt. Any other value (including free text from an old or
+// modified client) is ignored, never interpolated into the prompt.
+type FactsInput = Omit<z.infer<typeof Facts>, "skinTone" | "faceType" | "hairColor" | "eyeColor"> & {
+  skinTone?: string;
+  faceType?: string;
+  hairColor?: string;
+  eyeColor?: string;
+};
+
+const SKIN_TONE_EN: Record<string, string> = {
+  白皙: "fair pale",
+  自然: "natural light-medium",
+  麥色: "warm wheat-toned tan",
+  古銅: "bronzed tan",
+  深棕: "deep brown",
+  深色: "very dark brown",
+};
+
+const FACE_TYPE_EN: Record<string, string> = {
+  亞洲人:
+    "Face structure must be exactly East Asian: East Asian facial bone structure with natural adult facial proportions, a naturally softer brow ridge, and a natural East Asian nose bridge and cheekbone contour, rendered as a real adult person, never a caricature or stereotype. Keep the same rendering, lighting, head-to-body proportions and adult realism as the other characters so this person belongs in the same cast.",
+  外國人:
+    "Face structure must be exactly non-East-Asian foreign: a non-East-Asian foreign facial bone structure with deeper-set eye sockets, a more pronounced brow ridge, a higher straight nose bridge, and cheekbones, jawline and lip shape clearly distinct from an East Asian face. This must NOT be an East Asian face with different colouring. Keep the eyes slightly smaller, about 0.85-1.0 times the usual eye size for this style, never large doll-like eyes. This eye-size requirement takes priority over any generic expressive-eyes wording elsewhere in this prompt. Keep the same rendering, lighting, head-to-body proportions and adult realism as the other characters so this person belongs in the same cast.",
+};
+
+const HAIR_COLOR_EN: Record<string, string> = {
+  黑色: "black",
+  深啡: "dark brown",
+  淺啡: "light brown",
+  金色: "golden blonde",
+  紅色: "red",
+  銀灰: "silver-grey",
+  白色: "white",
+  藍色: "blue",
+  綠色: "green",
+  粉紅: "pink",
+  紫色: "purple",
+};
+
+const EYE_COLOR_EN: Record<string, string> = {
+  黑色: "black",
+  深啡: "dark brown",
+  淺啡: "light brown",
+  灰色: "grey",
+  藍色: "blue",
+  綠色: "green",
+  琥珀色: "amber",
+  紅色: "red",
+  紫色: "purple",
+  金色: "golden",
+};
+
+function appearanceLine(data: { skinTone?: string; faceType?: string; hairColor?: string; eyeColor?: string }) {
+  // Object.hasOwn guard: plain-object indexing would hit the prototype chain
+  // for keys like "__proto__", "constructor" or "toString" and leak garbage
+  // into the prompt. Only own whitelist keys may map.
+  const pick = (map: Record<string, string>, key: string | undefined) =>
+    key && Object.hasOwn(map, key) ? map[key] : undefined;
+  const skin = pick(SKIN_TONE_EN, data.skinTone);
+  const face = pick(FACE_TYPE_EN, data.faceType);
+  const hair = pick(HAIR_COLOR_EN, data.hairColor);
+  const eye = pick(EYE_COLOR_EN, data.eyeColor);
+  return [
+    skin ? `Skin tone must be exactly ${skin} on the face, neck, hands and all visible skin.` : "",
+    face ?? "",
+    hair ? `Hair colour must be exactly ${hair}, covering all visible hair.` : "",
+    eye ? `Eye colour must be exactly ${eye} in both irises.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 async function counts(userId: string) {
   const sql = await getSql();
@@ -99,7 +176,11 @@ async function oneImage(body: Record<string, unknown>, endpoint: "generations" |
   throw new Error("生成沒有回圖");
 }
 
-function factLine(data: z.infer<typeof Facts>) {
+function factLine(data: FactsInput) {
+  // Do not repeat appearanceLine here: standPrompt already carries the full
+  // appearance specification once, and makeCreationPair sends
+  // standPrompt + factLine, so repeating it would duplicate the spec.
+  const appearance = appearanceLine(data);
   return [
     data.gender ? `Gender: ${data.gender}` : "",
     data.origin ? `Social stratum: ${data.origin}` : "",
@@ -107,7 +188,11 @@ function factLine(data: z.infer<typeof Facts>) {
     data.height ? `Height: ${data.height}` : "",
     data.physique ? `Build: ${data.physique}` : "",
     data.bio ? `Background: ${data.bio}` : "",
-    data.look ? `Appearance written by the player: ${data.look}` : "The player did not describe the appearance. Infer a clear face, hair, and clothes from the stratum and background.",
+    data.look
+      ? `Appearance written by the player: ${data.look}`
+      : appearance
+        ? "The player chose the appearance specified in this prompt. Follow it exactly; infer only details the player did not specify, such as hairstyle and clothes."
+        : "The player did not describe the appearance. Infer a clear face, hair, and clothes from the stratum and background.",
   ]
     .filter(Boolean)
     .join(". ");
@@ -153,7 +238,7 @@ const SCHOOL_EN: Record<string, string> = {
 };
 
 function clothesFor(origin: string | undefined, gender: string | undefined) {
-  const cut = CLOTHES[origin ?? ""] || "plain everyday clothes that match the social stratum, complete and tidy";
+  const cut = (origin && Object.hasOwn(CLOTHES, origin) ? CLOTHES[origin] : undefined) || "plain everyday clothes that match the social stratum, complete and tidy";
   const who = gender === "女" ? "The outfit may be a coat and skirt or a long dress." : "The outfit is a coat or jacket with trousers.";
   return `${cut}. ${who} Normal standing clothes only. Deep green, ink blue, and brown dominate. Metal and red are only small accents.`;
 }
@@ -165,14 +250,14 @@ function headSpec(height: string | undefined) {
   return { cm, heads };
 }
 
-function buildLine(data: z.infer<typeof Facts>) {
+function buildLine(data: FactsInput) {
   const { cm, heads } = headSpec(data.height);
   const who = data.gender === "女" ? "adult woman" : data.gender === "男" ? "adult man" : "adult";
   const age = data.age?.replace(/[^\d]/g, "");
   return `${age ? `${age}-year-old ` : ""}${who}, ${cm} cm, ${physiqueShape(data.physique)}, about ${heads} heads tall`;
 }
 
-function occupationFor(data: z.infer<typeof Facts>) {
+function occupationFor(data: FactsInput) {
   const role =
     data.series === "術士學院"
       ? "academy student"
@@ -183,7 +268,7 @@ function occupationFor(data: z.infer<typeof Facts>) {
           : data.series === "邊防軍"
             ? "border officer"
             : "";
-  const school = data.kind === "術士" && data.school ? `${SCHOOL_EN[data.school] || data.school} mage` : data.kind === "術士" ? "mage" : "";
+  const school = data.kind === "術士" && data.school ? `${(Object.hasOwn(SCHOOL_EN, data.school) ? SCHOOL_EN[data.school] : undefined) || data.school} mage` : data.kind === "術士" ? "mage" : "";
   const job =
     data.profession === "律師"
       ? "lawyer"
@@ -199,7 +284,7 @@ function occupationFor(data: z.infer<typeof Facts>) {
   return [role, data.origin ? `${data.origin} household` : "", school, job].filter(Boolean).join(", ") || "city citizen";
 }
 
-function gestureFor(data: z.infer<typeof Facts>) {
+function gestureFor(data: FactsInput) {
   if (data.profession === "外科醫生") return "One hand holds a small leather medical bag by the handle. The other hand is relaxed. The face is calm and attentive.";
   if (data.profession === "律師") return "One hand holds a thin folded document at the side. The other hand is relaxed. The mouth is level and serious.";
   if (data.profession === "私家偵探") return "One hand rests in a pocket. The other holds a small notebook down by the hip. The expression is unhurried.";
@@ -215,10 +300,11 @@ function gestureFor(data: z.infer<typeof Facts>) {
   return "A natural standing stance. One hand is slightly occupied with a small everyday object. The other hand is relaxed. Both hands stay readable at phone size.";
 }
 
-function standPrompt(data: z.infer<typeof Facts>) {
+function standPrompt(data: FactsInput) {
   const { heads } = headSpec(data.height);
   return [
     `Draw ${buildLine(data)}. Occupation: ${occupationFor(data)}. Clothing: ${clothesFor(data.origin, data.gender)} Gesture and prop: ${gestureFor(data)}`,
+    appearanceLine(data),
     "Draw this one person in a polished Japanese semi-realistic anime RPG style.",
     "Give the character a distinct jaw, expressive eyes, a subtly shaded nose, matte skin, and sculpted hair masses with a few fine strands.",
     "Use soft directional light, clear facial shadows, broad folds in cotton, narrow highlights on leather, and small glints on metal.",
@@ -227,7 +313,9 @@ function standPrompt(data: z.infer<typeof Facts>) {
     "FULL BODY from head to toe. This is not a portrait, not a bust, and not a waist-up crop. Show the head, torso, both arms, both hands, both legs, and both feet. The head is near the top edge. Both feet are near the bottom edge. The character stands still and faces the viewer.",
     "Background is one flat solid magenta #FF00FF. Every background pixel is that same colour. No buildings, no street, no sky, no ground, no shadow, no parchment, no city skyline, no frame, no second person.",
     "Avoid low angles, elongated fashion anatomy, oversized heads, plastic skin, heavy outlines, flat cel shading, and coarse oil texture.",
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const EXPAND =
@@ -409,6 +497,10 @@ export async function renderCreationLook(data: {
   kind?: string;
   school?: string;
   profession?: string;
+  skinTone?: string;
+  faceType?: string;
+  hairColor?: string;
+  eyeColor?: string;
 }) {
   const prompt = standPrompt({
     gender: data.gender,
@@ -420,6 +512,10 @@ export async function renderCreationLook(data: {
     kind: data.kind,
     school: data.school,
     profession: data.profession,
+    skinTone: data.skinTone,
+    faceType: data.faceType,
+    hairColor: data.hairColor,
+    eyeColor: data.eyeColor,
   });
   let image: string;
   try {

@@ -2,7 +2,8 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, Clock, Eye, Ghost, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
-import { fireScareFn, peekScareFn } from "@/lib/sheet/scare";
+import { fireScareFn, getBreakScareFn, peekScareFn, setBreakScareFn } from "@/lib/sheet/scare";
+import { ADMIN_PIN } from "@/lib/admin-gate";
 import { loadAdventureFn } from "@/lib/sheet/server";
 import { useLiveInterval } from "@/lib/live-interval";
 import { Button } from "@/components/ui/button";
@@ -107,8 +108,8 @@ function hitsTarget(tabId: string, targets: string[]) {
 }
 
 function compressScare(file: File): Promise<string> {
-  if (file.type === "image/gif" || /\.gif$/i.test(file.name)) {
-    if (file.size > 2_400_000) return Promise.reject(new Error("GIF 太大，請小於 2MB"));
+  if (file.type === "image/gif" || file.type === "image/webp" || /\.(gif|webp)$/i.test(file.name)) {
+    if (file.size > 2_400_000) return Promise.reject(new Error("動態圖太大（上限 2MB）"));
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
@@ -274,7 +275,236 @@ export function JumpScareWatch({ tabId }: { tabId: string }) {
   return <ScareStage show={show} onDone={() => setShow(null)} />;
 }
 
-export function JumpScareDesk({ cards }: { cards: HubCard[] }) {
+
+export type BreakScareEvent = { id: string; at: number } | null;
+
+/** 壓力爆發驚嚇：GM 開關開住時，以 GM 動態圖取代正常爆發畫面。 */
+export function BreakScareWatch({
+  tabId,
+  breakEvent,
+}: {
+  tabId: string;
+  breakEvent: BreakScareEvent;
+}) {
+  const live = useLiveInterval(15_000);
+  const [show, setShow] = useState<ScareShow | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const processing = useRef<string | null>(null);
+  const blobRef = useRef<{ version: number; url: string } | null>(null);
+  const config = useQuery({
+    queryKey: ["break-scare"],
+    queryFn: () => getBreakScareFn(),
+    refetchInterval: live,
+  });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  // 開卡預載動態圖，爆發嗰陣唔使等 load。
+  useEffect(() => {
+    const data = config.data;
+    if (!data?.enabled || !data.hasImage) return;
+    if (blobRef.current?.version === data.version) return;
+    let stop = false;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/break-scare-image?v=${data.version}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        if (stop) return;
+        if (blobRef.current) URL.revokeObjectURL(blobRef.current.url);
+        const url = URL.createObjectURL(blob);
+        blobRef.current = { version: data.version, url };
+        const img = new Image();
+        img.src = url;
+        await img.decode().catch(() => undefined);
+      } catch { /* 爆發時再試 */ }
+    })();
+    return () => { stop = true; };
+  }, [config.data]);
+
+  useEffect(() => {
+    if (!breakEvent?.id) return;
+    const key = `velenka-break-scare-seen-${tabId}`;
+    let seen: string | null = null;
+    try { seen = window.localStorage.getItem(key); } catch { /* ignore */ }
+    if (seen === breakEvent.id || processing.current === breakEvent.id) return;
+    processing.current = breakEvent.id;
+    const mark = () => { try { window.localStorage.setItem(key, breakEvent.id); } catch { /* ignore */ } };
+    let stop = false;
+    void (async () => {
+      // 爆發嗰刻攞最新開關狀態，唔好俾 stale cache 食咗。
+      const fresh = (await config.refetch().catch(() => null))?.data ?? config.data;
+      if (stop) return;
+      if (Date.now() - breakEvent.at > 24 * 3600_000) { mark(); return; }
+      if (!fresh?.enabled || !fresh.hasImage) { mark(); return; }
+      let url = blobRef.current?.version === fresh.version
+        ? blobRef.current.url
+        : `/api/break-scare-image?v=${fresh.version}`;
+      if (url.startsWith("/api/")) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (res.ok) {
+            const blob = await res.blob();
+            if (blobRef.current) URL.revokeObjectURL(blobRef.current.url);
+            url = URL.createObjectURL(blob);
+            blobRef.current = { version: fresh.version, url };
+          }
+        } catch { /* 用原 URL 照播 */ }
+      }
+      const img = new Image();
+      img.src = url;
+      await img.decode().catch(() => undefined);
+      if (stop) return;
+      mark();
+      setShow({ src: url, line: "壓力爆發", ms: fresh.secs * 1000, gif: fresh.gif, mood: "ghost" });
+    })();
+    return () => { stop = true; processing.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabId, breakEvent?.id, breakEvent?.at]);
+
+  if (!show) return null;
+  if (reduced) {
+    return (
+      <div className="jump-scare is-ready" role="presentation">
+        <ReducedScareImage src={show.src} ms={show.ms} onDone={() => setShow(null)} />
+        <p className="jump-scare-kicker">市政廳檔案室</p>
+        <p className="jump-scare-line">{show.line}</p>
+      </div>
+    );
+  }
+  return <ScareStage show={show} onDone={() => setShow(null)} />;
+}
+
+function ReducedScareImage({ src, ms, onDone }: { src: string; ms: number; onDone: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const canvas = ref.current;
+      if (!canvas) return;
+      const scale = Math.min(1, 1280 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      canvas.width = Math.max(1, Math.round((img.naturalWidth || 960) * scale));
+      canvas.height = Math.max(1, Math.round((img.naturalHeight || 960) * scale));
+      canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = src;
+    const hide = window.setTimeout(() => doneRef.current(), ms);
+    return () => window.clearTimeout(hide);
+  }, [src, ms]);
+  return <canvas ref={ref} aria-hidden="true" style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
+}
+
+function BreakScareDesk({ slots, onPreview }: { slots: ScareSlot[]; onPreview: (show: ScareShow) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [secs, setSecs] = useState(3);
+  const config = useQuery({ queryKey: ["break-scare"], queryFn: () => getBreakScareFn() });
+  useEffect(() => { if (config.data) setSecs(config.data.secs); }, [config.data?.secs]);
+  const save = useMutation({
+    mutationFn: (input: { enabled?: boolean; image?: string; secs?: number }) =>
+      setBreakScareFn({ data: { clerkPin: ADMIN_PIN, ...input } }),
+    onSuccess: () => { void config.refetch(); toast.success("壓力爆發驚嚇已更新"); },
+    onError: () => toast.error("更新失敗"),
+  });
+  const on = Boolean(config.data?.enabled);
+  return (
+    <FoldSection title="壓力爆發驚嚇" className="panel mt-8 p-4">
+      <p className="kicker">STRESS BREAK SCARE</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <span className="flex-1" />
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label="壓力爆發驚嚇開關"
+          disabled={save.isPending || config.isLoading}
+          onClick={() => save.mutate({ enabled: !on })}
+          className={cn(
+            "relative h-11 w-16 shrink-0 rounded-full border transition-colors",
+            on ? "border-red-400 bg-red-950" : "border-border bg-elevated",
+          )}
+        >
+          <span className={cn("absolute top-[9px] size-6 rounded-full bg-fg transition-all", on ? "left-8" : "left-1")} />
+          <span className="sr-only">{on ? "開" : "關"}</span>
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-fg">{on ? (config.data?.hasImage ? "而家：開" : "而家：開，未設定動態圖") : "而家：關"}</p>
+      <div className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">
+        <div className="overflow-hidden rounded-[var(--radius-sm)] bg-elevated outline outline-1 -outline-offset-1 outline-fg/15">
+          {config.data?.hasImage ? (
+            <img src={`/api/break-scare-image?v=${config.data.version}`} alt="壓力爆發動態圖" className="aspect-square w-full object-cover" />
+          ) : (
+            <div className="flex aspect-square items-center justify-center text-sm text-subtle">未設定動態圖</div>
+          )}
+        </div>
+        <div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/gif,image/webp,image/*"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              void compressScare(file)
+                .then((src) => save.mutate({ image: src }))
+                .catch((err: Error) => toast.error(err.message || "讀取圖片失敗"));
+            }}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
+              <ImagePlus className="size-4" />上載 GIF／WebP
+            </Button>
+            {config.data?.hasImage ? (
+              <Button type="button" variant="outline" onClick={() => save.mutate({ image: "" })}>清除動態圖</Button>
+            ) : null}
+            {slots.map((slot, i) => slot.src ? (
+              <Button key={i} type="button" variant="outline" onClick={() => save.mutate({ image: slot.src })}>
+                用第 {i + 1} 格
+              </Button>
+            ) : null)}
+          </div>
+          <label className="kicker mt-4 flex items-center gap-1"><Clock className="size-3" />顯示秒數</label>
+          <div className="mt-1 flex max-w-xs gap-2">
+            <input
+              type="number" min={1} max={15} value={secs}
+              onChange={(e) => setSecs(clampSlotSecs(e.target.value))}
+              className="h-10 w-24 rounded-[var(--radius-sm)] border border-border bg-elevated px-2.5 text-sm text-fg outline-none"
+            />
+            <Button type="button" variant="outline" disabled={save.isPending} onClick={() => save.mutate({ secs })}>
+              儲存秒數
+            </Button>
+          </div>
+          <Button
+            type="button"
+            className="mt-4"
+            disabled={!config.data?.hasImage}
+            onClick={() => onPreview({
+              src: `/api/break-scare-image?v=${config.data?.version ?? 0}`,
+              line: "壓力爆發",
+              ms: secs * 1000,
+              gif: Boolean(config.data?.gif),
+              mood: "ghost",
+            })}
+          >
+            <Eye className="size-4" />試播
+          </Button>
+        </div>
+      </div>
+    </FoldSection>
+  );
+}
+
+export function JumpScareDesk({ cards, onOpenDesk }: { cards: HubCard[]; onOpenDesk?: (desk: "party") => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const pickSlot = useRef(0);
   const [slots, setSlots] = useState<ScareSlot[]>(emptySlots);
@@ -345,7 +575,7 @@ export function JumpScareDesk({ cards }: { cards: HubCard[] }) {
 
   function send(index: number) {
     if (picked.length === 0) {
-      toast.error("先勾選要驚嚇的角色");
+      toast.error("未勾選角色");
       return;
     }
     const slot = slots[index];
@@ -365,9 +595,6 @@ export function JumpScareDesk({ cards }: { cards: HubCard[] }) {
       {preview ? <ScareStage show={preview} onDone={() => setPreview(null)} /> : null}
       <FoldSection title="驚嚇" className="panel p-4">
         <p className="kicker">JUMP SCARE</p>
-        <p className="text-sm leading-relaxed text-muted">
-          五格各自一張圖、一句話。按該格的測試或放出。只打到下面勾選、而且正在看自己角色卡的人。
-        </p>
         <input
           ref={fileRef}
           type="file"
@@ -476,21 +703,23 @@ export function JumpScareDesk({ cards }: { cards: HubCard[] }) {
         </div>
       </FoldSection>
 
-      <FoldSection title="現在隊伍" className="mt-8" defaultOpen={false}>
+      <BreakScareDesk slots={slots} onPreview={setPreview} />
+      <FoldSection title="現在隊伍" className="mt-8">
           {members.length > 0 ? (
             <div className="flex gap-3 pb-1 text-xs text-muted">
-              <button type="button" onClick={() => setPicked(members.map((item) => item.tabId))}>
+              <button type="button" className="min-h-11 rounded-[var(--radius-sm)] border border-border px-3 underline underline-offset-2" onClick={() => setPicked(members.map((item) => item.tabId))}>
                 全選
               </button>
-              <button type="button" onClick={() => setPicked([])}>
+              <button type="button" className="min-h-11 rounded-[var(--radius-sm)] border border-border px-3 underline underline-offset-2" onClick={() => setPicked([])}>
                 全不選
               </button>
             </div>
           ) : null}
         {members.length === 0 ? (
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            還沒有組隊。請先到組隊分頁勾選這次冒險的角色。
-          </p>
+          <div className="mt-3">
+            <p className="text-sm leading-relaxed text-muted">還沒有組隊。</p>
+            {onOpenDesk ? <button type="button" onClick={() => onOpenDesk("party")} className="mt-3 min-h-11 rounded-[var(--radius-sm)] bg-accent px-4 text-sm text-accent-fg transition-opacity hover:opacity-85">去組隊勾選角色 ›</button> : null}
+          </div>
         ) : (
           <ul className="mt-3 space-y-2">
             {members.map((member) => {

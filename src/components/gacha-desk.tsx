@@ -80,9 +80,6 @@ export function GachaDesk() {
 
   return (
     <section className="mt-6 space-y-4">
-      <p className="text-sm leading-relaxed text-muted">
-        勾了的類別才會進扭蛋。沒勾的不會抽到。更衣室裡解鎖方式是「扭蛋」的東西，才算進對應類別。人仔另外要在血量 2.0 勾過才會出現。玩家已經有的不會再抽到。
-      </p>
       <div className="grid grid-cols-2 gap-2">
         {GACHA_KINDS.map((kind) => (
           <label key={kind} className="flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border border-border px-3 text-sm">
@@ -96,7 +93,6 @@ export function GachaDesk() {
       </button>
       <div className="border-t border-border pt-4">
         <h3 className="font-serif text-lg">抽獎背景</h3>
-        <p className="mt-1 text-sm text-muted">抽獎動畫後面會用這張圖。沒有的話維持全黑。</p>
         <input
           ref={fileRef}
           type="file"

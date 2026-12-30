@@ -6,11 +6,13 @@ import { sessionMiddleware } from "./session.ts";
 import {
   addMission,
   deleteMission,
+  getMissionFlowModule,
   getPartyMissionId,
   getPartyMissionLabel,
   listMissions,
   moveMission,
   setMissionDone,
+  setMissionFlowModule,
   setPartyMissionId,
   updateMission,
 } from "./mission-db.ts";
@@ -114,4 +116,24 @@ export const setPartyMissionFn = createServerFn({ method: "POST" })
     const id = await setPartyMissionId(data.id);
     const label = await getPartyMissionLabel();
     return { id, label };
+  });
+
+export const getMissionFlowLinkFn = createServerFn({ method: "POST" })
+  .validator(z.object({ clerkPin: z.string().max(12), missionId: z.string().max(60) }))
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以做這件事");
+    return { flowModule: await getMissionFlowModule(data.missionId) };
+  });
+
+export const setMissionFlowLinkFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      clerkPin: z.string().max(12),
+      missionId: z.string().max(60),
+      flowModule: z.string().max(80),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以做這件事");
+    return { flowModule: await setMissionFlowModule(data.missionId, data.flowModule) };
   });

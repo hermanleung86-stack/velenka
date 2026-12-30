@@ -126,9 +126,6 @@ export function JobsDesk() {
 
   return (
     <FoldSection title="工作" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        一份工作是兩星期。收入用銀幣，100 銀幣 = 1 金幣。
-      </p>
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -148,7 +145,7 @@ export function JobsDesk() {
           新增
         </button>
       </form>
-      <ul className="space-y-2">
+      <ul className="grid items-start gap-2 lg:grid-cols-2 xl:grid-cols-3">
         {(jobs.data ?? []).map((job) => (
           <JobRow
             key={job.id}

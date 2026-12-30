@@ -16,6 +16,7 @@ export type PlayerLedger = {
   catDone: boolean;
   tokens: number;
   exchange: number;
+  coupons: number;
   figures: number[];
   looks: string[];
   blockedLooks: string[];
@@ -23,7 +24,7 @@ export type PlayerLedger = {
 };
 
 export function emptyLedger(): PlayerLedger {
-  return { meows: 0, titles: [], cats: [], goodwill: 0, catUnlocked: false, catDone: false, tokens: 0, exchange: 0, figures: [], looks: [], blockedLooks: [], avatar: "" };
+  return { meows: 0, titles: [], cats: [], goodwill: 0, catUnlocked: false, catDone: false, tokens: 0, exchange: 0, coupons: 0, figures: [], looks: [], blockedLooks: [], avatar: "" };
 }
 
 export function normalizeLedger(raw: unknown): PlayerLedger {
@@ -45,7 +46,8 @@ export function normalizeLedger(raw: unknown): PlayerLedger {
     catUnlocked: Boolean(row.catUnlocked),
     catDone: Boolean(row.catDone),
     tokens: Math.max(0, Math.round(Number(row.tokens) || 0)),
-    exchange: Math.max(0, Math.round(Number(row.exchange) || 0)),
+    exchange: 0,
+    coupons: Math.max(0, Math.round(Number(row.coupons) || 0)) + Math.max(0, Math.round(Number(row.exchange) || 0)) * 100,
     figures,
     looks,
     blockedLooks,

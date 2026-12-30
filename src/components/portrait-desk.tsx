@@ -334,10 +334,7 @@ export function PortraitDesk({ cards }: { cards: HubCard[] }) {
   }
 
   return (
-    <FoldSection title="角色圖" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        上傳底圖會蓋掉這個角色的底圖，角色卡和名冊都改用這張。去背前的頭像也會一併換成這張。生成只補還沒有的全身或特寫。
-      </p>
+    <FoldSection title="角色圖" className="mt-2">
       <button
         type="button"
         disabled={!cutouts.isSuccess || pending.length === 0}
@@ -346,18 +343,18 @@ export function PortraitDesk({ cards }: { cards: HubCard[] }) {
       >
         {jobCount > 0 ? `生成中（${jobCount}）` : pending.length === 0 ? "全部都有全身和特寫" : `為缺少的角色生成（${pending.length}）`}
       </button>
-      {jobCount > 0 ? (
-        <p className="mt-3 text-xs text-muted">同時最多做 {GEN_LIMIT} 個，其餘排隊。去背會一個一個做，避免畫面卡住。</p>
-      ) : null}
       {cards.length === 0 ? (
-        <p className="mt-6 text-sm text-muted">角色庫還是空的。先灌入角色資料。</p>
+        <div className="mt-6 rounded-[var(--radius-sm)] border border-dashed border-border p-4">
+          <p className="text-sm text-muted">角色庫還是空的。</p>
+          <a href="/hall/index.html" className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-sm)] bg-accent px-4 text-sm text-accent-fg transition-opacity hover:opacity-85">去大堂建立角色 ›</a>
+        </div>
       ) : (
-        <ul className="mt-5 space-y-4">
+        <ul className="mt-2 grid items-start gap-2 xl:grid-cols-2">
           {cards.map((card) => {
             const meta = metaOf(card.tabId);
             return (
-              <li key={card.tabId} className="panel p-3">
-                <div className="mb-3 flex items-center gap-3">
+              <li key={card.tabId} className="panel p-2">
+                <div className="mb-1.5 flex items-center gap-2">
                   <FileFrame
                     compact
                     className="size-12 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-elevated"

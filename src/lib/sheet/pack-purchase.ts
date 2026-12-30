@@ -23,9 +23,12 @@ export async function commitPackAddition(sql: Sql, key: string, request: PackAdd
       throw new Error("角色需要先完成重整");
     }
     if (character.gear.pack.some((item) => item.id === request.purchaseId)) return previous;
-    const item: PackItem = { id: request.purchaseId, name: template.name, slots: template.slots, ownership: "personal" };
+    if ((character.gear.storage ?? []).some((item) => item.id === request.purchaseId)) return previous;
+    const item: PackItem = { id: request.purchaseId, name: template.name, slots: template.slots, ownership: "personal", bought: request.payment === "paid", temporary: request.payment === "free" };
     const check = canPack(character.gear, item);
-    if (!check.ok) throw new Error(check.reason);
+    // 買咗嘅道具入唔到背包就入 storage，唔會買唔到／唔見；臨時（免費）先照舊擋。
+    const toStorage = !check.ok && request.payment === "paid";
+    if (!check.ok && !toStorage) throw new Error(check.reason);
     const balance = cashBalance(character);
     if (balance < cost) throw new Error("現金不足");
     const row: HubEntry = {
@@ -36,7 +39,9 @@ export async function commitPackAddition(sql: Sql, key: string, request: PackAdd
         ...previous.character,
         packRevision: (previous.character.packRevision ?? 0) + 1,
         downtime: { ...character.downtime, ...previous.character.downtime, cash: balance - cost, cashInitialized: true },
-        gear: { ...character.gear, pack: [...character.gear.pack, item] },
+        gear: toStorage
+          ? { ...character.gear, storage: [...(character.gear.storage ?? []), item] }
+          : { ...character.gear, pack: [...character.gear.pack, item] },
       },
     };
     const saved = await sql.query(

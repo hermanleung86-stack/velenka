@@ -87,7 +87,7 @@ export function HpDesk() {
   });
 
   function dropMotion(id: string, label: string) {
-    if (!window.confirm(`刪除「${label}」？可以在動作墓園加回來。`)) return;
+    if (!window.confirm(`刪除「${label}」？`)) return;
     const nextCut = cut.includes(id) ? cut : [...cut, id];
     const nextIdles = idles.filter((item) => item !== id);
     const nextDances = dances.filter((item) => item !== id);
@@ -108,14 +108,11 @@ export function HpDesk() {
     save.mutate({ idles: nextIdles, dances: nextDances, cut: nextCut });
   }
 
-  const xButton = "flex size-5 shrink-0 items-center justify-center rounded-full bg-white text-xs leading-none text-[#1c1916]";
+  const xButton = "flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-xs leading-none text-[#1c1916]";
 
   return (
     <>
     <FoldSection title="血量 2.0" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        切換普通血量或按部位計算。每個部位的上限是：底數 + 體術 × 百分比（向下取整）+ 防禦／承受 × 比率（向下取整）。剩下的血量到達黃色那個數就變黃，掉到 0 變紅。健身、守勢、扎馬這三個人仔會跟著改姿勢。
-      </p>
       <div className="flex gap-2">
         <button
           type="button"
@@ -133,18 +130,17 @@ export function HpDesk() {
         </button>
       </div>
       <FoldSection title="角色卡效果" compact defaultOpen>
-        <p className="text-xs leading-relaxed text-muted">五個分開。關掉就不會出現在角色卡上。人仔左右預設開。</p>
         <div className="mt-2 grid gap-2">
           {(
             [
-              ["頭像血量", fxPortrait, setFxPortrait, "頭像上的血痕和痛叫"],
-              ["頭像壓力", fxPortraitStress, setFxPortraitStress, "頭像上的壓力淚、幻聽和震動"],
-              ["人仔血量", fxHp, setFxHp, "人仔的三段姿勢和裂痕"],
-              ["人仔壓力", fxStress, setFxStress, "人仔背景，以及壓力 0/0 的猙獰"],
-              ["人仔五官", dollFaceOn, setDollFaceOn, "角色卡人仔右下角可以選已解鎖的髮型和帽子。五官仍跟主表情。關掉就沒有這個按鈕。"],
-              ["人仔左右", idles.includes("sway"), (on: boolean) => setIdles((current) => (on ? (current.includes("sway") ? current : [...current, "sway"]) : current.filter((id) => id !== "sway"))), "站着的時候整個人左右晃。關掉就站着不動。"],
+              ["頭像血量", fxPortrait, setFxPortrait],
+              ["頭像壓力", fxPortraitStress, setFxPortraitStress],
+              ["人仔血量", fxHp, setFxHp],
+              ["人仔壓力", fxStress, setFxStress],
+              ["人仔五官", dollFaceOn, setDollFaceOn],
+              ["人仔左右", idles.includes("sway"), (on: boolean) => setIdles((current) => (on ? (current.includes("sway") ? current : [...current, "sway"]) : current.filter((id) => id !== "sway")))],
             ] as const
-          ).map(([label, on, setOn, hint]) => (
+          ).map(([label, on, setOn]) => (
             <button
               key={label}
               type="button"
@@ -152,21 +148,17 @@ export function HpDesk() {
               className={on ? "rounded-[var(--radius-sm)] bg-fg px-3 py-2 text-left text-sm text-bg" : "rounded-[var(--radius-sm)] bg-elevated px-3 py-2 text-left text-sm"}
             >
               <span className="block">{on ? `${label} · 開` : `${label} · 關`}</span>
-              <span className={on ? "mt-0.5 block text-xs opacity-80" : "mt-0.5 block text-xs text-muted"}>{hint}</span>
             </button>
           ))}
         </div>
       </FoldSection>
       <FoldSection title="人仔選擇" compact defaultOpen>
-        <p className="text-xs leading-relaxed text-muted">
-          每個系列、每個階層各一個人仔。衣服、帽子和髮型都不一樣，點角色卡上的人可以換表情。預設用角色自己的系列，不用勾選。
-        </p>
         <button
           type="button"
           onClick={() => setBySeries((value) => !value)}
           className={bySeries ? "h-11 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg" : "h-11 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm"}
         >
-          {bySeries ? "角色卡預設用自己的系列" : "全角色用下面點選的人仔"}
+          {bySeries ? "自己的系列" : "全角色同一人仔"}
         </button>
         {(
           [
@@ -204,9 +196,6 @@ export function HpDesk() {
         ))}
         <div className="rounded-[var(--radius-sm)] border border-border p-3">
           <p className="text-sm">術士學生的三個姿勢</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            高過 50% 站着。50% 及以下身體開始發軟，頭垂下來，一隻手撐着腿。血量歸零才倒下。每掉 1 點一道裂痕，最多 4 道。歸零再多一道，沒有紅色。壓力上限是幾，人仔背景就用哪一種，0 到滿都一樣。上限 1 整片紅斜線，2 整片紫直紋，3 整片灰綠，4 整片橫線灰。
-          </p>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {(
               [
@@ -227,7 +216,6 @@ export function HpDesk() {
         </div>
         <div className="rounded-[var(--radius-sm)] border border-border p-3">
           <p className="text-sm">日常動作</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">勾了的動作會一直重複。中間這個人仔先示範。按確定後，角色卡也用同一組。</p>
           <div className="mx-auto mt-2 w-24 overflow-hidden rounded-[var(--radius-sm)] bg-[#c4baae] p-1 text-[#2a221c]">
             <FigurePreview index={HP_FIGURES.findIndex((item) => item.costume === "student")} idles={idles} joints={joint} className="mx-auto h-32 w-full" />
           </div>
@@ -253,7 +241,6 @@ export function HpDesk() {
             ))}
           </div>
           <p className="mt-3 text-sm">跪下動作</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">血量到一半、人仔跪下時才會做。勾了才重複。</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {KNEEL_IDLES.filter((item) => !cut.includes(item.id)).map((item) => (
               <div key={item.id} className="relative overflow-hidden rounded-[var(--radius-sm)] bg-[#c4baae] p-1 text-[#2a221c]">
@@ -269,7 +256,6 @@ export function HpDesk() {
             ))}
           </div>
           <p className="mt-3 text-sm">趴下動作</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">血量到 0、人仔趴下時才會做。勾了才重複。</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {DOWN_IDLES.filter((item) => !cut.includes(item.id)).map((item) => (
               <div key={item.id} className="relative overflow-hidden rounded-[var(--radius-sm)] bg-[#c4baae] p-1 text-[#2a221c]">
@@ -295,7 +281,6 @@ export function HpDesk() {
         </button>
       </FoldSection>
       <FoldSection title="舞蹈" compact defaultOpen>
-        <p className="text-xs leading-relaxed text-muted">勾了的舞蹈會出現在角色卡人仔右上角。一次跳一段。沒勾的玩家選不到。改完按確定。</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(["1.5", "2.0"] as const).map((version) => (
             <button
@@ -345,7 +330,6 @@ export function HpDesk() {
         </button>
       </FoldSection>
       <FoldSection title="動作墓園" compact defaultOpen={false}>
-        <p className="text-xs leading-relaxed text-muted">刪掉的動作和舞蹈在這裡。移回去之後，角色卡又能用。</p>
         {cut.length === 0 ? <p className="mt-2 text-sm text-muted">墓園是空的。</p> : null}
         <div className="mt-2 grid gap-2">
           {cut.map((id) => (
@@ -433,7 +417,6 @@ function PartBaseFields({ bases, onChange }: { bases: PartHpBase; onChange: (nex
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs leading-relaxed text-muted">底數每個部位可以不同。黃色是剩下多少點會變黃，可以高過底數，因為體術和防禦還會加上去。填 0 就不會自動變黃。掉到 0 一定是紅色。</p>
       {(["torso", "head", "lhand", "rhand", "lfoot", "rfoot"] as const).map((id) => (
         <div key={id} className="grid grid-cols-[4.5rem_1fr_1fr] items-center gap-2">
           <span className="text-sm">{PART_LABEL[id]}</span>
@@ -458,9 +441,6 @@ function PartRateFields({ rates, onChange }: { rates: PartRates; onChange: (next
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs leading-relaxed text-muted">
-        每個部位都加上同一筆。體術 5、百分比 40，就是向下取整 2 點。防禦／承受用它自己的技能數，專長 +3、弱點 −3。沒有這條技能就當 0。
-      </p>
       <div className="grid grid-cols-2 gap-2">
         <label className="text-[11px] text-muted">
           體術百分比

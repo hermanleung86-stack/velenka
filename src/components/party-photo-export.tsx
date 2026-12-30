@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { JobBar, useJobProgress } from "@/components/job-bar";
 import { ExportOverlay } from "@/components/export-overlay";
 import {
-  PARTY_BACKDROPS,
   PARTY_DESIGNS,
   COMIC_GROUNDS,
   COMIC_FRAMES,
@@ -115,7 +114,7 @@ export function PartyPhotoExport({ current }: { current: Character }) {
     const ids = (adventure.data ?? (await loadAdventureFn())).map((id) => id.trim()).filter(Boolean);
     const unique = [...new Set(ids)];
     if (unique.length === 0) {
-      toast.error("還沒有組隊。請先到 GM 房間勾選隊伍");
+      toast.error("還沒有組隊");
       return [];
     }
     const next: Character[] = [];
@@ -285,7 +284,7 @@ export function PartyPhotoExport({ current }: { current: Character }) {
     }
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      toast.success("已複製合照，可貼到 Instagram / WhatsApp / Discord");
+      toast.success("已複製合照");
     } catch {
       await download();
     }
@@ -622,6 +621,7 @@ export function PartyPhotoExport({ current }: { current: Character }) {
           >
             {outline ? "黑邊 開" : "黑邊"}
           </button>
+          {custom.length === 0 ? (<p className="mt-3 text-xs text-muted">未有上載背景。</p>) : null}
           {custom.length > 0 ? (
             <>
               <p className="kicker mb-2 mt-3">上載背景</p>
@@ -648,40 +648,10 @@ export function PartyPhotoExport({ current }: { current: Character }) {
               </div>
             </>
           ) : null}
-          <p className="kicker mb-2 mt-3">預設背景</p>
-          <div className="grid grid-cols-4 gap-2">
-            {PARTY_BACKDROPS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={busy}
-                onClick={() => void apply({ scene: { kind: "preset", id: item.id } })}
-                className={cn(
-                  "overflow-hidden rounded-[var(--radius-sm)] border text-left",
-                  sameScene({ kind: "preset", id: item.id })
-                    ? "border-fg"
-                    : "border-transparent",
-                )}
-              >
-                <img
-                  src={item.src}
-                  alt=""
-                  className="h-10 w-full object-cover"
-                />
-                <span className="block px-1 py-1 text-center text-[10px] tracking-wide text-muted">
-                  {item.label}
-                </span>
-              </button>
-            ))}
-          </div>
             </>
-          ) : (
-            <p className="mt-3 text-xs leading-relaxed text-muted">
-              漫畫頁。每個人的特寫鋪滿格子，名字在格外。可換背景、框和表面塗層。
-            </p>
-          )}
+          ) : null}
           {!liveMission.data?.label ? (
-            <p className="mt-3 text-[11px] text-muted">GM 組隊分頁還沒選現在任務。</p>
+            <p className="mt-3 text-[11px] text-muted">未選任務。</p>
           ) : (
             <p className="mt-3 text-[11px] text-muted">現在任務：{liveMission.data.label}</p>
           )}
@@ -728,11 +698,6 @@ export function PartyPhotoExport({ current }: { current: Character }) {
               {busy ? <JobBar label="合成合照" value={composeProgress} /> : design === "comic" ? "漫畫頁" : "選擇背景"}
             </div>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-muted">
-            {design === "comic"
-              ? "漫畫頁。CITY OF VELENKA 在右邊直排。任務同一行是自訂句子，右邊寫 Completed 或 Failed。"
-              : "去背全身圖前後排站位。背景可在 GM 房間上載，最多 8 張。"}
-          </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" onClick={() => void download()} disabled={!url}>
               <Download className="size-4" />

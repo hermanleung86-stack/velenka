@@ -2,7 +2,7 @@ import { LoaderCircle } from "lucide-react";
 
 export function SheetLoading({
   title = "正在開啟卷宗",
-  detail = "從 Google Sheet 載入中，請稍候。",
+  detail = "",
 }: {
   title?: string;
   detail?: string;
@@ -14,7 +14,7 @@ export function SheetLoading({
       <LoaderCircle className="size-7 animate-spin text-accent" aria-hidden />
       <div>
         <p className="font-serif text-2xl">{title}</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{detail}</p>
+        {detail ? <p className="mt-2 text-sm leading-relaxed text-muted">{detail}</p> : null}
       </div>
     </main>
   );

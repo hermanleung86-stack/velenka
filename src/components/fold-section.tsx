@@ -65,10 +65,9 @@ export function GraveBin() {
     return () => setTarget(null);
   }, [setTarget, node]);
   return (
-    <section className="mt-10 border-t border-dashed border-border pt-4">
-      <h2 className="font-serif text-2xl">墓園</h2>
-      <p className="mt-1 text-sm text-muted">這個分頁刪掉的部分會堆在這裡。移回去就回到原來的位置。</p>
-      <div ref={setNode} className="mt-3 space-y-4" />
+    <section className="mt-3 border-t border-dashed border-border pt-2">
+      <h2 className="inline font-serif text-base">墓園</h2>
+      <div ref={setNode} className="mt-1.5 space-y-2" />
       {grave && grave.shown === 0 ? <p className="mt-3 text-sm text-muted">墓園是空的。</p> : null}
     </section>
   );
@@ -116,7 +115,7 @@ export function FoldSection({
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 text-left"
         >
-          <span className={cn("min-w-0 font-serif leading-tight", compact ? "text-lg" : "text-2xl")}>{title}</span>
+          <span className={cn("min-w-0 font-serif leading-tight", compact ? "text-base" : "text-lg")}>{title}</span>
           <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
             {open ? "收起" : "展開"}
             <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
@@ -133,7 +132,7 @@ export function FoldSection({
           </button>
         ) : null}
       </div>
-      <div className={open ? "mt-3 space-y-4" : "hidden"}>{children}</div>
+      <div className={open ? "mt-1.5 space-y-2" : "hidden"}>{children}</div>
     </section>
   );
   if (buried) {

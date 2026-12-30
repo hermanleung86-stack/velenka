@@ -39,6 +39,16 @@ test("paid, free and contested pack additions save exactly one item and the corr
     const next = await commitPackAddition(sql, "test-01", { name: "帳篷（4個位）", payment: "free", purchaseId: "test-free-2" });
     assert.equal(next.character.gear?.pack.length, 3);
     await assert.rejects(commitPackAddition(sql, "test-01", { name: "帳篷（4個位）", payment: "free", purchaseId: "test-full" }), /10 Slot/);
+    // 買咗入唔到背包 -> storage；再買同一 purchaseId 唔重複
+    await sql.query("update hub_cards set entry_json = $1 where tab_id = 'test-01'", [
+      JSON.stringify({ character: { ...next.character, downtime: { cash: 500, cashInitialized: true } }, updatedAt: 2, source: "play" }),
+    ]);
+    const stored = await commitPackAddition(sql, "test-01", { name: "帳篷（4個位）", payment: "paid", purchaseId: "test-storage" });
+    assert.equal(stored.character.gear?.pack.length, 3);
+    assert.equal(stored.character.gear?.storage?.length, 1);
+    assert.equal(stored.character.gear?.storage?.[0]?.bought, true);
+    const again = await commitPackAddition(sql, "test-01", { name: "帳篷（4個位）", payment: "paid", purchaseId: "test-storage" });
+    assert.equal(again.character.gear?.storage?.length, 1);
   } finally {
     await db.close();
   }

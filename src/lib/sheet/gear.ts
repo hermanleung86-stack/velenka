@@ -32,6 +32,8 @@ export type WeaponTemplate = {
 };
 
 export type HeldWeapon = {
+  /** 臨時（任務俾）：任務開始休息時移除。買過／已解鎖唔算。 */
+  temporary?: boolean;
   id: string;
   templateId: string;
   quality: GearQuality;
@@ -43,6 +45,7 @@ export type HeldWeapon = {
 };
 
 export type WornArmor = {
+  temporary?: boolean;
   ap: number;
   quality: GearQuality;
   durability: number;
@@ -56,6 +59,7 @@ export type WornArmor = {
 };
 
 export type HeldShield = {
+  temporary?: boolean;
   size: "small" | "medium" | "large";
   durability: number;
   equipped: boolean;
@@ -71,6 +75,10 @@ export type PackItem = {
   /** null means the rulebook has not locked a size. Never invent one. */
   slots: number | null;
   ownership: GearOwnership;
+  /** 付費買過：唔喺背包就入 storage，唔會唔見。臨時（任務俾）唔算。 */
+  bought?: boolean;
+  /** 臨時（任務俾）：任務開始休息時移除，唔入 storage。 */
+  temporary?: boolean;
 };
 
 export type GearLoadout = {
@@ -80,6 +88,8 @@ export type GearLoadout = {
   shield: HeldShield | null;
   hands: HeldWeapon[];
   pack: PackItem[];
+  /** Storage：買咗但唔喺背包嘅道具放呢度，無格數上限，可搬返入背包。舊卡缺省當空。 */
+  storage?: PackItem[];
 };
 
 const QUALITY_DURABILITY: Record<Exclude<GearQuality, "special">, number> = {
@@ -285,7 +295,8 @@ export function readGearLoadout(raw: unknown): GearLoadout | undefined {
   const row = raw as Partial<GearLoadout>;
   if (row.model !== GEAR_MODEL) return undefined;
   if (!Array.isArray(row.hands) || !Array.isArray(row.pack)) return undefined;
-  return row as GearLoadout;
+  if (row.storage != null && !Array.isArray(row.storage)) return undefined;
+  return { ...row, storage: row.storage ?? [] } as GearLoadout;
 }
 
 export function durabilityMax(kind: "weapon" | "armor" | "shield", quality: GearQuality, shield?: HeldShield["size"]) {
@@ -387,7 +398,7 @@ export function heldWeapon(templateId: string, id: string) {
 }
 
 export function emptyLoadout(): GearLoadout {
-  return { model: GEAR_MODEL, inCombat: false, armor: null, shield: null, hands: [], pack: [] };
+  return { model: GEAR_MODEL, inCombat: false, armor: null, shield: null, hands: [], pack: [], storage: [] };
 }
 
 export function legacyGearAdvice(character: Character) {

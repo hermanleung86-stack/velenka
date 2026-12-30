@@ -106,6 +106,13 @@ async function ensureMissionTables() {
   await sql.query(`alter table missions add column if not exists code text not null default ''`);
   await sql.query(`alter table missions add column if not exists ending text not null default ''`);
   await sql.query(`alter table missions add column if not exists card text not null default ''`);
+  await sql.query(
+    `create table if not exists mission_flow_link (
+      mission_id text primary key,
+      flow_module text not null default '',
+      updated_at bigint not null default 0
+    )`,
+  );
 }
 
 function compareCode(a: string, b: string) {
@@ -360,5 +367,30 @@ export async function getPartyMissionLabel() {
   if (!id) return "";
   const row = (await listMissions()).find((item) => item.id === id);
   if (!row) return "";
-  return row.title.trim() || "未命名任務";
+  return row.title.trim() || "未命名模組";
+}
+
+/** 模組 ↔ 流程對應：流程 module 名來自 Sheet 分頁，唔一定等於模組 title，所以要綁定。 */
+export async function getMissionFlowModule(missionId: string): Promise<string> {
+  await ensureMissionTables();
+  const sql = await getSql();
+  const rows = await sql.query<{ flow_module: string }>(
+    `select flow_module from mission_flow_link where mission_id = $1 limit 1`,
+    [missionId.trim()],
+  );
+  return rows[0]?.flow_module ?? "";
+}
+
+export async function setMissionFlowModule(missionId: string, flowModule: string) {
+  await ensureMissionTables();
+  const sql = await getSql();
+  const name = flowModule.trim().slice(0, 80);
+  await sql.query(
+    `insert into mission_flow_link (mission_id, flow_module, updated_at) values ($1, $2, $3)
+     on conflict (mission_id) do update set
+       flow_module = excluded.flow_module,
+       updated_at = excluded.updated_at`,
+    [missionId.trim(), name, Date.now()],
+  );
+  return name;
 }

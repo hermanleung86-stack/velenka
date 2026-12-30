@@ -5,11 +5,14 @@ import { authMiddleware } from "../auth/middleware.ts";
 import { ensureHubLoaded, listHubCharacters } from "./hub.ts";
 import { sessionMiddleware } from "./session.ts";
 import { emptyLedger, normalizeLedger, type PlayerLedger } from "../player-ledger.ts";
+import { COUPON_BY_RARITY } from "@/lib/gacha-coupon";
+import { starterSuitId } from "@/lib/starter-suit";
 import { listGachaPrizes } from "./wardrobe.ts";
 import { HP_FIGURES, figureKept } from "./figures.ts";
 import { readGameRules } from "./rules.ts";
 import { ADMIN_PIN } from "../admin-gate.ts";
 import { sendResetCode } from "../mail.ts";
+import { logAdmin } from "./admin-desks.ts";
 
 export type AccountView = {
   userId: string;
@@ -66,15 +69,28 @@ function normalizeAnswer(value: string) {
 
 async function emailOfLogin(login: string) {
   const text = login.trim();
-  if (text.includes("@")) return text.toLowerCase();
-  const handle = cleanHandle(text);
-  if (!validHandle(handle)) throw new Error("找不到這個用戶ID");
   await ensureAccountTables();
   const sql = await getSql();
-  const rows = await sql.query<{ email: string }>(`select email from player_profile where handle = $1`, [handle]);
+  await sql.query(`alter table player_profile add column if not exists disabled integer not null default 0`);
+  if (text.includes("@")) {
+    const email = text.toLowerCase();
+    const rows = await sql.query<{ disabled: number | string | null }>(
+      `select coalesce(disabled, 0) as disabled from player_profile where lower(email) = $1 limit 1`,
+      [email],
+    );
+    if (rows[0] && Number(rows[0].disabled) === 1) throw new Error("這個帳號已被停用，請聯絡 GM");
+    return email;
+  }
+  const handle = cleanHandle(text);
+  if (!validHandle(handle)) throw new Error("找不到這個用戶ID");
+  const rows = await sql.query<{ email: string; disabled: number | string | null }>(
+    `select email, coalesce(disabled, 0) as disabled from player_profile where handle = $1`,
+    [handle],
+  );
+  if (rows[0] && Number(rows[0].disabled) === 1) throw new Error("這個帳號已被停用，請聯絡 GM");
   const email = rows[0]?.email?.trim().toLowerCase() ?? "";
-  if (!email) throw new Error("找不到這個用戶ID");
-  return email;
+  if (email) return email;
+  throw new Error("找不到這個用戶ID");
 }
 
 async function setCredentialPassword(email: string, password: string) {
@@ -259,7 +275,14 @@ export const getAccountFn = createServerFn({ method: "GET" })
       email: profile.email || context.email || "",
       whatsapp: profile.whatsapp || "",
       birthday: profile.birthday || "",
-      ledger: ledgerOf(profile.ledger),
+      ledger: await (async () => {
+        const ledger = ledgerOf(profile.ledger);
+        if (handle) {
+          const ids = await ownedIds(handle);
+          if (ids[0]) ledger.looks = [...await ownerUnlockedIds(ids[0])];
+        }
+        return ledger;
+      })(),
       owned: handle ? await ownedIds(handle) : [],
     };
   });
@@ -357,6 +380,12 @@ export const resetByRecoveryFn = createServerFn({ method: "POST" })
     );
     const row = rows[0];
     if (!row) throw new Error("找不到這個電郵");
+    await sql.query(`alter table player_profile add column if not exists disabled integer not null default 0`);
+    const disabledRows = await sql.query<{ disabled: number | string | null }>(
+      `select coalesce(disabled, 0) as disabled from player_profile where lower(email) = $1 limit 1`,
+      [email],
+    );
+    if (disabledRows[0] && Number(disabledRows[0].disabled) === 1) throw new Error("這個帳號已被停用，請聯絡 GM");
     if (row.recovery === "phone") {
       const given = digitsOf(data.phone || "");
       const stored = digitsOf(row.whatsapp);
@@ -556,17 +585,96 @@ export async function grantOwnerLook(tabId: string, lookId: string, on: boolean)
   return handle;
 }
 
+
+/** 角色所屬賬號 handle（character_owner 指派優先，否則檔名前綴）。 */
+export async function ownerHandleForTab(tabId: string): Promise<string> {
+  await ensureAccountTables();
+  const assigned = (await grants()).get(tabId.trim().toLowerCase());
+  const handle = assigned || folderKey(tabId);
+  return validHandle(handle) ? handle : "";
+}
+
+/** 同一賬號全部角色 tabId（小寫），解鎖／背景共享用。 */
+export async function accountTabIds(tabId: string): Promise<string[]> {
+  const handle = await ownerHandleForTab(tabId);
+  if (!handle) return [tabId.trim().toLowerCase()];
+  const ids = await ownedIds(handle);
+  return ids.length ? ids : [tabId.trim().toLowerCase()];
+}
+
+/** 賬號共享解鎖：ledger looks ＋同賬號全部角色已解鎖（舊角色級解鎖都共享）。 */
+export async function ownerUnlockedIds(tabId: string): Promise<Set<string>> {
+  const handle = await ownerHandleForTab(tabId);
+  const out = new Set<string>();
+  if (!handle) return out;
+  const profile = await profileByHandle(handle);
+  const ledger = profile ? ledgerOf(profile.ledger) : null;
+  for (const id of ledger?.looks ?? []) out.add(id);
+  const ids = new Set(await ownedIds(handle));
+  await ensureHubLoaded();
+  for (const character of listHubCharacters()) {
+    if (!ids.has(character.tabId.trim().toLowerCase())) continue;
+    for (const id of character.downtime?.look?.unlocked ?? []) out.add(id);
+  }
+  for (const id of ledger?.blockedLooks ?? []) out.delete(id);
+  return out;
+}
+
+/** 優惠券係賬號銀包；無賬號回 null（呼叫方用角色舊餘額兜底）。 */
+export async function ownerCouponBalance(tabId: string): Promise<number | null> {
+  const handle = await ownerHandleForTab(tabId);
+  if (!handle) return null;
+  const profile = await profileByHandle(handle);
+  return profile ? ledgerOf(profile.ledger).coupons : null;
+}
+
+export async function creditOwnerCoupons(tabId: string, amount: number): Promise<number | null> {
+  const handle = await ownerHandleForTab(tabId);
+  if (!handle) return null;
+  const profile = await profileByHandle(handle);
+  if (!profile) return null;
+  const ledger = ledgerOf(profile.ledger);
+  ledger.coupons = Math.max(0, ledger.coupons + Math.round(amount));
+  await writeLedger(profile.user_id, ledger);
+  return ledger.coupons;
+}
+
+/** 扣賬號優惠券；legacy 係角色舊餘額，一併併入賬號再扣。無賬號回 null。 */
+export async function spendOwnerCoupons(tabId: string, price: number, legacy = 0): Promise<number | null> {
+  const handle = await ownerHandleForTab(tabId);
+  if (!handle) return null;
+  const profile = await profileByHandle(handle);
+  if (!profile) return null;
+  const ledger = ledgerOf(profile.ledger);
+  const available = ledger.coupons + Math.max(0, Math.round(legacy));
+  if (available < price) throw new Error(`優惠券唔夠，呢樣要 $${price}，賬號得 $${available}`);
+  ledger.coupons = available - price;
+  await writeLedger(profile.user_id, ledger);
+  return ledger.coupons;
+}
+
 export const ownerLooksFn = createServerFn({ method: "GET" })
+  .middleware([sessionMiddleware])
   .validator(z.object({ id: z.string().min(1).max(80) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     await ensureAccountTables();
     const assigned = (await grants()).get(data.id.trim().toLowerCase());
     const handle = assigned || folderKey(data.id);
-    if (!validHandle(handle)) return { looks: [] as string[], blockedLooks: [] as string[] };
+    if (!validHandle(handle)) return { looks: [] as string[], blockedLooks: [] as string[], coupons: 0 };
     const profile = await profileByHandle(handle);
-    if (!profile) return { looks: [] as string[], blockedLooks: [] as string[] };
+    if (!profile) return { looks: [] as string[], blockedLooks: [] as string[], coupons: 0 };
     const ledger = ledgerOf(profile.ledger);
-    return { looks: ledger.looks, blockedLooks: ledger.blockedLooks };
+    // 新角色起始 N 套裝：按階層＋性別入賬號共享；已經有就照舊，唔折優惠券。
+    await ensureHubLoaded();
+    const character = listHubCharacters().find((row) => row.tabId.trim().toLowerCase() === data.id.trim().toLowerCase());
+    if (character && context.userId && await ownsCharacter(context.userId, data.id)) {
+      const suitId = starterSuitId(character.origin, character.gender);
+      if (!ledger.looks.includes(suitId) && !ledger.blockedLooks.includes(suitId)) {
+        ledger.looks = [...ledger.looks, suitId];
+        await writeLedger(profile.user_id, ledger);
+      }
+    }
+    return { looks: [...await ownerUnlockedIds(data.id)], blockedLooks: ledger.blockedLooks, coupons: 0 };
   });
 
 export async function creditOwnerTokens(tabId: string, amount: number) {
@@ -671,6 +779,9 @@ export const drawGachaFn = createServerFn({ method: "POST" })
       ...prizes
         .filter((row) => allowed.has(row.kind))
         .map((row) => ({ kind: "look" as const, id: row.id, name: `${row.kind} · ${row.name}` })),
+      ...[["theme:sky", "Theme · 晴雨"], ["theme:rose", "Theme · 夜薔薇"], ["theme:paper", "Theme · 卷宗"], ["fx:rain", "特效 · 下雨"], ["fx:snow", "特效 · 雪花"], ["fx:ice", "特效 · 冰封"], ["fx:wind", "特效 · 大風"], ["fx:spot", "特效 · 射燈"],
+          ["fx:stars", "特效 · 星星"], ["fx:petals", "特效 · 花"], ["fx:bolt", "特效 · 雷電"], ["fx:cute", "特效 · 可愛"], ["fx:mist", "特效 · 薄霧"]]
+        .map(([id, name]) => ({ kind: "look" as const, id: id!, name: name! })),
       ...(allowed.has("人仔")
         ? HP_FIGURES.flatMap((fig, index) =>
             index > 0 && figureKept(index) && open.has(index) ? [{ kind: "figure" as const, id: String(index), name: fig.label }] : [],
@@ -678,16 +789,24 @@ export const drawGachaFn = createServerFn({ method: "POST" })
         : []),
     ];
     if (bag.length === 0) throw new Error("還沒有可以扭的東西");
-    const fresh = bag.filter((item) =>
-      item.kind === "look" ? !ledger.looks.includes(item.id) : !ledger.figures.includes(Number(item.id)),
-    );
-    if (fresh.length === 0) throw new Error("可以扭的都已經有了");
-    const prize = fresh[Math.floor(Math.random() * fresh.length)]!;
+    const usable = bag.filter((item) => item.kind !== "look" || !ledger.blockedLooks.includes(item.id));
+    if (usable.length === 0) throw new Error("還沒有可以扭的東西");
+    const picked = usable[Math.floor(Math.random() * usable.length)]!;
+    const sharedLooks = picked.kind === "look" ? await (async () => {
+      const ids = await ownedIds(profile.handle);
+      return ids[0] ? await ownerUnlockedIds(ids[0]) : new Set(ledger.looks);
+    })() : new Set<string>();
+    const duplicate = picked.kind === "look" ? sharedLooks.has(picked.id) : ledger.figures.includes(Number(picked.id));
+    const rarityRoll = Math.random() * 100;
+    const rarity = rarityRoll < 3 ? "SSR" : rarityRoll < 12 ? "SR" : rarityRoll < 40 ? "R" : "N";
+    const couponValue = duplicate ? COUPON_BY_RARITY[rarity] : 0;
+    const prize = duplicate ? { ...picked, rarity, couponValue, name: `優惠券 $${couponValue}（重複：${picked.name}）` } : { ...picked, rarity, couponValue };
     ledger.tokens -= 1;
-    if (prize.kind === "look") ledger.looks = [...ledger.looks, prize.id];
+    if (duplicate) ledger.coupons += couponValue;
+    else if (prize.kind === "look") ledger.looks = [...ledger.looks, prize.id];
     else ledger.figures = [...ledger.figures, Number(prize.id)];
     await writeLedger(profile.user_id, ledger);
-    return { tokens: ledger.tokens, prize, ledger, duplicate: false, exchange: ledger.exchange };
+    return { tokens: ledger.tokens, prize, ledger, duplicate, coupons: ledger.coupons, exchange: ledger.exchange };
   });
 
 export type PlayerRow = {
@@ -775,6 +894,12 @@ export const confirmResetFn = createServerFn({ method: "POST" })
     );
     const row = rows[0];
     if (!row || row.code !== data.code.trim() || Number(row.expires) < Date.now()) throw new Error("重設碼不對或已過期");
+    await sql.query(`alter table player_profile add column if not exists disabled integer not null default 0`);
+    const disabledRows = await sql.query<{ disabled: number | string | null }>(
+      `select coalesce(disabled, 0) as disabled from player_profile where lower(email) = $1 limit 1`,
+      [email],
+    );
+    if (disabledRows[0] && Number(disabledRows[0].disabled) === 1) throw new Error("這個帳號已被停用，請聯絡 GM");
     await setCredentialPassword(email, data.password);
     await sql.query(`delete from password_reset where email = $1`, [email]);
     return { ok: true as const };
@@ -852,3 +977,81 @@ export const sendMailFn = createServerFn({ method: "POST" })
   });
 
 
+
+export const seedOldPlayerAccountsFn = createServerFn({ method: "POST" })
+  .validator(z.object({ clerkPin: z.string().max(12) }))
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以開帳號");
+    await ensureAccountTables();
+    await ensureHubLoaded();
+    const sql = await getSql();
+    const groups = new Map<string, { display: string; tabs: string[] }>();
+    const skipped: string[] = [];
+    for (const character of listHubCharacters()) {
+      const tabId = character.tabId.trim();
+      if (!tabId) continue;
+      let handle = cleanHandle(folderKey(tabId));
+      if (handle === "gary") handle = "bobby";
+      if (!validHandle(handle) || handle.length > 11) {
+        skipped.push(tabId);
+        continue;
+      }
+      if (!["amy", "bobby", "kristen", "md", "venus"].includes(handle)) continue;
+      const group = groups.get(handle) ?? { display: handle.charAt(0).toUpperCase() + handle.slice(1), tabs: [] };
+      group.tabs.push(tabId.toLowerCase());
+      groups.set(handle, group);
+    }
+    const { hashPassword } = await import("better-auth/crypto");
+    const created: string[] = [];
+    const existing: string[] = [];
+    async function assignOwners(handle: string, tabs: string[]) {
+      for (const tabId of tabs) {
+        await sql.query(
+          `insert into character_owner (tab_id, handle) values ($1, $2)
+           on conflict (tab_id) do update set handle = excluded.handle where character_owner.handle = ''`,
+          [tabId, handle],
+        );
+      }
+    }
+    for (const [handle, group] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      try {
+        const profile = await profileByHandle(handle);
+        if (profile) {
+          await assignOwners(profile.handle, group.tabs);
+          existing.push(handle);
+          continue;
+        }
+        const email = `${handle}@players.velenka.xyz`;
+        const users = await sql.query<{ id: string }>(`select id from "user" where lower(email) = $1 limit 1`, [email]);
+        let userId = users[0]?.id;
+        if (!userId) {
+          userId = crypto.randomUUID();
+          await sql.query(
+            `insert into "user" ("id", "name", "email", "emailVerified", "createdAt", "updatedAt") values ($1, $2, $3, false, now(), now())`,
+            [userId, group.display, email],
+          );
+        }
+        const accounts = await sql.query<{ id: string }>(
+          `select id from "account" where "userId" = $1 and "providerId" = 'credential' limit 1`,
+          [userId],
+        );
+        if (!accounts[0]) {
+          await sql.query(
+            `insert into "account" ("id", "accountId", "providerId", "userId", "password", "createdAt", "updatedAt") values ($1, $2, 'credential', $2, $3, now(), now())`,
+            [crypto.randomUUID(), userId, await hashPassword("00000000")],
+          );
+        }
+        await sql.query(
+          `insert into player_profile (user_id, handle, email, ledger, display_handle) values ($1, $2, $3, '', $4)
+           on conflict (user_id) do nothing`,
+          [userId, handle, email, group.display],
+        );
+        await assignOwners(handle, group.tabs);
+        created.push(handle);
+      } catch {
+        skipped.push(handle);
+      }
+    }
+    await logAdmin("開舊玩家帳號", `新開 ${created.join("、") || "無"}；已有 ${existing.join("、") || "無"}`);
+    return { created, existing, skipped };
+  });

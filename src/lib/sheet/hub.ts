@@ -1,7 +1,7 @@
 // Recovered from the last production bundle after an accidental overwrite.
 // @ts-nocheck
 import { canonicalCitizenId, makeCitizenId, validCitizenId } from "./citizen.ts";
-import { cleanDollTalk, realRelationships } from "./parse.ts";
+import { clampMorale, cleanDollTalk, normalizeGmChecks, realRelationships } from "./parse.ts";
 import { needsCoreRebuild } from "./core-rebuild.ts";
 import { applyFormulaVitals } from "./vitals.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
@@ -31,6 +31,21 @@ export type HubCard = {
   hp: Resource;
   energy: Resource;
   stress: Resource;
+  leadership: Resource;
+  /** Morale 士氣：預設 0，clamp 0..99，冇 max。 */
+  morale: number;
+  /** GM 手動標記 5 格，隊伍頁 checkbox 用。 */
+  gmChecks: boolean[];
+  /** 性格：character.personality + traits 合併去重，空就唔顯示。 */
+  personality: string[];
+  /** 階層（character.origin），空就唔顯示。 */
+  origin: string;
+  /** 背包：物品／武器／防具名同簡短資料，隊伍頁 popup 用。 */
+  inventory: {
+    items: string[];
+    weapons: { name: string; detail: string }[];
+    armors: { name: string; detail: string }[];
+  };
   source: "play" | "sheet";
   updatedAt: number;
   storyUnlocked: boolean;
@@ -192,6 +207,10 @@ function emptyResource(resource) {
 }
 function playPatch(prev, incoming) {
 	const next = cloneCharacter(prev);
+	next.morale = clampMorale(incoming.morale ?? prev.morale);
+	// GM 標記只准 gmSetChecksFn 改（writeHubCharacter opts.gmChecks）；play/sheet 一律保留舊值。
+	next.gmChecks = normalizeGmChecks(prev.gmChecks);
+	next.gearUnlocked = [...new Set([...(prev.gearUnlocked ?? []), ...(incoming.gearUnlocked ?? [])])];
 	next.hp = incoming.hp ?? prev.hp;
 	next.energy = incoming.energy ?? prev.energy;
 	next.stress = incoming.stress ?? prev.stress;
@@ -247,14 +266,22 @@ function mergeCardEntries(prev, row) {
 		const rowRevision = row.character.packRevision ?? 0;
 		const newer = rowRevision > prevRevision || (rowRevision === prevRevision && row.updatedAt >= prev.updatedAt);
 		const latest = rowDone && (!prevDone || newer) ? row : prev;
-		return { ...latest, character: cloneCharacter(latest.character) };
+		const other = latest === row ? prev : row;
+		const character = cloneCharacter(latest.character);
+		if (character.morale == null && other.character.morale != null) character.morale = clampMorale(other.character.morale);
+		if (character.gmChecks == null && other.character.gmChecks != null) character.gmChecks = normalizeGmChecks(other.character.gmChecks);
+		character.gearUnlocked = [...new Set([...(character.gearUnlocked ?? []), ...(other.character.gearUnlocked ?? [])])];
+		return { ...latest, character };
 	}
 	const prevSheet = Number(prev.sheetAt) || (prev.source === "sheet" ? prev.updatedAt : 0);
 	const nextSheet = Number(row.sheetAt) || (row.source === "sheet" ? row.updatedAt : 0);
 	const sheetFirst = nextSheet >= prevSheet ? row : prev;
 	const playFirst = row.updatedAt >= prev.updatedAt ? row : prev;
+	const merged = keepNewerLook(keepNewerLook(Math.max(prevSheet, nextSheet) >= playFirst.updatedAt ? cloneCharacter(sheetFirst.character) : playPatch(sheetFirst.character, playFirst.character), prev.character), row.character);
+	merged.gmChecks = normalizeGmChecks((row.updatedAt >= prev.updatedAt ? row : prev).character.gmChecks);
+	merged.gearUnlocked = [...new Set([...(prev.character.gearUnlocked ?? []), ...(row.character.gearUnlocked ?? []), ...(merged.gearUnlocked ?? [])])];
 	return {
-		character: keepNewerLook(keepNewerLook(Math.max(prevSheet, nextSheet) >= playFirst.updatedAt ? cloneCharacter(sheetFirst.character) : playPatch(sheetFirst.character, playFirst.character), prev.character), row.character),
+		character: merged,
 		updatedAt: Math.max(prev.updatedAt, row.updatedAt, playFirst.updatedAt),
 		source: Math.max(prevSheet, nextSheet) >= playFirst.updatedAt ? sheetFirst.source : playFirst.source,
 		sheetAt: Math.max(prevSheet, nextSheet)
@@ -373,7 +400,7 @@ export function findHubCharacter(id): Character | undefined {
 	if (named.length === 1) return named[0];
 	if (named.length > 1) return named.find((row) => /-\d+$/.test(row.tabId)) ?? named.sort((a, b) => b.tabId.length - a.tabId.length)[0];
 }
-export function writeHubCharacter(character, source, now = Date.now(), opts: { replaceCard?: boolean; replacePortrait?: boolean; keepNames?: boolean } | undefined = undefined): Character {
+export function writeHubCharacter(character, source, now = Date.now(), opts: { replaceCard?: boolean; replacePortrait?: boolean; keepNames?: boolean; gmChecks?: boolean } | undefined = undefined): Character {
 	if (deletedSet().has(keyOf(character?.tabId || ""))) return cloneCharacter(character);
 	const hub = peekHub();
 	const nameKey = nameKeyOf(character.name);
@@ -385,6 +412,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 	const prevRow = hub.entries[key];
 	const prev = prevRow?.character;
 	const incomingPortrait = cloneCharacter(character).portrait;
+	const incomingGmChecks = character.gmChecks;
 	let copy = cloneCharacter(character);
 	copy.tabId = tabId;
 	copy.zoomPortrait = null;
@@ -397,6 +425,8 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		if (emptyResource(copy.knowledge) && !emptyResource(prev.knowledge)) copy.knowledge = prev.knowledge;
 		if (emptyResource(copy.leadership) && !emptyResource(prev.leadership)) copy.leadership = prev.leadership;
 		if (!(Number(copy.initiative) || 0) && (Number(prev.initiative) || 0)) copy.initiative = prev.initiative;
+		if (copy.morale == null && prev.morale != null) copy.morale = prev.morale;
+		if (copy.gmChecks == null && prev.gmChecks != null) copy.gmChecks = normalizeGmChecks(prev.gmChecks);
 	}
 	copy.hp = {
 		current: Math.max(0, Number(copy.hp?.current) || 0),
@@ -423,6 +453,9 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		max: Math.max(0, Number(copy.knowledge?.max) || 0),
 		label: copy.knowledge?.label || "知識點"
 	};
+	copy.morale = clampMorale(copy.morale ?? prev?.morale);
+	copy.gearUnlocked = [...new Set([...(prev?.gearUnlocked ?? []), ...(copy.gearUnlocked ?? [])])];
+	copy.gmChecks = opts?.gmChecks ? normalizeGmChecks(incomingGmChecks) : normalizeGmChecks(prev?.gmChecks);
 	copy.initiative = Math.max(0, Number(copy.initiative) || 0);
 	copy.hp.current = Math.min(copy.hp.max, copy.hp.current);
 	copy.energy.current = Math.min(copy.energy.max, copy.energy.current);
@@ -436,6 +469,8 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 			copy.hp = prev.hp;
 			copy.energy = prev.energy;
 			copy.stress = prev.stress;
+			copy.morale = clampMorale(prev.morale);
+			copy.gmChecks = normalizeGmChecks(prev.gmChecks);
 			copy.nativeStressMax = prev.nativeStressMax;
 			copy.nativeEnergyMax = prev.nativeEnergyMax;
 			copy.vitalsFormula = prev.vitalsFormula;
@@ -480,7 +515,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 	}
 	if ((prev?.packRevision ?? 0) > (copy.packRevision ?? 0)) {
 		copy.packRevision = prev.packRevision;
-		copy.gear = { ...(copy.gear ?? prev.gear), pack: prev.gear.pack };
+		copy.gear = { ...(copy.gear ?? prev.gear), pack: prev.gear.pack, storage: prev.gear.storage ?? [] };
 		copy.downtime = {
 			...(copy.downtime ?? prev.downtime),
 			cash: prev.downtime.cash,
@@ -583,6 +618,22 @@ export function snapshotHub(): HubView {
 		hp: row.character.hp,
 		energy: row.character.energy,
 		stress: row.character.stress,
+		leadership: row.character.leadership ?? { current: 0, max: 0, label: "領導" },
+		morale: clampMorale(row.character.morale),
+		gmChecks: normalizeGmChecks(row.character.gmChecks),
+		personality: [...new Set([...(row.character.personality ?? []), ...(row.character.traits ?? [])].map((v) => String(v ?? "").trim()).filter(Boolean))].slice(0, 6),
+		origin: String(row.character.origin ?? "").trim(),
+		inventory: {
+			items: (row.character.items ?? []).map((v) => String(v ?? "").trim()).filter(Boolean),
+			weapons: (row.character.weapons ?? []).filter((w) => w?.name?.trim()).map((w) => ({
+				name: w.name.trim(),
+				detail: [w.damage ? `傷害 ${w.damage}` : "", w.range ? `距離 ${w.range}` : ""].filter(Boolean).join(" · ")
+			})),
+			armors: (row.character.armors ?? []).filter((a) => a?.name?.trim()).map((a) => ({
+				name: a.name.trim(),
+				detail: a.armor ? `護甲 ${a.armor}` : ""
+			}))
+		},
 		source: row.source,
 		updatedAt: row.updatedAt,
 		storyUnlocked: Boolean(row.character.downtime?.storyUnlocked)

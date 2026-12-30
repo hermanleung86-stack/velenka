@@ -23,9 +23,9 @@ import type { FlowBeat } from "@/lib/sheet/flow-db";
 
 type Cast = { tabId: string; name: string };
 
-export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
+export function MissionFlow({ cast: _cast, moduleName }: { cast: Cast[]; moduleName?: string }) {
   const queryClient = useQueryClient();
-  const [module, setModule] = useState("");
+  const [module, setModule] = useState(moduleName ?? "");
   const [sceneId, setSceneId] = useState("");
   const [newScene, setNewScene] = useState(false);
   const flow = useQuery({
@@ -39,9 +39,18 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
     return names.length ? names : ["山神"];
   }, [rows]);
 
+  const scopedRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!module && modules[0]) setModule(modules[0]);
-  }, [module, modules]);
+    // 只喺換模組嗰陣 reset 場景；編輯流程令 rows 更新唔好踢返第一場。
+    if (moduleName !== scopedRef.current) {
+      scopedRef.current = moduleName;
+      if (moduleName) {
+        setModule(moduleName);
+        setSceneId("");
+        setNewScene(false);
+      }
+    } else if (!moduleName && !module && modules[0]) setModule(modules[0]);
+  }, [moduleName, module, modules]);
 
   function apply(next: FlowBeat[]) {
     queryClient.setQueryData(["flow-beats"], next);
@@ -51,14 +60,14 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
     mutationFn: () => pullFlowFromSheetFn(),
     onSuccess: (next) => {
       apply(next);
-      toast.success(`已從任務表灌入 ${next.length} 列`);
+      toast.success(`已從模組表灌入 ${next.length} 列`);
     },
     onError: (err) => {
       const msg = err instanceof Error ? err.message : "";
       toast.error(
         msg.includes("PRIVATE")
-          ? "任務表還未公開，請設成知道連結的人可以檢視"
-          : msg || "灌入任務流程失敗",
+          ? "模組表還未公開"
+          : msg || "灌入模組流程失敗",
       );
     },
   });
@@ -163,11 +172,8 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
   }, [shown]);
 
   return (
-    <FoldSection title="任務流程" className="mt-6">
-      <p className="kicker">MISSION FLOW</p>
-      <p className="text-sm leading-relaxed text-muted">
-        一次看一個場景。左邊選場景，右邊是這場的資料來源、內容和備註。
-      </p>
+    <FoldSection title="模組流程" className="mt-6">
+      <p className="kicker">MODULE FLOW</p>
       <p className="mt-2 text-xs leading-relaxed text-muted">
         流程 Sheet：
         <a
@@ -176,7 +182,7 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
           rel="noreferrer"
           className="text-accent underline-offset-2 hover:underline"
         >
-          docs.google.com 任務表
+          docs.google.com 模組表
         </a>
       </p>
 
@@ -196,7 +202,7 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
           rel="noreferrer"
           className="inline-flex h-11 items-center px-3 text-sm text-accent"
         >
-          開啟任務表
+          開啟模組表
         </a>
         <button
           type="button"
@@ -207,6 +213,7 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
         </button>
       </div>
 
+      {moduleName ? null : (
       <div className="mt-4 flex gap-1 overflow-x-auto rounded-[var(--radius-sm)] bg-elevated p-0.5">
         {modules.map((name) => (
           <button
@@ -230,20 +237,21 @@ export function MissionFlow({ cast: _cast }: { cast: Cast[] }) {
             type="button"
             className="flex h-10 shrink-0 items-center gap-1 px-3 text-sm text-hp"
             onClick={() => {
-              if (!window.confirm(`移除任務「${module}」？之後灌入也不會自動加回來。要回來請按「恢復已移除」。`)) return;
+              if (!window.confirm(`移除模組「${module}」流程？`)) return;
               removeModule.mutate(module);
             }}
           >
             <Trash2 className="size-3.5" />
-            移除任務
+            移除模組流程
           </button>
         ) : null}
       </div>
+      )}
 
       {flow.isLoading && !flow.data ? (
         <p className="mt-4 text-sm text-muted">正在載入流程…</p>
       ) : scenes.length === 0 && !newScene ? (
-        <p className="mt-4 text-sm text-muted">這個模組還沒有流程。先灌入或新增場景。</p>
+        <p className="mt-4 text-sm text-muted">這個模組還沒有流程。</p>
       ) : (
         <FlowStage
           scenes={scenes}
@@ -577,7 +585,7 @@ function BeatRow({
           type="button"
           aria-label="刪除"
           onClick={onDelete}
-          className="absolute right-0.5 top-0.5 flex size-7 items-center justify-center text-subtle opacity-0 hover:text-fg group-hover:opacity-100"
+          className="absolute right-0.5 top-0.5 flex size-9 items-center justify-center text-subtle opacity-70 hover:text-fg hover:opacity-100"
         >
           <Trash2 className="size-3.5" />
         </button>

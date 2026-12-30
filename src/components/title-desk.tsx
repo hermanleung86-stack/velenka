@@ -63,10 +63,7 @@ export function TitleDesk() {
 
   return (
     <FoldSection title="稱號" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        稱號要解鎖才會出現在角色卡。一張卡最多佩戴 3 個。這裡的舊詞不會自動發給任何人。
-      </p>
-      <FoldSection title="稱號表" compact defaultOpen={false}>
+      <FoldSection title="稱號表" compact >
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -80,7 +77,7 @@ export function TitleDesk() {
           新增
         </button>
       </form>
-      <ul className="space-y-2">
+      <ul className="grid gap-1.5 lg:grid-cols-2 xl:grid-cols-3">
         {titles.map((row) => (
           <li key={row.id} className="flex gap-2">
             <input
@@ -102,7 +99,6 @@ export function TitleDesk() {
       </FoldSection>
       <FoldSection title="發給角色" compact defaultOpen={false}>
       <div className="space-y-2">
-        <p className="text-sm">把一個稱號給勾選的角色，然後按確定。</p>
         <select value={chosen} onChange={(event) => setGrant(event.target.value)} className={field}>
           {titles.map((row) => (
             <option key={row.id} value={row.name}>
@@ -116,7 +112,7 @@ export function TitleDesk() {
           placeholder="搜尋名字、編號或身份證"
           className={field}
         />
-        <ul className="max-h-72 space-y-1 overflow-y-auto">
+        <ul className="grid max-h-72 gap-x-3 gap-y-1 overflow-y-auto lg:grid-cols-2 xl:grid-cols-3">
           {shown.map((row) => (
             <li key={row.tabId}>
               <label className="flex items-center gap-2 text-sm">

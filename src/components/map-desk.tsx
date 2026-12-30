@@ -220,7 +220,6 @@ export function MapDesk() {
   return (
     <div className="mt-4 space-y-3">
       <FoldSection title="標記" compact>
-        <p className="text-sm leading-relaxed text-muted">地圖往四面擴大。東西南北都有彎城牆，每面一個門。主城在中間，接近圓形，大約佔全圖四分之一。村鎮分開，路是彎的。用全圖一次看完。</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <label className="text-xs text-muted">
             地點
@@ -298,7 +297,7 @@ export function MapDesk() {
       </div>
       <div
         ref={frameRef}
-        className={zoom === "fit" ? "overflow-hidden rounded-[var(--radius-sm)] border border-border bg-[#141414]" : "max-h-[70vh] overflow-auto rounded-[var(--radius-sm)] border border-border bg-[#141414]"}
+        className={zoom === "fit" ? "max-h-[52vh] overflow-auto rounded-[var(--radius-sm)] border border-border bg-[#141414]" : "max-h-[70vh] overflow-auto rounded-[var(--radius-sm)] border border-border bg-[#141414]"}
       >
         <canvas
           ref={canvasRef}
@@ -315,7 +314,7 @@ export function MapDesk() {
       </div>
       <FoldSection title="已標記" compact defaultOpen>
         {regions.length === 0 ? <p className="text-sm text-muted">還沒有地點。</p> : null}
-        <ul className="space-y-2">
+        <ul className="grid items-start gap-2 lg:grid-cols-2 xl:grid-cols-3">
           {regions.map((region) => (
             <li key={region.id} className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border p-2">
               <span className="size-4 shrink-0 rounded-[var(--radius-xs)]" style={{ background: tone(region.faction || region.name) }} />

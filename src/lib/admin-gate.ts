@@ -1,5 +1,5 @@
-const KEY = "velenka-admin-ok-2";
-export const ADMIN_PIN = "NKknight86!";
+const KEY = "velenka-admin-ok-3";
+export const ADMIN_PIN = "nk1986";
 
 export function isAdminUnlocked(): boolean {
   if (typeof window === "undefined") return false;

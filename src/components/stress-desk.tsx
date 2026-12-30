@@ -28,19 +28,13 @@ export function StressDesk() {
 
   return (
     <FoldSection title="壓力爆發" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        爆表時先選戰鬥中或戰鬥外。下面是兩套表裡每一條已經定好的結果，方便對照。角色卡上仍會套用這些減益。
-      </p>
-      <FoldSection title="戰鬥中" compact defaultOpen={false}>
+      <FoldSection title="戰鬥中" compact >
         <BreakList rows={COMBAT_BREAK_GUIDE} />
       </FoldSection>
       <FoldSection title="戰鬥外" compact defaultOpen={false}>
         <BreakList rows={CALM_BREAK_GUIDE} />
       </FoldSection>
       <FoldSection title="可改的狀態數字" compact defaultOpen={false}>
-      <p className="text-sm leading-relaxed text-muted">
-        只改會疊在角色身上的那幾種。0 代表不減點，只改變處境。失血、掉裝備、發脾氣、罵人、回氣不在這裡改。
-      </p>
       <div className="space-y-3">
         {KEYS.map((key) => {
           const row = tune[key];

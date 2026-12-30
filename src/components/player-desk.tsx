@@ -4,8 +4,9 @@ import { toast } from "sonner";
 import { GmailQr } from "@/components/gmail-qr";
 import { ADMIN_PIN } from "@/lib/admin-gate";
 import { listWardrobeFn } from "@/lib/sheet/wardrobe";
-import { folderKey, grantTokensFn, listAccountCastFn, listOwnersFn, listPlayersFn, matchAccountSheetsFn, sendMailFn, setCatMissionFn, setOwnerFn, deleteAccountFn, updateAccountPhoneFn, showBirthday } from "@/lib/sheet/account";
+import { folderKey, grantTokensFn, listAccountCastFn, listOwnersFn, listPlayersFn, matchAccountSheetsFn, sendMailFn, setCatMissionFn, setOwnerFn, deleteAccountFn, seedOldPlayerAccountsFn, updateAccountPhoneFn, showBirthday } from "@/lib/sheet/account";
 import { listMissionsFn, setMissionDoneFn } from "@/lib/sheet/missions";
+import { generateCreationCodesFn, listAdminAccountsFn, listCreationCodesFn, resetAccountPasswordFn, setAccountDisabledFn } from "@/lib/sheet/admin-desks";
 import {
   grantUpgradeFn,
   listUpgradeBoardFn,
@@ -85,14 +86,14 @@ export function PlayerDesk() {
 
   return (
     <FoldSection title="升級" className="mt-6">
-      <FoldSection title="升級行動" compact defaultOpen={false}>
+      <FoldSection title="升級行動" compact >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted">勾選一個或多個角色，確定後各解鎖一次升級行動。一次有 1 個主要和 3 個次要。</p>
+        <span className="flex-1" />
         <button
           type="button"
           disabled={picked.length === 0 || grant.isPending}
           onClick={() => grant.mutate()}
-          className="h-11 shrink-0 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-50"
+          className="h-11 lg:h-9 shrink-0 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-50"
         >
           確定
         </button>
@@ -101,10 +102,10 @@ export function PlayerDesk() {
         value={q}
         onChange={(event) => setQ(event.target.value)}
         placeholder="搜尋名字、編號或身份證"
-        className="h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm"
+        className="h-10 lg:h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm"
       />
       {board.isLoading ? <p className="text-sm text-muted">讀取玩家…</p> : null}
-      <ul className="space-y-2">
+      <ul className="grid items-start gap-2 xl:grid-cols-2">
         {rows.map((row) => {
           const open = openId === row.tabId;
           return (
@@ -117,11 +118,14 @@ export function PlayerDesk() {
                   aria-label={`選擇 ${row.name}`}
                   className="size-4"
                 />
-                <button type="button" onClick={() => setOpenId(open ? "" : row.tabId)} className="min-w-0 flex-1 text-left">
+                <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : row.tabId)} className="flex min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left transition-colors hover:bg-elevated">
+                  <span className="min-w-0 flex-1">
                   <span className="block truncate font-serif text-lg leading-tight">{row.name || row.tabId}</span>
                   <span className="text-xs text-muted">
                     {row.tabId} · {row.citizenId} · 升級行動 {row.charges} · 現在等級 {row.level}
                   </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-subtle underline underline-offset-2">{open ? "收起 ⌃" : "展開 ⌄"}</span>
                 </button>
               </div>
               {open ? (
@@ -129,7 +133,7 @@ export function PlayerDesk() {
                   <div>
                     <p className="kicker">存檔</p>
                     <ul className="mt-2 space-y-1">
-                      {row.saves.length === 0 ? <li className="text-xs text-muted">還沒有存檔。解鎖升級行動時會記下 0 級。</li> : null}
+                      {row.saves.length === 0 ? <li className="text-xs text-muted">還沒有存檔。</li> : null}
                       {row.saves.map((save) => (
                         <li key={save.level} className="flex items-center justify-between gap-2 text-sm">
                           <span>
@@ -202,12 +206,51 @@ export function AccountDesk() {
   const [mailTo, setMailTo] = useState("*");
   const [mailTitle, setMailTitle] = useState("");
   const [mailBody, setMailBody] = useState("");
+  const adminAccounts = useQuery({
+    queryKey: ["admin-accounts"],
+    queryFn: () => listAdminAccountsFn({ data: { clerkPin: ADMIN_PIN } }),
+  });
+  const creationCodes = useQuery({
+    queryKey: ["creation-codes"],
+    queryFn: () => listCreationCodesFn({ data: { clerkPin: ADMIN_PIN } }),
+  });
+  const genCodes = useMutation({
+    mutationFn: () => generateCreationCodesFn({ data: { clerkPin: ADMIN_PIN } }),
+    onSuccess: (rows) => {
+      queryClient.setQueryData(["creation-codes"], rows);
+      toast.success("已生成 6 組開卡密碼，舊未用密碼已作廢");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "生成不到"),
+  });
+  const [resetFor, setResetFor] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   function refreshAccounts() {
     void queryClient.invalidateQueries({ queryKey: ["players"] });
     void queryClient.invalidateQueries({ queryKey: ["owners"] });
     void queryClient.invalidateQueries({ queryKey: ["account"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-accounts"] });
   }
+  const resetPassword = useMutation({
+    mutationFn: (handle: string) =>
+      resetAccountPasswordFn({ data: { clerkPin: ADMIN_PIN, handle, password: newPassword } }),
+    onSuccess: () => {
+      setResetFor("");
+      setNewPassword("");
+      refreshAccounts();
+      toast.success("密碼已重設，舊登入已踢走");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "重設不到"),
+  });
+  const toggleDisabled = useMutation({
+    mutationFn: (input: { handle: string; disabled: boolean }) =>
+      setAccountDisabledFn({ data: { clerkPin: ADMIN_PIN, ...input } }),
+    onSuccess: (result) => {
+      refreshAccounts();
+      toast.success(result.disabled ? "帳號已停用" : "帳號已啟用");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "改不到"),
+  });
 
   const grant = useMutation({
     mutationFn: (input: { handle: string; amount: number }) => grantTokensFn({ data: input }),
@@ -220,7 +263,7 @@ export function AccountDesk() {
   const cat = useMutation({
     mutationFn: (input: { handle: string; done: boolean; unlocked: boolean; goodwill: number }) => setCatMissionFn({ data: input }),
     onSuccess: () => refreshAccounts(),
-    onError: () => toast.error("任務狀態沒寫入"),
+    onError: () => toast.error("模組狀態沒寫入"),
   });
   const done = useMutation({
     mutationFn: (input: { missionId: string; tabId: string; done: boolean }) => setMissionDoneFn({ data: input }),
@@ -264,6 +307,14 @@ export function AccountDesk() {
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "沒有刪除"),
   });
+  const seed = useMutation({
+    mutationFn: () => seedOldPlayerAccountsFn({ data: { clerkPin: ADMIN_PIN } }),
+    onSuccess: (result) => {
+      refreshAccounts();
+      toast.success(`開了 ${result.created.length} 個舊玩家帳號${result.existing.length ? `，${result.existing.length} 個已有帳號沒有動` : ""}${result.skipped.length ? `，跳過 ${result.skipped.join("、")}` : ""}`);
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "開不到帳號"),
+  });
   const mail = useMutation({
     mutationFn: () => sendMailFn({ data: { clerkPin: ADMIN_PIN, handle: mailTo, title: mailTitle.trim(), body: mailBody.trim() } }),
     onSuccess: (result) => {
@@ -285,9 +336,94 @@ export function AccountDesk() {
     <div className="mt-6 space-y-4">
       <GmailQr />
       <section className="rounded-[var(--radius-sm)] border border-border p-3">
+        <h3 className="font-serif text-lg">舊玩家帳號</h3>
+        <button type="button" disabled={seed.isPending} onClick={() => seed.mutate()} className="mt-3 h-11 lg:h-9 rounded-[var(--radius-sm)] bg-fg px-4 text-sm text-bg disabled:opacity-40">
+          {seed.isPending ? "開帳號中" : "開舊玩家帳號"}
+        </button>
+      </section>
+      <section className="rounded-[var(--radius-sm)] border border-border p-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="font-serif text-lg">開卡密碼</h3>
+          <button type="button" disabled={genCodes.isPending} onClick={() => { if (window.confirm("生成新 6 組？未用舊密碼會作廢。")) genCodes.mutate(); }} className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-fg px-4 text-sm text-bg disabled:opacity-40">
+            {genCodes.isPending ? "生成中…" : "自動生成 6 組"}
+          </button>
+        </div>
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {(creationCodes.data ?? []).map((row) => (
+            <li key={row.code} className="rounded-[var(--radius-sm)] border border-border p-2 text-center">
+              <button type="button" title="複製" onClick={() => { void navigator.clipboard?.writeText(row.code).then(() => toast.success("已複製")).catch(() => toast.error("複製不到")); }} className={row.usedAt ? "font-mono text-base line-through opacity-40" : "font-mono text-base"}>
+                {row.code}
+              </button>
+              <div className="text-xs text-muted">{row.usedAt ? "已用" : "未用"}</div>
+            </li>
+          ))}
+        </ul>
+        {creationCodes.isLoading ? <p className="mt-2 text-sm text-muted">讀取中…</p> : null}
+        {creationCodes.isError ? <p className="mt-2 text-sm text-hp">開卡密碼載入失敗，唔好重新生成住。</p> : null}
+        {!creationCodes.isLoading && !creationCodes.isError && !(creationCodes.data ?? []).length ? <p className="mt-2 text-sm text-muted">未有開卡密碼</p> : null}
+      </section>
+      <section className="rounded-[var(--radius-sm)] border border-border p-3">
+        <h3 className="font-serif text-lg">帳號管理</h3>
+        {adminAccounts.isLoading ? <p className="mt-2 text-sm text-muted">讀取帳號…</p> : null}
+        {adminAccounts.isError ? <p className="mt-2 text-sm text-hp">帳號載入失敗。</p> : null}
+        <ul className="mt-2 grid gap-1.5 lg:grid-cols-3 2xl:grid-cols-4">
+          {(adminAccounts.data ?? []).map((account) => (
+            <li key={account.handle} className="rounded-[var(--radius-sm)] border border-border p-3">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <span className="font-serif text-base">{account.display}</span>
+                <span className="text-xs text-muted">{account.handle}</span>
+                {account.disabled ? <span className="text-xs text-hp">已停用</span> : null}
+                <span className="text-xs text-muted">
+                  上次登入 {account.lastLogin ? new Date(account.lastLogin).toLocaleString("zh-HK", { hour12: false }) : "未登入過"}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetFor(resetFor === account.handle ? "" : account.handle);
+                    setNewPassword("");
+                  }}
+                  className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-bg px-3 text-sm"
+                >
+                  重設密碼
+                </button>
+                <button
+                  type="button"
+                  disabled={toggleDisabled.isPending}
+                  onClick={() => toggleDisabled.mutate({ handle: account.handle, disabled: !account.disabled })}
+                  className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-bg px-3 text-sm disabled:opacity-40"
+                >
+                  {account.disabled ? "啟用帳號" : "停用帳號"}
+                </button>
+              </div>
+              {resetFor === account.handle ? (
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(event) => setNewPassword(event.target.value)}
+                    placeholder="新密碼"
+                    autoComplete="new-password"
+                    className="h-11 lg:h-9 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm"
+                  />
+                  <button
+                    type="button"
+                    disabled={resetPassword.isPending || newPassword.length < 8}
+                    onClick={() => resetPassword.mutate(account.handle)}
+                    className="h-11 lg:h-9 shrink-0 rounded-[var(--radius-sm)] bg-fg px-4 text-sm text-bg disabled:opacity-40"
+                  >
+                    {resetPassword.isPending ? "重設中…" : "確定重設"}
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="rounded-[var(--radius-sm)] border border-border p-3">
         <h3 className="font-serif text-lg">發信息</h3>
-        <p className="mt-1 text-sm text-muted">會出現在那個玩家帳號的信息箱。</p>
-        <select value={mailTo} onChange={(event) => setMailTo(event.target.value)} className="mt-3 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
+        <select value={mailTo} onChange={(event) => setMailTo(event.target.value)} className="mt-3 h-10 lg:h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
           <option value="*">所有玩家</option>
           {(players.data ?? []).map((player) => (
             <option key={player.handle} value={player.handle}>
@@ -295,14 +431,13 @@ export function AccountDesk() {
             </option>
           ))}
         </select>
-        <input value={mailTitle} onChange={(event) => setMailTitle(event.target.value)} placeholder="標題" className="mt-2 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
+        <input value={mailTitle} onChange={(event) => setMailTitle(event.target.value)} placeholder="標題" className="mt-2 h-10 lg:h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
         <textarea value={mailBody} onChange={(event) => setMailBody(event.target.value)} placeholder="內容" rows={3} className="mt-2 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-2 text-sm" />
-        <button type="button" disabled={mail.isPending || !mailTitle.trim() || !mailBody.trim()} onClick={() => mail.mutate()} className="mt-2 h-10 rounded-[var(--radius-sm)] bg-fg px-4 text-sm text-bg disabled:opacity-40">
+        <button type="button" disabled={mail.isPending || !mailTitle.trim() || !mailBody.trim()} onClick={() => mail.mutate()} className="mt-2 h-10 lg:h-9 rounded-[var(--radius-sm)] bg-fg px-4 text-sm text-bg disabled:opacity-40">
           {mail.isPending ? "送出中" : "送出"}
         </button>
       </section>
-      <p className="text-xs leading-relaxed text-muted">對上角色、改電話、發 Token、刪帳號。刪帳號只拿掉登入，角色卡留在角色庫。</p>
-      <input value={find} onChange={(event) => setFind(event.target.value)} placeholder="搜尋編號、電郵或電話" className="h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
+      <input value={find} onChange={(event) => setFind(event.target.value)} placeholder="搜尋編號、電郵或電話" className="h-10 lg:h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
       {players.isLoading ? <p className="text-sm text-muted">讀取帳號…</p> : null}
       {rows.map((player) => {
         const linked = sheets.filter((row) => {
@@ -326,21 +461,25 @@ export function AccountDesk() {
                 setAttach("");
                 setConfirm("");
               }}
-              className="w-full text-left"
+              className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left transition-colors hover:bg-elevated"
+              aria-expanded={open === player.handle}
             >
+              <span className="min-w-0 flex-1">
               <span className="block font-serif text-lg">{player.display}</span>
               <span className="text-xs text-muted">
                 {player.email} · 電話 {player.whatsapp || "未填"}
                 {player.birthday ? ` · 生日 ${showBirthday(player.birthday)}` : ""} · Token {player.tokens} · 角色 {linked.length}
               </span>
+              </span>
+              <span className="shrink-0 text-xs text-subtle underline underline-offset-2">{open === player.handle ? "收起 ⌃" : "展開 ⌄"}</span>
             </button>
             {open === player.handle ? (
               <div className="mt-3 space-y-3">
                 {player.resetCode ? <p className="text-sm">安全碼 {player.resetCode}</p> : null}
                 <p className="text-xs text-muted">{player.recovery === "phone" ? "找回：電話（安全性較低）" : player.recovery === "question" ? "找回：安全問題" : "找回：只限 GM 安全碼"}</p>
                 <div className="flex gap-2">
-                  <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="電話，不用區號" inputMode="tel" className="h-10 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
-                  <button type="button" onClick={() => savePhone.mutate({ handle: player.handle, whatsapp: phone })} className="h-10 shrink-0 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
+                  <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="電話，不用區號" inputMode="tel" className="h-10 lg:h-9 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
+                  <button type="button" onClick={() => savePhone.mutate({ handle: player.handle, whatsapp: phone })} className="h-10 lg:h-9 shrink-0 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
                     改電話
                   </button>
                 </div>
@@ -361,7 +500,7 @@ export function AccountDesk() {
                   </ul>
                 </div>
                 <div className="flex gap-2">
-                  <select value={attach} onChange={(event) => setAttach(event.target.value)} className="h-10 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
+                  <select value={attach} onChange={(event) => setAttach(event.target.value)} className="h-10 lg:h-9 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
                     <option value="">選一個角色對上</option>
                     {free.map((row) => (
                       <option key={row.tabId} value={row.tabId}>
@@ -369,11 +508,11 @@ export function AccountDesk() {
                       </option>
                     ))}
                   </select>
-                  <button type="button" disabled={!attach} onClick={() => owner.mutate({ id: attach, handle: player.handle })} className="h-10 shrink-0 rounded-[var(--radius-sm)] bg-bg px-3 text-sm disabled:opacity-40">
+                  <button type="button" disabled={!attach} onClick={() => owner.mutate({ id: attach, handle: player.handle })} className="h-10 lg:h-9 shrink-0 rounded-[var(--radius-sm)] bg-bg px-3 text-sm disabled:opacity-40">
                     對上
                   </button>
                 </div>
-                <button type="button" onClick={() => match.mutate(player.handle)} className="h-10 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
+                <button type="button" onClick={() => match.mutate(player.handle)} className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
                   對上同編號
                 </button>
                 <div className="flex flex-wrap gap-2">
@@ -403,8 +542,8 @@ export function AccountDesk() {
                   <span className="tabular-nums text-muted">善意 {player.goodwill}/5</span>
                 </div>
                 <label className="block text-xs text-muted">
-                  改這個角色的任務完成度
-                  <select value={picked} onChange={(event) => setCharacterId(event.target.value)} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
+                  模組完成度
+                  <select value={picked} onChange={(event) => setCharacterId(event.target.value)} className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm">
                     {progress.length === 0 ? <option value="">還沒有角色</option> : null}
                     {progress.map((row) => (
                       <option key={row.tabId} value={row.tabId}>
@@ -435,18 +574,18 @@ export function AccountDesk() {
                 ) : null}
                 {confirm === player.handle ? (
                   <div className="rounded-[var(--radius-sm)] border border-border p-3">
-                    <p className="text-sm">刪掉 {player.display} 的登入、電話和角色歸屬。角色卡不會刪。</p>
+                    <p className="text-sm">刪掉 {player.display} 的登入？</p>
                     <div className="mt-2 flex gap-2">
-                      <button type="button" onClick={() => setConfirm("")} className="h-10 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
+                      <button type="button" onClick={() => setConfirm("")} className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-bg px-3 text-sm">
                         取消
                       </button>
-                      <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(player.handle)} className="h-10 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">
+                      <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(player.handle)} className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">
                         確定刪除
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <button type="button" onClick={() => setConfirm(player.handle)} className="h-10 rounded-[var(--radius-sm)] bg-bg px-3 text-sm text-hp">
+                  <button type="button" onClick={() => setConfirm(player.handle)} className="h-10 lg:h-9 rounded-[var(--radius-sm)] bg-bg px-3 text-sm text-hp">
                     刪除帳號
                   </button>
                 )}

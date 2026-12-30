@@ -48,7 +48,7 @@ function writeRoomSize(size: RoomSize) {
   }
 }
 
-export function PartyDesk() {
+export function PartyDesk({ onOpenDesk }: { onOpenDesk?: (desk: "missions") => void }) {
   const queryClient = useQueryClient();
   const [party, setParty] = useState<string[]>([]);
   const [size, setSize] = useState<RoomSize>(2);
@@ -136,11 +136,11 @@ export function PartyDesk() {
     onSuccess: (result) => {
       queryClient.setQueryData(["adventure"], result.ids);
       if (result.sheetWritten) {
-        toast.success("這次冒險已決定。玩家打開自己的角色卡即可看到隊友。");
+        toast.success("這次冒險已決定");
       } else if (readWebhook()) {
-        toast.error("本機已決定，但寫回 Sheet 失敗。請檢查設定裡的網址。");
+        toast.error("寫回 Sheet 失敗");
       } else {
-        toast.success("這次冒險已決定。要讓其他裝置看到，請到設定貼上 Apps Script 網址。");
+        toast.success("這次冒險已決定");
       }
     },
     onError: () => {
@@ -152,9 +152,9 @@ export function PartyDesk() {
     mutationFn: (id: string) => setPartyMissionFn({ data: { id } }),
     onSuccess: (row) => {
       queryClient.setQueryData(["party-mission"], row);
-      toast.success(row.id ? `現在任務：${row.label}` : "已取消顯示任務");
+      toast.success(row.id ? `當前模組：${row.label}` : "已取消當前模組");
     },
-    onError: () => toast.error("任務設定失敗"),
+    onError: () => toast.error("模組設定失敗"),
   });
   const dense = size === 4;
   const published = adventure.data ?? [];
@@ -169,9 +169,6 @@ export function PartyDesk() {
         <div className="min-w-0">
           <p className="kicker">PARTY</p>
           <h2 className="mt-1 font-serif text-2xl">組隊</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            勾選這次冒險的角色，決定後玩家角色卡就能看到隊友。
-          </p>
         </div>
         {selected.length > 0 ? (
           <div
@@ -199,7 +196,7 @@ export function PartyDesk() {
       </div>
 
       {selected.length > 0 ? (
-        <FoldSection title="這次隊伍" className="mt-5" defaultOpen={false}>
+        <FoldSection title="這次隊伍" className="mt-5" >
           <ul className={cn("grid grid-cols-2", dense ? "gap-2" : "gap-3")}>
             {selected.map((entry, i) => (
               <li key={entry.id} className="min-w-0">
@@ -216,16 +213,11 @@ export function PartyDesk() {
         </FoldSection>
       ) : null}
 
-      <FoldSection title="勾選名單" className={selected.length > 0 ? "mt-10" : "mt-6"} defaultOpen={false}>
-        {selected.length === 0 ? (
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            點選參加這次冒險的角色。
-          </p>
-        ) : null}
+      <FoldSection title="勾選名單" className={selected.length > 0 ? "mt-10" : "mt-6"} >
         {roster.isLoading ? (
           <p className="mt-3 text-sm text-muted">正在更新名冊…</p>
         ) : null}
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-2 grid gap-1.5 lg:grid-cols-2 xl:grid-cols-3">
           {entries.map((entry) => {
             const on = party.includes(entry.id);
             return (
@@ -240,7 +232,7 @@ export function PartyDesk() {
                   }
                   onClick={() => toggle(entry.id)}
                   className={cn(
-                    "panel flex min-h-14 w-full items-center gap-3 p-2.5 text-left",
+                    "panel flex min-h-11 w-full items-center gap-2 p-1.5 text-left",
                     on && "ring-1 ring-fg/30",
                   )}
                 >
@@ -283,10 +275,7 @@ export function PartyDesk() {
         </ul>
       </FoldSection>
 
-      <FoldSection title="現在任務" className="mt-8" defaultOpen={false}>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          選一個任務，合照左上角可以顯示「今日副本」。名單來自任務分頁。
-        </p>
+      <FoldSection title="當前模組" className="mt-8" >
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
@@ -317,7 +306,10 @@ export function PartyDesk() {
           ))}
         </div>
         {missions.data?.length === 0 ? (
-          <p className="mt-2 text-xs text-muted">還沒有任務。請先到任務分頁新增。</p>
+          <div className="mt-2">
+            <p className="text-xs text-muted">還沒有模組。</p>
+            {onOpenDesk ? <button type="button" onClick={() => onOpenDesk("missions")} className="mt-2 min-h-11 rounded-[var(--radius-sm)] bg-elevated px-4 text-sm transition-colors hover:bg-border/60">去模組櫃檯新增 ›</button> : null}
+          </div>
         ) : null}
       </FoldSection>
 
@@ -335,9 +327,6 @@ export function PartyDesk() {
                 ? "已決定這次冒險"
                 : "決定這次冒險"}
           </Button>
-          <p className="mt-2 text-center text-xs leading-relaxed text-muted">
-            決定後，玩家打開自己的角色卡即可看到隊友的生命、能量、壓力。
-          </p>
         </div>
       ) : null}
     </div>

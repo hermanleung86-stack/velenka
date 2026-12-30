@@ -114,18 +114,12 @@ export function StratumDesk() {
 
   return (
     <FoldSection title="身份" className="mt-6">
-      <div>
-        <p className="text-sm leading-relaxed text-muted">
-          字母取代以前的 V。貴族 a 是世代兩位加四位編號，精英 e 是研究成果三位加三位，軍隊 m 是烈士兩位加四位。平民 c、山民 b、官員 g、執法隊 j 是六位。貧民沒有字母，八位。保存後按出身重算，後面的編號留著。空白的對應詞是沒對上時的預設。
-        </p>
-      </div>
       <FoldSection title="階層技能" compact defaultOpen>
-        <p className="text-sm leading-relaxed text-muted">每個階層一組。背景是出身說明，正、半、負是那一層的技能。可以改字、加、刪，改完按保存。</p>
-        {rows.map((row) => {
+        {rows.map((row, rowIndex) => {
           const skills = skillsOf(row.id);
           return (
-            <FoldSection key={row.id} title={row.label || "未命名階層"} compact defaultOpen={false}>
-              {skills.map((skill, index) => (
+            <FoldSection key={row.id} title={row.label || "未命名階層"} compact defaultOpen={rowIndex === 0}>
+              <div className="grid items-start gap-2 xl:grid-cols-2">{skills.map((skill, index) => (
                 <div key={`${row.id}-${index}`} className="rounded-[var(--radius-sm)] border border-border p-2">
                   <div className="grid grid-cols-[4.5rem_1fr] gap-2">
                     <select
@@ -147,7 +141,7 @@ export function StratumDesk() {
                   </div>
                   <textarea
                     value={skill.desc}
-                    rows={2}
+                    rows={1}
                     onChange={(event) => patchSkill(row.id, index, { desc: event.target.value })}
                     className="mt-2 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 py-1.5 text-sm"
                   />
@@ -155,7 +149,7 @@ export function StratumDesk() {
                     刪除
                   </button>
                 </div>
-              ))}
+              ))}</div>
               <button
                 type="button"
                 disabled={skills.length >= 12}
@@ -177,9 +171,9 @@ export function StratumDesk() {
         </button>
       </FoldSection>
       <FoldSection title="階層表" compact defaultOpen={false}>
-      <div className="space-y-3">
+      <div className="grid items-start gap-2 xl:grid-cols-2">
         {rows.map((row, index) => (
-          <div key={`${row.id}-${index}`} className="space-y-2 rounded-[var(--radius-sm)] border border-border p-3">
+          <div key={`${row.id}-${index}`} className="space-y-1.5 rounded-[var(--radius-sm)] border border-border p-2">
             <div className="grid grid-cols-2 gap-2">
               <label className="block text-xs text-muted">
                 階層
@@ -213,7 +207,7 @@ export function StratumDesk() {
               對應詞
               <input
                 value={row.match}
-                placeholder="出身裡出現的字，空白是預設"
+                placeholder="出身"
                 onChange={(event) => patch(index, "match", event.target.value)}
                 className={`${field} mt-1`}
               />
@@ -251,10 +245,7 @@ export function StratumDesk() {
       </FoldSection>
       <FoldSection title="個別公民號碼" compact defaultOpen={false}>
       <div>
-        <p className="text-sm text-muted">
-          可以改世代、研究成果或烈士，也可以整段改寫。角色歸屬在下面選一個已註冊的帳號；留空就用檔名前面那段，例如 amy-01 歸 amy。
-        </p>
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-2 grid items-start gap-2 xl:grid-cols-2">
           {(citizens.data ?? []).map((row) => {
             const strata = rules.data?.strata ?? [];
             const stratum = stratumFor(row.origin, strata);

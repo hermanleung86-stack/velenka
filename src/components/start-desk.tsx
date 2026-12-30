@@ -5,7 +5,7 @@ import { FoldSection } from "@/components/fold-section";
 import { Button } from "@/components/ui/button";
 import { loadAdventureFn, prepPartyFn } from "@/lib/sheet/server";
 
-export function StartDesk() {
+export function StartDesk({ onOpenDesk }: { onOpenDesk?: (desk: "party") => void }) {
   const queryClient = useQueryClient();
   const adventure = useQuery({
     queryKey: ["adventure"],
@@ -32,9 +32,13 @@ export function StartDesk() {
     <FoldSection title="開始遊戲" className="mt-8">
       <p className="kicker">這次隊伍</p>
       <p className="max-w-xl text-sm leading-relaxed text-muted">
-        只改組隊分頁決定的角色，寫進這一場的資料，不會寫回 Google Sheet。
-        {count > 0 ? ` 現在 ${count} 人。` : " 還沒有組隊。"}
+        {count > 0 ? `現在 ${count} 人。` : "還沒有組隊。"}
       </p>
+      {count === 0 && onOpenDesk ? (
+        <button type="button" onClick={() => onOpenDesk("party")} className="mt-3 min-h-11 rounded-[var(--radius-sm)] bg-accent px-4 text-sm text-accent-fg transition-opacity hover:opacity-85">
+          去組隊勾選今晚上場嘅人 ›
+        </button>
+      ) : null}
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         <Button
           type="button"
@@ -43,7 +47,6 @@ export function StartDesk() {
           onClick={() => prep.mutate("hp")}
         >
           <span>生命回滿</span>
-          <span className="text-xs font-normal opacity-80">現在生命 = 最大生命</span>
         </Button>
         <Button
           type="button"
@@ -52,7 +55,6 @@ export function StartDesk() {
           onClick={() => prep.mutate("energy")}
         >
           <span>能量回滿</span>
-          <span className="text-xs font-normal opacity-80">現在能量 = 最大能量</span>
         </Button>
         <Button
           type="button"
@@ -62,9 +64,6 @@ export function StartDesk() {
           onClick={() => prep.mutate("stress")}
         >
           <span>壓力上限加成</span>
-          <span className="text-xs font-normal opacity-80">
-            臨時 +（精神屬性 − 2）× 2。爆表時先扣掉臨時，再 −1。
-          </span>
         </Button>
       </div>
       {lines.length > 0 ? (

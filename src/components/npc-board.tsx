@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { FoldSection } from "@/components/fold-section";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import { cutoutFlatScreen, cutoutFromSrc, fitBodyHeight, shrinkDataUrl, type Job
 import { generateNpcFigureFn } from "@/lib/sheet/figure-gen";
 import { deleteNpcGiftFn, listNpcGiftsFn, saveNpcGiftFn, type NpcGift } from "@/lib/sheet/progress";
 import { cn } from "@/lib/utils";
+import { NPC_DEFAULT_PORTRAITS } from "@/lib/npc-portraits";
 
 const EMPTY: Npc = {
   id: "",
@@ -55,9 +56,11 @@ function NpcFace({
   npc,
   className,
 }: {
-  npc: Pick<Npc, "id" | "name" | "portraitAt">;
+  npc: Pick<Npc, "id" | "name" | "nameEn" | "portraitAt">;
   className?: string;
 }) {
+  const fallback = NPC_DEFAULT_PORTRAITS[npc.id];
+  if (!npc.portraitAt && fallback) return <img src={fallback} alt="" className={cn("object-cover object-top", className)} />;
   if (!npc.portraitAt) {
     return (
       <div
@@ -66,7 +69,7 @@ function NpcFace({
           className,
         )}
       >
-        {npc.name.trim().slice(0, 1) || "?"}
+        {(npc.nameEn.trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()) || npc.name.trim().slice(0, 1) || "?"}
       </div>
     );
   }
@@ -77,6 +80,12 @@ function NpcFace({
       className={cn("object-contain object-bottom", className)}
     />
   );
+}
+
+function npcDesc(npc: Npc): string {
+  const look = (npc.look || "").split(/[。\n]/).map(x=>x.trim()).filter(Boolean)[0] || "";
+  const base = look || npc.strengths || npc.quote || "";
+  return base.length > 76 ? base.slice(0, 76) + "…" : base;
 }
 
 function Line({
@@ -94,7 +103,7 @@ function Line({
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1 h-11 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+        className="mt-1 h-11 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
       />
     </label>
   );
@@ -235,15 +244,34 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
         <ArrowLeft className="size-4" />
         返回 NPC
       </button>
-      <div className="mt-4 overflow-hidden rounded-[var(--radius-xl)] bg-elevated">
-        <NpcFace npc={draft} className="aspect-[3/4] w-full bg-bg object-contain object-bottom" />
+      <div className="mt-2 grid gap-3 sm:grid-cols-[150px_1fr]">
+        <div className="overflow-hidden rounded-[var(--radius-sm)] bg-elevated">
+          <NpcFace npc={draft} className="aspect-[3/4] max-h-[220px] w-full bg-bg object-contain object-bottom" />
+        </div>
+        <div className="min-w-0">
+          <p className="kicker">{draft.code || draft.group} · 個人資料</p>
+          <h2 className="mt-0.5 font-serif text-3xl leading-none tracking-tight">{draft.name || "未命名"}{draft.nameEn ? <span className="ml-2 text-base text-muted">{draft.nameEn}</span> : null}</h2>
+          {(draft.look?.trim() || draft.strengths?.trim()) && npcDesc(draft) ? <p className="mt-1.5 text-sm leading-snug text-muted">{npcDesc(draft)}</p> : null}
+          {draft.quote?.trim() ? <p className="mt-1.5 border-l-2 border-border pl-2 text-sm italic">「{draft.quote}」<span className="ml-2 text-[11px] not-italic text-muted">引言 · 關係 {needOf("quote",1)}</span></p> : null}
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] lg:grid-cols-3">
+            {([["分類",draft.group],["職業",draft.occupation],["術系",draft.element ? draft.element + (draft.hideElement ? "（玩家隱藏）" : "") : ""],["年齡",draft.age],["編號",draft.code],[`強項 · 關係 ${needOf("strengths",2)}`,draft.strengths]] as const).map(([k,v])=>(
+              <div key={k} className="flex gap-2"><dt className="shrink-0 text-muted">{k}</dt><dd className="min-w-0">{v || "—"}</dd></div>
+            ))}
+          </dl>
+        </div>
       </div>
-      <div className="mt-3">
-        <p className="kicker">{draft.code || draft.group}</p>
-        <h2 className="mt-1 font-serif text-4xl leading-none tracking-tight">{draft.name || "未命名"}</h2>
-        <p className="mt-2 text-sm text-muted">
-          {[draft.occupation, draft.element, draft.age].filter(Boolean).join(" · ") || draft.group}
-        </p>
+      <div className="mt-3 grid gap-2 lg:grid-cols-2">
+        {([["look","外表",1,draft.look],["desire","欲望",2,draft.desire],["lines","對白",2,draft.lines],["beat","現況",3,draft.beat],["ability","能力",3,draft.ability],["play","互動",4,draft.play],["trauma","創傷",4,draft.trauma]] as const).map(([key,label,lv,v])=>[`${labelOf(key,label)} · 關係 ${needOf(key,lv)}`,v] as const)}.filter(([,v])=>v?.trim()).map(([k,v])=>(
+          <div key={k} className="rounded-[var(--radius-xs)] border border-border px-2.5 py-1.5">
+            <p className="kicker">{k}</p><p className="mt-0.5 line-clamp-3 whitespace-pre-line text-[13px] leading-snug">{v}</p>
+          </div>
+        ))}
+        {draft.secret?.trim() ? (
+          <div className="rounded-[var(--radius-xs)] border border-hp/50 px-2.5 py-1.5">
+            <p className="kicker text-hp">秘密 · GM ONLY · 玩家不可見</p>
+            <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-[13px] leading-snug">{draft.secret}</p>
+          </div>
+        ) : null}
       </div>
       <div className="-mx-5 mt-4 overflow-x-auto px-5">
         <div className="flex min-w-max gap-1">
@@ -257,7 +285,7 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
                 tab === item.id ? "border-fg bg-elevated text-fg" : "border-border text-muted",
               )}
             >
-              {pageLabel(item.id, item.label)}
+              {pageLabel(item.id, item.label)}{item.gmOnly ? " · GM" : ""}
             </button>
           ))}
         </div>
@@ -291,7 +319,7 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
               }}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid max-w-2xl grid-cols-2 gap-2">
             {(
               [
                 ["body", "全身"],
@@ -301,7 +329,7 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
               const at = figures.data?.find((row) => row.id === npc.id && row.kind === kind)?.at ?? 0;
               return (
                 <div key={kind} className="space-y-2">
-                  <div className="flex aspect-[3/4] items-end justify-center overflow-hidden rounded-[var(--radius-sm)] bg-bg">
+                  <div className="flex aspect-[3/4] max-h-[42dvh] items-end justify-center overflow-hidden rounded-[var(--radius-sm)] bg-bg">
                     {at ? (
                       <img
                         src={`/api/npc-portrait/${encodeURIComponent(npc.id)}?kind=${kind}&v=${at}`}
@@ -351,7 +379,7 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid max-w-2xl grid-cols-2 gap-2">
             <Line label="名字 · 關係 0" value={draft.name} onChange={(name) => patch({ name })} />
             <Line label="英文名" value={draft.nameEn} onChange={(nameEn) => patch({ nameEn })} />
             <Line label="術系" value={draft.element} onChange={(element) => patch({ element })} />
@@ -360,7 +388,7 @@ function NpcPage({ npc, onBack }: { npc: Npc; onBack: () => void }) {
                 type="button"
                 onClick={() => patch({ hideElement: !draft.hideElement })}
                 className={cn(
-                  "h-11 w-full rounded-[var(--radius-xs)] border px-2 text-xs",
+                  "h-11 lg:h-9 w-full rounded-[var(--radius-xs)] border px-2 text-xs",
                   draft.hideElement ? "border-fg bg-elevated text-fg" : "border-border text-muted",
                 )}
               >
@@ -440,7 +468,6 @@ function GiftBox({ npcId }: { npcId: string }) {
   return (
     <div className="mt-4 rounded-[var(--radius-sm)] border border-border p-3">
       <p className="kicker">升級禮物</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted">關係夠了，每次升級行動結束後，這個 NPC 最多送 1 個。介紹會幫玩家和新 NPC 建立認識。</p>
       <ul className="mt-2 space-y-1">
         {mine.map((gift) => (
           <li key={gift.id} className="flex items-center justify-between gap-2 text-sm">
@@ -462,7 +489,7 @@ function GiftBox({ npcId }: { npcId: string }) {
             max={8}
             value={draft.minLevel}
             onChange={(event) => setDraft((row) => ({ ...row, minLevel: Number(event.target.value) }))}
-            className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+            className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
           />
         </label>
         <label className="text-xs text-muted">
@@ -473,7 +500,7 @@ function GiftBox({ npcId }: { npcId: string }) {
             max={100}
             value={draft.chance}
             onChange={(event) => setDraft((row) => ({ ...row, chance: Number(event.target.value) }))}
-            className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+            className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
           />
         </label>
         <label className="col-span-2 text-xs text-muted">
@@ -481,7 +508,7 @@ function GiftBox({ npcId }: { npcId: string }) {
           <select
             value={draft.kind}
             onChange={(event) => setDraft((row) => ({ ...row, kind: event.target.value as NpcGift["kind"] }))}
-            className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+            className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
           >
             <option value="item">物品</option>
             <option value="cash">現金</option>
@@ -494,7 +521,7 @@ function GiftBox({ npcId }: { npcId: string }) {
             <select
               value={draft.payload}
               onChange={(event) => setDraft((row) => ({ ...row, payload: event.target.value }))}
-              className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+              className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
             >
               <option value="">選擇</option>
               {(npcs.data ?? [])
@@ -512,7 +539,7 @@ function GiftBox({ npcId }: { npcId: string }) {
             <input
               value={draft.payload}
               onChange={(event) => setDraft((row) => ({ ...row, payload: event.target.value }))}
-              className="mt-1 h-10 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
+              className="mt-1 h-10 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm text-fg"
             />
           </label>
         )}
@@ -521,7 +548,7 @@ function GiftBox({ npcId }: { npcId: string }) {
         type="button"
         disabled={save.isPending || !draft.payload.trim()}
         onClick={() => save.mutate()}
-        className="mt-3 h-10 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40"
+        className="mt-3 h-10 lg:h-9 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40"
       >
         {draft.id ? "更新禮物" : "加入禮物"}
       </button>
@@ -577,9 +604,6 @@ function UnlockRules() {
     <div className="panel mt-4 space-y-3 p-3">
       <div>
         <p className="kicker">整體解鎖</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          標題可以直接改。關係達到該等級就看得到。秘密永遠不給玩家。
-        </p>
       </div>
       {unlocks.isLoading ? <p className="text-sm text-muted">讀取中…</p> : null}
       {NPC_PAGES.map((page) => {
@@ -677,15 +701,15 @@ function RenameUpload({
       </button>
       <p className="kicker mt-4">為圖片改名字</p>
       <h2 className="mt-1 font-serif text-2xl">這張是誰</h2>
-      <div className="mt-4 overflow-hidden rounded-[var(--radius-xl)] bg-elevated">
-        <img src={dataUrl} alt="" className="mx-auto aspect-[3/4] w-full object-contain object-bottom" />
+      <div className="mt-3 max-w-sm overflow-hidden rounded-[var(--radius-xl)] bg-elevated">
+        <img src={dataUrl} alt="" className="mx-auto aspect-[3/4] max-h-[42dvh] w-full object-contain object-bottom" />
       </div>
       <label className="mt-4 block">
         <span className="kicker">名字</span>
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="mt-1 h-11 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
+          className="mt-1 h-11 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
         />
       </label>
       <label className="mt-3 block">
@@ -693,8 +717,8 @@ function RenameUpload({
         <input
           value={occupation}
           onChange={(event) => setOccupation(event.target.value)}
-          placeholder="例如 教師"
-          className="mt-1 h-11 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
+          placeholder="職業"
+          className="mt-1 h-11 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
         />
       </label>
       <Button type="button" className="mt-4 w-full" disabled={saving} onClick={() => void save()}>
@@ -706,7 +730,10 @@ function RenameUpload({
 
 export function NpcBoard() {
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<string>("老師");
+  const [filter, setFilter] = useState<string>("全部");
+  const [search, setSearch] = useState("");
+  const [element, setElement] = useState<string>("全部");
+  const [occupationFilter, setOccupationFilter] = useState<string>("全部");
   const [openId, setOpenId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -735,7 +762,23 @@ export function NpcBoard() {
     onError: () => toast.error("新增 NPC 失敗"),
   });
 
-  const rows = (npcs.data ?? []).filter((row) => filter === "全部" || row.group === filter);
+  const allNpcs = npcs.data ?? [];
+  const elements = [...new Set(allNpcs.map((row) => row.element.trim()).filter(Boolean))].sort();
+  const occupations = [...new Set(allNpcs.map((row) => row.occupation.trim()).filter(Boolean))].sort();
+  const q = search.trim().toLowerCase();
+  const rows = allNpcs.filter((row) => {
+    if (filter !== "全部" && row.group !== filter) return false;
+    if (element !== "全部" && row.element.trim() !== element) return false;
+    if (occupationFilter !== "全部" && row.occupation.trim() !== occupationFilter) return false;
+    if (
+      q &&
+      !`${row.name} ${row.nameEn} ${row.code} ${row.occupation} ${row.group} ${row.element}`
+        .toLowerCase()
+        .includes(q)
+    )
+      return false;
+    return true;
+  });
   const open = (npcs.data ?? []).find((row) => row.id === openId);
   if (upload) {
     return (
@@ -754,8 +797,19 @@ export function NpcBoard() {
   return (
     <FoldSection title="人物卡" className="mt-8">
       <p className="kicker">NPC</p>
-      <p className="text-sm text-muted">點名字進入頁面。解鎖等級對所有 NPC 一起生效。</p>
-      <UnlockRules />
+      <p className="text-sm text-muted">
+        {rows.length}／{allNpcs.length} 位
+      </p>
+      <details className="mt-2"><summary className="cursor-pointer text-xs text-muted">解鎖規則設定</summary><UnlockRules /></details>
+      <label className="relative mt-4 block">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+        <input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="搜尋 NPC 名字／英文名／編號／職業"
+          className="h-11 lg:h-9 w-full rounded-[var(--radius-xs)] border border-border bg-bg pr-3 pl-9 text-sm outline-none focus-visible:border-fg focus-visible:ring-2 focus-visible:ring-fg/30"
+        />
+      </label>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {["全部", ...NPC_GROUPS].map((item) => (
           <button
@@ -768,9 +822,45 @@ export function NpcBoard() {
             )}
           >
             {item}
+            {item === "全部"
+              ? ` ${allNpcs.length}`
+              : ` ${allNpcs.filter((row) => row.group === item).length}`}
           </button>
         ))}
       </div>
+      {elements.length > 1 ? (
+        <div className="mt-2 flex flex-wrap gap-1.5" aria-label="元素">
+          {["全部", ...elements].map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={element === item}
+              onClick={() => setElement(item)}
+              className={cn(
+                "h-9 rounded-full border px-3 text-xs",
+                element === item ? "border-fg bg-elevated text-fg" : "border-border text-muted",
+              )}
+            >
+              {item === "全部" ? "全部元素" : item}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {occupations.length > 1 ? (
+        <select
+          aria-label="職業"
+          value={occupationFilter}
+          onChange={(event) => setOccupationFilter(event.target.value)}
+          className="mt-2 h-10 lg:h-9 rounded-[var(--radius-xs)] border border-border bg-bg px-2 text-sm"
+        >
+          <option value="全部">全部職業</option>
+          {occupations.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      ) : null}
       <form
         className="mt-4 flex gap-2"
         onSubmit={(event) => {
@@ -782,7 +872,7 @@ export function NpcBoard() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="新 NPC 名字"
-          className="h-11 min-w-0 flex-1 rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
+          className="h-11 lg:h-9 min-w-0 flex-1 rounded-[var(--radius-xs)] border border-border bg-bg px-3 text-sm"
         />
         <Button type="submit" disabled={add.isPending || !name.trim()}>
           <Plus className="size-4" />
@@ -823,25 +913,36 @@ export function NpcBoard() {
       ) : npcs.isError ? (
         <p className="mt-4 text-sm text-hp">NPC 讀取失敗。</p>
       ) : rows.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">這個分類還沒有人。</p>
+        <div className="mt-4 rounded-[var(--radius-sm)] border border-dashed border-border p-4">
+          <p className="text-sm text-muted">冇符合嘅 NPC。</p>
+          <button
+            type="button"
+            className="mt-3 min-h-11 lg:min-h-9 lg:h-9 rounded-[var(--radius-sm)] bg-elevated px-4 text-sm transition-colors hover:bg-border/60"
+            onClick={() => { setSearch(""); setFilter("全部"); setElement("全部"); setOccupationFilter("全部"); }}
+          >
+            清走搜尋同篩選
+          </button>
+        </div>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-2 grid grid-cols-2 gap-1.5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {rows.map((npc) => (
             <li key={npc.id}>
               <button
                 type="button"
                 onClick={() => setOpenId(npc.id)}
-                className="panel flex w-full items-center gap-3 px-3 py-2 text-left"
+                className="panel flex h-full w-full items-start gap-2.5 px-2.5 py-2 text-left"
+                title={`打開 ${npc.name} 個人資料`}
               >
-                <NpcFace npc={npc} className="size-12 shrink-0 rounded-[var(--radius-xs)]" />
+                <NpcFace npc={npc} className="h-16 w-12 shrink-0 rounded-[var(--radius-xs)] bg-elevated object-contain object-bottom" />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline gap-2">
-                    <span className="truncate font-serif text-lg leading-tight">{npc.name}</span>
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="truncate font-serif text-[17px] leading-tight">{npc.name}</span>
                     {npc.code ? <span className="kicker shrink-0">{npc.code}</span> : null}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">
-                    {[npc.group, npc.occupation, npc.element].filter(Boolean).join(" · ")}
+                  <span className="block truncate text-[11px] text-muted">
+                    {[npc.hideElement && npc.element ? "術系玩家隱藏" : "", npc.nameEn, npc.occupation, npc.element].filter(Boolean).join(" · ")}
                   </span>
+                  {npcDesc(npc) ? <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-muted">{npcDesc(npc)}</span> : null}
                 </span>
               </button>
             </li>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { NPC_PAGES, listNpcBondsFn, listNpcCardsFn, listNpcCopyFn, listNpcLevelsFn, listRelationOptionsFn, removeNpcBondFn, revealNpcFn, setNpcBondFn } from "@/lib/sheet/npcs";
 import type { NpcCard, NpcLevelLabel, NpcSectionKey } from "@/lib/sheet/npc-db";
 import { cn } from "@/lib/utils";
+import { NPC_DEFAULT_PORTRAITS } from "@/lib/npc-portraits";
 
 function Face({
   card,
@@ -15,6 +16,8 @@ function Face({
   card: Pick<NpcCard, "id" | "name" | "portraitAt">;
   className?: string;
 }) {
+  const fallback = NPC_DEFAULT_PORTRAITS[card.id];
+  if (!card.portraitAt && fallback) return <img src={fallback} alt="" className={cn("object-cover object-top", className)} />;
   if (!card.portraitAt) {
     return (
       <div className={cn("flex items-center justify-center bg-elevated font-serif text-lg text-muted", className)}>

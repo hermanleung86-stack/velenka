@@ -30,16 +30,15 @@ export function GraveDesk({ cards }: { cards: HubCard[] }) {
   });
 
   return (
-    <div className="mt-6 space-y-6">
+    <div className="mt-2 space-y-2">
       <div>
         <h2 className="font-serif text-2xl">墓園</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">送去墓園的角色會離開主頁名冊。資料還在，可以移回去。</p>
       </div>
       <section>
         <h3 className="font-serif text-lg">墓園名單</h3>
         {grave.isPending ? <p className="mt-2 text-sm text-muted">正在讀取…</p> : null}
-        {dead.length === 0 ? <p className="mt-2 text-sm text-muted">墓園是空的。</p> : null}
-        <ul className="mt-2 space-y-2">
+        {dead.length === 0 ? <p className="mt-2 rounded-[var(--radius-sm)] border border-dashed border-border p-4 text-sm text-muted">墓園是空的。</p> : null}
+        <ul className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
           {dead.map((card) => (
             <li key={card.tabId} className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border px-3 py-2">
               <span className="min-w-0 flex-1">
@@ -60,7 +59,7 @@ export function GraveDesk({ cards }: { cards: HubCard[] }) {
       </section>
       <section>
         <h3 className="font-serif text-lg">送去墓園</h3>
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
           {living.map((card) => (
             <li key={card.tabId} className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border px-3 py-2">
               <span className="min-w-0 flex-1">

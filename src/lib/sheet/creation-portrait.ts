@@ -17,6 +17,10 @@ const Facts = z.object({
   kind: z.string().max(20).optional(),
   school: z.string().max(20).optional(),
   profession: z.string().max(40).optional(),
+  skinTone: z.enum(["白皙", "自然", "麥色", "古銅", "深棕", "深色"]).optional(),
+  faceType: z.enum(["亞洲人", "外國人"]).optional(),
+  hairColor: z.enum(["黑色", "深啡", "淺啡", "金色", "紅色", "銀灰", "白色", "藍色", "綠色", "粉紅", "紫色"]).optional(),
+  eyeColor: z.enum(["黑色", "深啡", "淺啡", "灰色", "藍色", "綠色", "琥珀色", "紅色", "紫色", "金色"]).optional(),
 });
 
 export const creationGenStatusFn = createServerFn({ method: "GET" })

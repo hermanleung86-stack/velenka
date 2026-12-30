@@ -149,9 +149,6 @@ export function IntelBoard() {
 
   return (
     <FoldSection title="戰場資料" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        新增敵人與任務資料，收合方便一覽。按「分享給隊伍」後，玩家角色卡的「資料」分頁才會看到。
-      </p>
 
       <div className="mt-5 flex items-center justify-between gap-2">
         <p className="kicker">敵人</p>

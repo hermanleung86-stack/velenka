@@ -210,7 +210,7 @@ export function FlowClip({ beat }: { beat: Pick<FlowBeat, "id" | "clips"> }) {
         ) : null}
       </div>
       {clips.length === 0 ? (
-        <p className="text-[10px] leading-snug text-subtle">可上傳多個聲音，再用上下箭頭排順序</p>
+        <p className="text-[10px] leading-snug text-subtle">未有聲音</p>
       ) : (
         <ol className="space-y-1.5">
           {clips.map((clip, index) => {
@@ -221,16 +221,16 @@ export function FlowClip({ beat }: { beat: Pick<FlowBeat, "id" | "clips"> }) {
                 <div className="flex items-center gap-0.5">
                   <span className="w-3 shrink-0 text-[10px] tabular-nums text-subtle">{index + 1}</span>
                   <p className="min-w-0 flex-1 truncate text-[10px] text-muted">{clip.name || "聲音檔"}</p>
-                  <button type="button" aria-label="上移" disabled={index === 0} onClick={() => move(index, -1)} className="flex size-5 items-center justify-center text-muted hover:text-fg disabled:opacity-30">
+                  <button type="button" aria-label="上移" disabled={index === 0} onClick={() => move(index, -1)} className="flex size-8 items-center justify-center text-muted hover:text-fg disabled:opacity-30">
                     <ChevronUp className="size-3" />
                   </button>
-                  <button type="button" aria-label="下移" disabled={index === clips.length - 1} onClick={() => move(index, 1)} className="flex size-5 items-center justify-center text-muted hover:text-fg disabled:opacity-30">
+                  <button type="button" aria-label="下移" disabled={index === clips.length - 1} onClick={() => move(index, 1)} className="flex size-8 items-center justify-center text-muted hover:text-fg disabled:opacity-30">
                     <ChevronDown className="size-3" />
                   </button>
-                  <button type="button" aria-label="播放" disabled={busy} onClick={() => void play(clip)} className="flex size-5 items-center justify-center text-muted hover:text-fg">
+                  <button type="button" aria-label="播放" disabled={busy} onClick={() => void play(clip)} className="flex size-8 items-center justify-center text-muted hover:text-fg">
                     <Volume2 className="size-3" />
                   </button>
-                  <button type="button" aria-label="移除" onClick={() => remove(clip.id)} className="flex size-5 items-center justify-center text-subtle hover:text-hp">
+                  <button type="button" aria-label="移除" onClick={() => remove(clip.id)} className="flex size-8 items-center justify-center text-subtle hover:text-hp">
                     <Trash2 className="size-3" />
                   </button>
                 </div>

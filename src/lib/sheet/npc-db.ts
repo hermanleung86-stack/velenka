@@ -1,7 +1,7 @@
 import { getSql } from "../db.ts";
 import { NPC_SEED } from "./npc-seed.ts";
 
-export const NPC_GROUPS = ["老師", "學生", "執法隊", "媒體", "其他"] as const;
+export const NPC_GROUPS = ["老師", "靈探", "學生", "執法隊", "媒體", "其他"] as const;
 export type NpcGroup = (typeof NPC_GROUPS)[number];
 
 export const NPC_LEVEL_MIN = -8;
@@ -328,6 +328,37 @@ async function ensureNpcTable() {
         ],
       );
     }
+  }
+  // Later seed additions must also reach databases that already have NPCs,
+  // exactly once: the marker table stops a GM-deleted seed resurrecting and
+  // on-conflict-do-nothing preserves GM edits.
+  await sql.query(
+    `create table if not exists npc_seed_done (id text primary key)`,
+  );
+  for (const npc of NPC_SEED) {
+    if (!npc.id.startsWith("npc-lt-")) continue;
+    const done = await sql.query<{ id: string }>(
+      `select id from npc_seed_done where id = $1`,
+      [npc.id],
+    );
+    if (done.length > 0) continue;
+    const parts = splitDossier(npc.dossier);
+    await sql.query(
+      `insert into npcs (
+        id, grp, name, name_en, code, element, occupation, age, strengths, dossier, secret, quote, sort_n,
+        look_text, desire_text, trauma_text, ability_text, beat_text, play_text, lines_text
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
+        (select coalesce(max(sort_n), -1) + 1 from npcs),
+        $13,$14,$15,$16,$17,$18,$19)
+      on conflict (id) do nothing`,
+      [npc.id, npc.group, npc.name, npc.nameEn, npc.code, npc.element, npc.occupation, npc.age,
+       npc.strengths, npc.dossier, npc.secret, npc.quote,
+       parts.look, parts.desire, parts.trauma, parts.ability, parts.beat, parts.play, parts.lines],
+    );
+    await sql.query(
+      `insert into npc_seed_done (id) values ($1) on conflict (id) do nothing`,
+      [npc.id],
+    );
   }
   await sql.query(`update npcs set grp = '老師' where id in ('npc-51', 'npc-53')`);
   const stale = await sql.query<{ id: string; dossier: string }>(

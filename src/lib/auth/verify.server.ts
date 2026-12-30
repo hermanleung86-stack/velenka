@@ -67,6 +67,17 @@ export async function getSessionUser(
   }
   const session = await auth.api.getSession({ headers });
   if (!session?.user) return null;
+  try {
+    const { getSql } = await import("../db");
+    const sql = await getSql();
+    const rows = await sql.query<{ disabled: number | string | null }>(
+      `select coalesce(disabled, 0) as disabled from player_profile where user_id = $1 limit 1`,
+      [session.user.id],
+    );
+    if (rows[0] && Number(rows[0].disabled) === 1) return null;
+  } catch {
+    // player_profile 未建好時不擋登入
+  }
   return { id: session.user.id, email: session.user.email ?? null };
 }
 

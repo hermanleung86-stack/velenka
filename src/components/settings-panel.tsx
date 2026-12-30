@@ -24,20 +24,20 @@ import { writeHubDataToSheet, writeHubPortraitsToSheet } from "@/lib/sheet/hub-p
 
 const WEBHOOK_HINT: Record<string, string> = {
   UNREACHABLE:
-    "Google 打不開這個網頁應用程式。請再按「新增部署」，不要改舊的。部署完成後用新網址。",
+    "連不到腳本。",
   LOGIN:
-    "現在這個部署需要登入 Google，所以測試一定失敗。請再「新增部署」，存取對象選最下面的「任何人」，不要選「任何 Google 帳戶」。然後把新網址貼回來。",
+    "部署需要登入。",
   WRITE_FAILED:
-    "連到腳本了，但寫入被拒。請確認腳本是設定裡這份、已授權，且部署為網頁應用程式。",
+    "寫入被拒。",
   BAD_RESPONSE:
-    "網址有回應，但不是 Velenka 同步腳本。請把設定裡的腳本全部貼進 Apps Script 後新增部署。",
+    "不是同步腳本。",
   NETWORK:
-    "瀏覽器連不到腳本。請再按「新增部署」，存取對象選最下面的「任何人」，然後貼上新的 /exec 網址。",
-  MISSING: "還沒有網址。請把部署後出現的 /exec 網址貼進來。",
+    "連不到腳本。",
+  MISSING: "還沒有網址。",
   BAD_URL:
-    "這不是網頁應用程式網址。要像 https://script.google.com/macros/s/……/exec 這樣，以 /exec 結尾。",
+    "網址格式不對。",
   NOT_FOUND:
-    "腳本可能已打開，但還沒寫進 Sheet。請確認是從這份角色表開 Apps Script，存取對象是「任何人」，再用新網址測試。",
+    "還沒寫進 Sheet。",
 };
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
@@ -68,7 +68,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       queryClient.setQueryData(["hub"], next);
       void queryClient.invalidateQueries({ queryKey: ["roster"] });
       void queryClient.invalidateQueries({ queryKey: ["character"] });
-      if (next.saved === 0) toast.error("沒抓到頭像。請把設定裡的腳本全部取代後新增部署，再試一次");
+      if (next.saved === 0) toast.error("沒抓到頭像");
       else toast.success(`已把 ${next.saved} 張頭像寫進角色卡`);
     },
     onError: () => toast.error("灌入頭像失敗"),
@@ -80,8 +80,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       else if (result.wrote === 0) {
         toast.error(
           result.error === "LOGIN"
-            ? "寫回失敗：存取對象要選「任何人」，然後新增部署"
-            : "寫回資料失敗，請先測試寫入",
+            ? "寫回失敗"
+            : "寫回資料失敗",
         );
       }
       else toast.success(`已寫回 ${result.wrote} 份角色資料到 Sheet`);
@@ -96,7 +96,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     mutationFn: () => writeHubPortraitsToSheet(),
     onSuccess: (result) => {
       if (result.skipped) toast.success("沒有可寫回的頭像");
-      else if (result.wrote === 0) toast.error("寫回頭像失敗，請把腳本全部取代後新增部署");
+      else if (result.wrote === 0) toast.error("寫回頭像失敗");
       else toast.success(`已寫回 ${result.wrote} 張頭像到 Sheet`);
     },
     onError: (err) => {
@@ -135,20 +135,20 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           wrote: false,
           webhook: clean,
           error: "NETWORK",
-          detail: "這個頁面讀不到 Google 的回覆，不代表你沒有網絡。網址可以先儲存。",
+          detail: "讀不到 Google 的回覆。",
         };
       }
     },
     onSuccess: (result) => {
       if (result.ok && result.wrote) {
         setStatus("ok");
-        setHint("已連上，並成功寫回 Sheet。");
-        toast.success("已連上 Google Sheet，寫入正常。");
+        setHint("已連上。");
+        toast.success("已連上");
         return;
       }
       if (result.ok) {
         setStatus("ok");
-        setHint("腳本打得開。改生命或儲存時會再寫一次。");
+        setHint("腳本打得開。");
         toast.success("腳本打得開。");
         return;
       }
@@ -169,8 +169,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     },
     onError: () => {
       setStatus("fail");
-      setHint("測試沒有完成。如果你有網絡，這是頁面讀不到 Google 回覆，不是你斷線。網址仍可先儲存。");
-      toast.error("測試沒有完成，不是你的網絡斷了");
+      setHint("測試沒有完成。");
+      toast.error("測試沒有完成");
     },
   });
 
@@ -208,12 +208,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <h3 className="kicker">紙色</h3>
-        <p className="mt-1 mb-3 text-sm text-muted">
-          每款紙色不只改底色，窗外天氣、街燈與窗光也會一起換。點預覽即可切換，上次選的會記住。
-        </p>
         <ThemePicker />
 
-        <p className="mt-6 text-sm leading-relaxed text-muted">Google Sheet 灌入和寫回已停用。角色資料只留在網站。</p>
       </div>
     </div>
   );

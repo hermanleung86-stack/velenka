@@ -35,8 +35,7 @@ export function TraitDesk() {
   }
 
   return (
-    <FoldSection title="普通人特性" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">非術士創建角色時選一項。改字、改說明、加或刪，然後保存。</p>
+    <FoldSection title="普通人特性" className="mt-2">
       {step ? (
         <div className="space-y-2">
           <label className="block text-xs text-muted">
@@ -47,7 +46,7 @@ export function TraitDesk() {
             說明
             <textarea value={step.explain} rows={2} onChange={(event) => patch(step.choices, { explain: event.target.value })} className={field} />
           </label>
-          {step.choices.map((choice, choiceIndex) => (
+          <div className="grid items-start gap-2 xl:grid-cols-2">{step.choices.map((choice, choiceIndex) => (
             <div key={`${choice.label}-${choiceIndex}`} className="rounded-[var(--radius-sm)] border border-border p-2">
               <label className="block text-[11px] text-muted">
                 名字
@@ -74,13 +73,13 @@ export function TraitDesk() {
                 刪除
               </button>
             </div>
-          ))}
+          ))}</div>
           <button type="button" onClick={() => patch([...step.choices, { label: "新特性", explain: "" }])} className="h-9 rounded-[var(--radius-sm)] bg-elevated px-3 text-xs">
             加特性
           </button>
         </div>
       ) : (
-        <p className="text-sm text-muted">創建流程裡還沒有特性這一題。</p>
+        <p className="text-sm text-muted">還沒有特性。</p>
       )}
       <button type="button" disabled={save.isPending || !step} onClick={() => save.mutate()} className="h-10 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-40">
         保存特性

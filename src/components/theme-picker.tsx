@@ -1,4 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { THEMES, useTheme, type ThemeId } from "@/lib/theme";
+import { isAdminUnlocked } from "@/lib/admin-gate";
+import { getAccountFn } from "@/lib/sheet/account";
 import { cn } from "@/lib/utils";
 
 export function ThemePicker({
@@ -9,6 +12,10 @@ export function ThemePicker({
   rail?: boolean;
 }) {
   const { theme, setTheme } = useTheme();
+  const account = useQuery({ queryKey: ["account"], queryFn: () => getAccountFn() });
+  const looks = account.data?.ledger.looks ?? [];
+  const blocked = account.data?.ledger.blockedLooks ?? [];
+  const themeOpen = (id: ThemeId) => id === "ink" || theme === id || isAdminUnlocked() || (looks.includes(`theme:${id}`) && !blocked.includes(`theme:${id}`));
 
   if (rail) {
     return (
@@ -25,8 +32,9 @@ export function ThemePicker({
               type="button"
               role="radio"
               aria-checked={active}
-              aria-label={item.label}
-              title={`${item.label} · ${item.desc}`}
+              aria-label={themeOpen(item.id) ? item.label : `${item.label}（未解鎖）`}
+              title={themeOpen(item.id) ? `${item.label} · ${item.desc}` : `${item.label} · 未解鎖`}
+              disabled={!themeOpen(item.id)}
               onClick={() => setTheme(item.id)}
               className={cn(
                 "flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-xs)] border font-serif text-xs transition-transform duration-150 active:scale-[0.96]",
@@ -54,9 +62,10 @@ export function ThemePicker({
             <button
               key={item.id}
               type="button"
-              aria-label={item.label}
+              aria-label={themeOpen(item.id) ? item.label : `${item.label}（未解鎖）`}
               aria-pressed={active}
-              title={`${item.label} · ${item.desc}`}
+              title={themeOpen(item.id) ? `${item.label} · ${item.desc}` : `${item.label} · 未解鎖`}
+              disabled={!themeOpen(item.id)}
               onClick={() => setTheme(item.id)}
               className={cn(
                 "flex size-11 items-center justify-center rounded-[var(--radius-xs)] border text-sm font-serif transition-transform duration-150 active:scale-[0.96]",
@@ -83,6 +92,8 @@ export function ThemePicker({
           <button
             key={item.id}
             type="button"
+            disabled={!themeOpen(item.id)}
+            aria-label={themeOpen(item.id) ? item.label : `${item.label}（未解鎖）`}
             onClick={() => setTheme(item.id as ThemeId)}
             className={cn(
               "overflow-hidden rounded-[var(--radius-lg)] border text-left transition-colors",
@@ -96,7 +107,7 @@ export function ThemePicker({
               瓦倫卡
             </span>
             <span className="block bg-surface px-3 py-2">
-              <p className="text-sm text-fg">{item.label}</p>
+              <p className="text-sm text-fg">{item.label}{themeOpen(item.id) ? "" : " 🔒 未解鎖"}</p>
               <p className="mt-0.5 text-xs leading-snug text-subtle">
                 {item.desc}
               </p>

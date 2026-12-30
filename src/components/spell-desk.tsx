@@ -30,16 +30,16 @@ function SchoolEditor({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid items-start gap-2 xl:grid-cols-2">
       <div className="grid gap-2 min-[720px]:grid-cols-[4rem_8rem_1fr_1fr]">
         <input value={draft.icon} onChange={(event) => setDraft({ ...draft, icon: event.target.value })} className="h-10 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-center" />
         <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="h-10 rounded-[var(--radius-sm)] border border-border bg-bg px-2 font-serif" />
         <input value={draft.positive} onChange={(event) => setDraft({ ...draft, positive: event.target.value })} placeholder="正面" className="h-10 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
         <input value={draft.negative} onChange={(event) => setDraft({ ...draft, negative: event.target.value })} placeholder="負面" className="h-10 rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
       </div>
-      <textarea value={draft.hint} onChange={(event) => setDraft({ ...draft, hint: event.target.value })} placeholder="提示" rows={2} className={area} />
+      <textarea value={draft.hint} onChange={(event) => setDraft({ ...draft, hint: event.target.value })} placeholder="提示" rows={1} className={area} />
       {(["cantrips", "spells"] as const).map((kind) => (
-        <FoldSection key={kind} title={kind === "cantrips" ? "戲法" : `一級法術 ${draft.spells.length}/6`} compact defaultOpen={false}>
+        <FoldSection key={kind} title={kind === "cantrips" ? "戲法" : `一級法術 ${draft.spells.length}/6`} compact >
           {draft[kind].map((skill, row) => (
             <article key={`${kind}-${row}`} className="rounded-[var(--radius-sm)] border border-border p-3">
               <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ function SchoolEditor({
               </div>
               <label className="mt-2 block text-[11px] text-muted">
                 表上短句
-                <textarea value={skill.desc} rows={2} onChange={(event) => setSkill(kind, row, "desc", event.target.value)} className={area} />
+                <textarea value={skill.desc} rows={1} onChange={(event) => setSkill(kind, row, "desc", event.target.value)} className={area} />
               </label>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <label className="text-[11px] text-muted">
@@ -68,7 +68,7 @@ function SchoolEditor({
                 </label>
                 <label className="text-[11px] text-muted">
                   消耗
-                  <input value={skill.cost ?? ""} placeholder="例如 1 電力" onChange={(event) => setSkill(kind, row, "cost", event.target.value)} className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
+                  <input value={skill.cost ?? ""} placeholder="成本" onChange={(event) => setSkill(kind, row, "cost", event.target.value)} className="mt-1 h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" />
                 </label>
                 <label className="text-[11px] text-muted">
                   距離
@@ -86,11 +86,11 @@ function SchoolEditor({
                 <div className="mt-2 grid gap-2 min-[720px]:grid-cols-2">
                   <label className="text-[11px] text-muted">
                     快速
-                    <textarea value={skill.quick} rows={2} onChange={(event) => setSkill(kind, row, "quick", event.target.value)} className={area} />
+                    <textarea value={skill.quick} rows={1} onChange={(event) => setSkill(kind, row, "quick", event.target.value)} className={area} />
                   </label>
                   <label className="text-[11px] text-muted">
                     精通
-                    <textarea value={skill.expert} rows={2} onChange={(event) => setSkill(kind, row, "expert", event.target.value)} className={area} />
+                    <textarea value={skill.expert} rows={1} onChange={(event) => setSkill(kind, row, "expert", event.target.value)} className={area} />
                   </label>
                 </div>
               ) : null}
@@ -176,7 +176,6 @@ export function SpellDesk() {
 
   return (
     <FoldSection title="法術表" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">按一個術系才展開。改完按保存。</p>
       <button
         type="button"
         disabled={schools.length === 0}
