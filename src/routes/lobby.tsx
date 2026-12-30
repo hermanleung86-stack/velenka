@@ -95,7 +95,7 @@ function LoginPage() {
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!mediumPassword(password)) {
+    if (mode !== "in" && !mediumPassword(password)) {
       toast.error("密碼至少 8 位，要有英文字和數字");
       return;
     }
@@ -364,7 +364,7 @@ function LoginPage() {
               <RecoveryChoice value={signupRecovery} question={question} answer={answer} onValue={setSignupRecovery} onQuestion={setQuestion} onAnswer={setAnswer} />
             </>
           ) : (
-            <Field label="電郵或用戶ID">
+            <Field label="電郵或用戶ID（例如 amy）">
               <input required value={login} onChange={(event) => setLogin(event.target.value)} autoCapitalize="none" className={field} />
             </Field>
           )}

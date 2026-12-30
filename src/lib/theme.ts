@@ -20,6 +20,12 @@ export const THEMES: {
   swatch: [string, string, string];
 }[] = [
   {
+    id: "ink",
+    label: "基礎款",
+    desc: "夜墨檔案室，窗燈與細雨（預設免費）",
+    swatch: ["#12100e", "#c8c2b6", "#efece4"],
+  },
+  {
     id: "sky",
     label: "晴雨",
     desc: "港霧窗雨，海軍墨字",
@@ -36,12 +42,6 @@ export const THEMES: {
     label: "卷宗",
     desc: "日間櫃檯，檔案紙頁",
     swatch: ["#e6decc", "#3a3530", "#1a1712"],
-  },
-  {
-    id: "ink",
-    label: "夜墨",
-    desc: "檔案室，窗燈與細雨",
-    swatch: ["#12100e", "#c8c2b6", "#efece4"],
   },
 ];
 

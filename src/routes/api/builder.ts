@@ -120,6 +120,10 @@ export const Route = createFileRoute("/api/builder")({
                 kind: text(raw.kind, 20),
                 school: text(raw.school, 20),
                 profession: text(raw.profession, 40),
+                skinTone: text(raw.skinTone, 20),
+                faceType: text(raw.faceType, 20),
+                hairColor: text(raw.hairColor, 20),
+                eyeColor: text(raw.eyeColor, 20),
               }),
             );
           } catch (error) {

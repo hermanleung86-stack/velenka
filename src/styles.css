@@ -2818,3 +2818,222 @@ input,textarea {
 }
 
 
+
+/* GM 後臺 clickability: everything pressable looks pressable; plain info stays plain */
+.gm-admin button:not(:disabled),
+.gm-admin a[href],
+.gm-admin select:not(:disabled),
+.gm-admin label:has(> input[type="checkbox"]),
+.gm-admin label:has(> input[type="radio"]) { cursor: pointer; }
+.gm-admin button:not(:disabled):hover { filter: brightness(1.12); }
+.gm-admin button:disabled { cursor: not-allowed; opacity: .45; }
+.gm-admin button:focus-visible,
+.gm-admin a[href]:focus-visible,
+.gm-admin select:focus-visible { outline: 2px solid var(--app-fg, #ece3cf); outline-offset: 2px; }
+.gm-admin button { min-height: 2.75rem; }
+.gm-admin button.absolute,
+.gm-admin button[class*="size-5"],
+.gm-admin button[class*="size-6"],
+.gm-admin button[class*="size-7"],
+.gm-admin button[class*="size-8"] { min-height: 0; }
+.gm-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+.gm-admin select,
+.gm-admin summary { min-height: 2.75rem; }
+.gm-admin summary { display: flex; align-items: center; cursor: pointer; }
+.gm-admin label:has(> input[type="checkbox"]),
+.gm-admin label:has(> input[type="radio"]) { min-height: 2.75rem; }
+.gm-admin label:has(> input[type="file"]) { cursor: pointer; min-height: 2.75rem; }
+.gm-admin label:has(> input[type="file"]:focus-visible) { outline: 2px solid var(--app-fg, #ece3cf); outline-offset: 2px; }
+.gm-admin input[type="checkbox"],
+.gm-admin input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+
+/* GM 後臺 density: desktop compact, see more pick faster (mobile keeps 44px) */
+@media (min-width: 1024px) {
+  .gm-admin { font-size: 14px; }
+  .gm-admin button { min-height: 2.25rem; }
+  .gm-admin button.absolute,
+  .gm-admin button[class*="size-5"], .gm-admin button[class*="size-6"],
+  .gm-admin button[class*="size-7"], .gm-admin button[class*="size-8"] { min-height: 0; }
+  .gm-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+  .gm-admin select, .gm-admin summary,
+  .gm-admin label:has(> input[type="checkbox"]),
+  .gm-admin label:has(> input[type="radio"]),
+  .gm-admin label:has(> input[type="file"]) { min-height: 2.25rem; }
+  .gm-admin .panel { padding: .5rem; }
+  .gm-admin section { scroll-margin-top: 3rem; }
+  .gm-admin h2 { font-size: 1.05rem; line-height: 1.3; }
+  .gm-admin .kicker { font-size: .65rem; letter-spacing: .14em; }
+  .gm-admin nav button { min-height: 26px; height: 26px; font-size: 13px; }
+  .gm-admin .mt-6, .gm-admin .mt-8, .gm-admin .mt-10 { margin-top: .5rem; }
+  .gm-admin .mt-5 { margin-top: .375rem; }
+  .gm-admin .p-4 { padding: .625rem; }
+  .gm-admin .gap-4 { gap: .5rem; }
+  .gm-admin .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: .5rem; }
+  .gm-admin .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: .625rem; }
+  .gm-admin header button, .gm-admin header a { min-height: 32px; }
+  .gm-admin > header + label input { min-height: 32px; }
+  .gm-admin nav button { min-height: 24px; height: 24px; }
+  .gm-admin .mt-3, .gm-admin .mt-4 { margin-top: .375rem; }
+  .gm-admin .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: .375rem; }
+  .gm-admin .gap-3 { gap: .375rem; }
+  .gm-admin .p-3 { padding: .5rem; }
+}
+
+/* Team desk stat controls stay 32px tall and aligned: the input selector must
+   out-specify .gm-admin input:not(...) (36px desktop / 44px mobile min-height),
+   otherwise the number box stands taller than its - / + buttons.
+   Scroll areas that must read as scrollable get a visible scrollbar. */
+.gm-admin button.team-stat-control,
+.gm-admin input.team-stat-control:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]) { min-height: 2rem; }
+/* Compact team controls (slim buttons, fx chips, picker search/inputs, folder
+   rows, module row) keep their own h-6/h-7/h-8 height on desktop instead of
+   being stretched to the .gm-admin 36px min-height. Mobile keeps 44px. */
+@media (min-width: 1024px) {
+  .gm-admin button.team-compact,
+  .gm-admin select.team-compact,
+  .gm-admin label.team-compact:has(> input[type="checkbox"]) { min-height: 0; }
+  .gm-admin input.team-compact:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]) { min-height: 0; }
+}
+.visible-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--app-fg, #ece3cf) 45%, transparent) transparent;
+  scrollbar-gutter: stable;
+}
+.visible-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.visible-scroll::-webkit-scrollbar-track { background: transparent; }
+.visible-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--app-fg, #ece3cf) 45%, transparent);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+.visible-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--app-muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* GM 抽獎翻卡 */
+.gacha-stage{display:flex;justify-content:center;padding:.5rem 0}
+.gacha-card{width:min(240px,72vw);aspect-ratio:3/4;perspective:900px}
+.gacha-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.25,1.15)}
+.gacha-card.is-revealed .gacha-card-inner{transform:rotateY(180deg)}
+.gacha-card.is-shaking .gacha-card-inner{animation:gacha-shake .12s linear infinite}
+.gacha-card-back,.gacha-card-front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;overflow:hidden;border-radius:1rem;border:1px solid rgba(246,226,176,.55);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 50% 38%,#4a3319,#17110b 72%);color:#f6efe2;text-align:center;padding:1rem}
+.gacha-card-back strong{font-family:serif;font-size:5rem;line-height:1;text-shadow:0 0 24px rgba(255,205,105,.9)}
+.gacha-card-front{transform:rotateY(180deg)}
+.gacha-card-front img{position:relative;z-index:1;max-height:62%;max-width:92%;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,205,105,.75))}
+.gacha-card-front strong{position:relative;z-index:1;font-family:serif;font-size:1.15rem;line-height:1.25}
+.gacha-rarity{position:relative;z-index:1;border-radius:999px;padding:.15rem .7rem;font-weight:700;letter-spacing:.18em;background:#3a332a;color:#efe6d2}
+.gacha-card.is-r .gacha-card-front{border-color:#7db8e8;box-shadow:0 0 26px rgba(90,160,230,.55)}
+.gacha-card.is-sr .gacha-card-front{border-color:#c99aff;box-shadow:0 0 34px rgba(170,110,255,.7)}
+.gacha-card.is-ssr .gacha-card-front{border-color:#ffd66e;box-shadow:0 0 46px rgba(255,196,64,.95)}
+.gacha-card.is-ssr .gacha-rarity{background:linear-gradient(90deg,#b8860b,#ffe9a3,#b8860b);color:#2a1c05}
+.gacha-swatch{position:relative;z-index:1;width:78%;aspect-ratio:4/3;border-radius:.6rem;border:1px solid rgba(255,255,255,.35)}
+.gacha-fx-mark{position:relative;z-index:1;font-size:5rem;line-height:1;text-shadow:0 0 26px rgba(190,150,255,.95)}
+@keyframes gacha-shake{0%{transform:translateX(-4px) rotate(-1.4deg)}50%{transform:translateX(4px) rotate(1.4deg)}100%{transform:translateX(-4px) rotate(-1.4deg)}}
+@media (prefers-reduced-motion:reduce){.gacha-card-inner{transition:none}.gacha-card.is-shaking .gacha-card-inner{animation:none}.gacha-rays{animation:none}}
+
+/* 五款抽獎動畫：扭蛋／信封／術式門／老虎機／寶箱（gacha-animation.tsx）
+   稀有度光色：N 藍灰、R 藍、SR 紫、SSR 金；粒子同爆發隨稀有度加強。 */
+.gacha-stage2{--ga:#9fb4c8;--ga-soft:rgba(159,180,200,.35);position:relative;display:flex;align-items:center;justify-content:center;min-height:340px;padding:.5rem 0;overflow:hidden;border-radius:1rem;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.06),transparent 62%)}
+.gacha-stage2.is-r{--ga:#7db8e8;--ga-soft:rgba(90,160,230,.45)}
+.gacha-stage2.is-sr{--ga:#c99aff;--ga-soft:rgba(170,110,255,.55)}
+.gacha-stage2.is-ssr{--ga:#ffd66e;--ga-soft:rgba(255,196,64,.7)}
+.ga-card{position:relative;z-index:1;transform:scale(.55) translateY(84px);opacity:.22;transition:transform .65s cubic-bezier(.2,.9,.25,1.2),opacity .4s}
+.gacha-stage2.is-revealed .ga-card{z-index:3;transform:scale(1) translateY(0);opacity:1}
+.gacha-stage2.is-shaking .ga-card{opacity:.3}
+.ga-scene{position:absolute;z-index:2;left:50%;top:46%;width:220px;height:220px;transform:translate(-50%,-50%);transition:opacity .45s,transform .6s}
+.gacha-stage2.is-revealed .ga-scene{opacity:0;transform:translate(-50%,-72%) scale(1.25);pointer-events:none}
+.ga-scene span,.ga-scene b,.ga-scene i{position:absolute;display:block}
+.gacha-stage2.is-idle .ga-scene{animation:ga-bob 2.6s ease-in-out infinite}
+@keyframes ga-bob{50%{transform:translate(-50%,calc(-50% - 7px))}}
+/* 粒子爆發 */
+.ga-burst{position:absolute;z-index:4;left:50%;top:46%;width:0;height:0;pointer-events:none}
+.ga-burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--ga);opacity:0;box-shadow:0 0 10px var(--ga)}
+.gacha-stage2.is-revealed .ga-burst i{animation:ga-particle .95s cubic-bezier(.15,.8,.3,1) forwards;animation-delay:calc(var(--i)*18ms)}
+.gacha-stage2.is-n .ga-burst i:nth-child(n+7),.gacha-stage2.is-r .ga-burst i:nth-child(n+12),.gacha-stage2.is-sr .ga-burst i:nth-child(n+17){display:none}
+@keyframes ga-particle{0%{opacity:1;transform:rotate(calc(var(--i)*18deg)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(calc(var(--i)*18deg)) translateY(-150px) scale(.35)}}
+.gacha-stage2.is-ssr.is-revealed::after{content:"";position:absolute;z-index:1;inset:-30%;background:conic-gradient(from 0deg,transparent 0 14deg,rgba(255,214,110,.32) 20deg,transparent 30deg);animation:gacha-spin 6s linear infinite;pointer-events:none}
+/* 1 扭蛋機 */
+.ga-dome{left:35px;top:0;width:150px;height:118px;border:3px solid rgba(246,239,226,.75);border-bottom:0;border-radius:80px 80px 10px 10px;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.28),rgba(255,255,255,.04) 60%);overflow:hidden}
+.ga-dome i{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#c8452c 50%,#f3e6c8 50%)}
+.ga-dome i:nth-child(1){left:8px;bottom:4px}.ga-dome i:nth-child(2){left:42px;bottom:16px;background:linear-gradient(180deg,#2c6ec8 50%,#f3e6c8 50%)}.ga-dome i:nth-child(3){left:76px;bottom:2px;background:linear-gradient(180deg,#7a4fc8 50%,#f3e6c8 50%)}.ga-dome i:nth-child(4){left:104px;bottom:22px;background:linear-gradient(180deg,#2ca36b 50%,#f3e6c8 50%)}.ga-dome i:nth-child(5){left:58px;bottom:44px;background:linear-gradient(180deg,#d9a521 50%,#f3e6c8 50%)}
+.ga-machine{left:28px;top:116px;width:164px;height:82px;border-radius:10px;background:linear-gradient(180deg,#7d1f2d,#4c111c);border:2px solid rgba(246,226,176,.6)}
+.ga-knob{left:62px;top:10px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#b8860b);box-shadow:inset 0 0 0 5px rgba(60,35,5,.55)}
+.ga-slot{left:52px;bottom:9px;width:60px;height:26px;border-radius:6px;background:#14090c;border:1px solid rgba(246,226,176,.5)}
+.ga-ball{left:82px;top:150px;width:56px;height:56px;opacity:0}
+.ga-ball-top,.ga-ball-bottom{left:0;width:56px;height:28px}
+.ga-ball-top{top:0;border-radius:28px 28px 0 0;background:var(--ga)}
+.ga-ball-bottom{bottom:0;border-radius:0 0 28px 28px;background:#f3e6c8}
+.ga-ball-star{left:0;top:12px;width:56px;text-align:center;font-style:normal;color:#fff;text-shadow:0 0 12px var(--ga);opacity:0}
+.is-capsule.is-shaking .ga-dome i{animation:ga-rattle .16s linear infinite alternate}
+.is-capsule.is-shaking .ga-knob{animation:gacha-spin .55s linear infinite}
+.is-capsule.is-shaking .ga-ball{animation:ga-drop 1.5s cubic-bezier(.3,.7,.4,1) forwards}
+.is-capsule.is-revealed .ga-ball{opacity:1;transform:translateY(8px) scale(1.5)}
+.is-capsule.is-revealed .ga-ball-top{transform:translate(-26px,-34px) rotate(-38deg)}
+.is-capsule.is-revealed .ga-ball-bottom{transform:translate(26px,20px) rotate(30deg)}
+.is-capsule.is-revealed .ga-ball-star{opacity:1}
+.ga-ball-top,.ga-ball-bottom{transition:transform .5s}
+@keyframes ga-rattle{from{transform:translate(-2px,0)}to{transform:translate(2px,-4px)}}
+@keyframes ga-drop{0%{opacity:0;transform:translateY(-58px) scale(.6)}35%{opacity:1}62%{transform:translateY(26px) scale(1)}78%{transform:translateY(12px)}100%{opacity:1;transform:translateY(22px)}}
+/* 2 信封蠟封 */
+.ga-env-body{left:10px;top:62px;width:200px;height:128px;border-radius:8px;background:linear-gradient(180deg,#e8dcc0,#c9b489);border:2px solid #8a744a;box-shadow:0 14px 28px rgba(0,0,0,.4)}
+.ga-env-body::before,.ga-env-body::after{content:"";position:absolute;inset:0;background:linear-gradient(32deg,transparent 49.4%,rgba(138,116,74,.65) 50%,transparent 50.6%),linear-gradient(-32deg,transparent 49.4%,rgba(138,116,74,.65) 50%,transparent 50.6%)}
+.ga-letter{left:28px;top:30px;width:164px;height:128px;border-radius:6px;background:#f7f0dc;color:#4c3a1c;text-align:center;padding-top:16px;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .7s cubic-bezier(.2,.9,.3,1.1)}
+.ga-letter b{position:relative;font-family:serif;font-size:1.3rem;letter-spacing:.35em}
+.ga-letter i{position:relative;margin-top:10px;font-style:normal;font-size:2rem;color:var(--ga);text-shadow:0 0 14px var(--ga-soft)}
+.ga-env-flap{left:10px;top:62px;width:200px;height:74px;background:linear-gradient(180deg,#dcc9a0,#bfa678);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .55s;z-index:2}
+.ga-seal{left:88px;top:112px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b83a4a,#6e1420);color:#f3e6c8;font-family:serif;font-size:1.15rem;line-height:44px;text-align:center;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .45s,opacity .45s}
+.is-envelope.is-shaking .ga-seal{animation:ga-seal-pulse .5s ease-in-out infinite alternate}
+.is-envelope.is-shaking .ga-env-body,.is-envelope.is-shaking .ga-env-flap{animation:gacha-shake .14s linear infinite}
+.is-envelope.is-revealed .ga-env-flap{transform:rotateX(168deg)}
+.is-envelope.is-revealed .ga-seal{transform:scale(1.7) rotate(24deg);opacity:0}
+.is-envelope.is-revealed .ga-letter{transform:translateY(-66px)}
+@keyframes ga-seal-pulse{to{transform:scale(1.14);box-shadow:0 0 26px rgba(200,60,80,.85)}}
+/* 3 術式門 */
+.ga-ring{left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.ga-ring-outer{width:212px;height:212px;border:3px solid var(--ga);box-shadow:0 0 26px var(--ga-soft),inset 0 0 26px var(--ga-soft)}
+.ga-ring-mid{width:168px;height:168px;border:2px dashed var(--ga)}
+.ga-ring-inner{width:118px;height:118px;border:2px solid var(--ga);opacity:.8}
+.ga-portal-core{left:50%;top:50%;width:96px;height:96px;border-radius:50%;transform:translate(-50%,-50%) scale(.35);background:radial-gradient(circle,#fff 0,var(--ga) 38%,transparent 72%);opacity:.35;transition:transform .6s,opacity .6s}
+.ga-runes{inset:0}
+.ga-runes i{left:50%;top:50%;font-style:normal;font-size:1.15rem;color:var(--ga);text-shadow:0 0 12px var(--ga)}
+.ga-runes i:nth-child(1){transform:translate(-50%,-112px)}.ga-runes i:nth-child(2){transform:translate(88px,-58px)}.ga-runes i:nth-child(3){transform:translate(88px,42px)}.ga-runes i:nth-child(4){transform:translate(-50%,92px)}.ga-runes i:nth-child(5){transform:translate(-104px,42px)}.ga-runes i:nth-child(6){transform:translate(-104px,-58px)}
+.is-portal.is-shaking .ga-ring-outer{animation:ga-ring-spin 2.4s linear infinite}
+.is-portal.is-shaking .ga-ring-mid{animation:ga-ring-spin-rev 1.6s linear infinite}
+.is-portal.is-shaking .ga-runes{animation:gacha-spin 3.2s linear infinite}
+.is-portal.is-shaking .ga-portal-core{animation:ga-core-pulse .7s ease-in-out infinite alternate}
+.is-portal.is-revealed .ga-portal-core{transform:translate(-50%,-50%) scale(2.6);opacity:1}
+@keyframes ga-ring-spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(1turn)}}
+@keyframes ga-ring-spin-rev{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(-1turn)}}
+@keyframes ga-core-pulse{to{transform:translate(-50%,-50%) scale(.62);opacity:.85}}
+/* 4 老虎機 */
+.ga-reels{left:14px;top:38px;width:172px;height:118px;border-radius:14px;background:linear-gradient(180deg,#2b2118,#17110b);border:3px solid rgba(246,226,176,.65);display:flex;gap:6px;padding:10px;overflow:hidden}
+.ga-scene .ga-reel{position:relative;flex:1;height:96px;border-radius:8px;background:linear-gradient(180deg,#e5d9bd,#f7f0dc 30%,#f7f0dc 70%,#e5d9bd);border:2px solid #8a744a;overflow:hidden}
+.ga-reel i{left:0;top:0;width:100%;font-style:normal;text-align:center;font-size:2rem;line-height:96px;color:#4c3a1c}
+.ga-lever{right:2px;top:52px;width:8px;height:92px;border-radius:4px;background:#8a744a;transform-origin:bottom}
+.ga-lever b{left:-11px;top:-26px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e05a6a,#8c1d2c)}
+.ga-slot-base{left:8px;top:162px;width:184px;height:34px;border-radius:8px;background:linear-gradient(180deg,#7d1f2d,#4c111c);border:2px solid rgba(246,226,176,.55)}
+.is-slots.is-shaking .ga-lever{animation:ga-lever-pull .5s ease-in-out}
+.is-slots.is-shaking .ga-reel i{animation:ga-reel-spin .42s linear infinite}
+.is-slots.is-shaking .ga-reel-1 i{animation-duration:.34s}
+.is-slots.is-shaking .ga-reel-2 i{animation-duration:.5s}
+.is-slots.is-revealed .ga-reel i{transform:translateY(-480px);color:var(--ga);text-shadow:0 0 16px var(--ga-soft)}
+.ga-reel i{transition:transform .5s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes ga-lever-pull{40%{transform:rotate(52deg)}100%{transform:rotate(0)}}
+@keyframes ga-reel-spin{from{transform:translateY(0)}to{transform:translateY(-480px)}}
+/* 5 寶箱 */
+.ga-chest-body{left:22px;top:104px;width:176px;height:92px;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#6b4423,#422712);border:3px solid #2c1a0c}
+.ga-chest-band{left:78px;top:0;width:20px;height:100%;background:linear-gradient(90deg,#b8860b,#ffe9a3,#b8860b)}
+.ga-chest-lid{left:22px;top:56px;width:176px;height:56px;border-radius:88px 88px 6px 6px;background:linear-gradient(180deg,#7d5229,#4c2f16);border:3px solid #2c1a0c;transform-origin:bottom left;transition:transform .6s cubic-bezier(.2,.9,.3,1.15);z-index:2}
+.ga-chest-lid b{left:78px;top:0;width:20px;height:100%;background:linear-gradient(90deg,#b8860b,#ffe9a3,#b8860b)}
+.ga-chest-lock{left:88px;top:96px;width:44px;height:44px;border-radius:10px;background:radial-gradient(circle at 35% 30%,#ffe9a3,#b8860b);color:#4c3205;font-size:1.4rem;line-height:44px;text-align:center;z-index:3;transition:transform .45s,opacity .45s}
+.ga-chest-light{left:42px;top:70px;width:136px;height:70px;background:radial-gradient(ellipse at 50% 100%,#fff 0,var(--ga) 42%,transparent 72%);opacity:0;transition:opacity .5s}
+.is-chest.is-shaking .ga-chest-body,.is-chest.is-shaking .ga-chest-lid{animation:gacha-shake .13s linear infinite}
+.is-chest.is-shaking .ga-chest-lock{animation:ga-seal-pulse .45s ease-in-out infinite alternate}
+.is-chest.is-revealed .ga-chest-lid{transform:rotate(-64deg) translate(-18px,-10px)}
+.is-chest.is-revealed .ga-chest-lock{transform:translateY(46px) rotate(30deg);opacity:0}
+.is-chest.is-revealed .ga-chest-light{opacity:1}
+@media (max-width:480px){.gacha-stage2{min-height:320px}.ga-scene{transform:translate(-50%,-50%) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.gacha-stage2 *,.gacha-stage2::after{animation:none!important;transition:none!important}.ga-card{transform:none;opacity:1}.gacha-stage2.is-revealed .ga-scene{display:none}}

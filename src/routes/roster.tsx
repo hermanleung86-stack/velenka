@@ -103,6 +103,20 @@ function groupRoster(entries: RosterEntry[]) {
 function Home() {
   const navigate = useNavigate();
   const { create } = Route.useSearch();
+  async function gateCreate() {
+    const code = window.prompt("請輸入開卡密碼（向 GM 索取）");
+    if (!code) return;
+    try {
+      const r = await fetch("/api/create-code", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: code.trim().toUpperCase() }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!r.ok || !d.ok) { window.alert(d.error || "開卡密碼不正確"); return; }
+      window.location.href = "/builder.html?v=67";
+    } catch { window.alert("驗證不到，請再試"); }
+  }
   const queryClient = useQueryClient();
   const [id, setId] = useState("");
   const [sideReady, setSideReady] = useState(false);
@@ -161,7 +175,7 @@ function Home() {
 
   useEffect(() => {
     if (!create) return;
-    window.location.href = "/builder.html?v=67";
+    void gateCreate();
   }, [create]);
 
   useEffect(() => {
@@ -431,9 +445,7 @@ function Home() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              window.location.href = "/builder.html?v=67";
-            }}
+            onClick={() => void gateCreate()}
             className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg font-serif text-base text-bg"
           >
             <GmLine id="home.create" fallback="創建角色" />
@@ -618,6 +630,7 @@ function PlayerDossier({
   const [caseName, setCaseName] = useState(handle);
   const [pageTab, setPageTab] = useState<AccountTab>(readAccountTab);
   const [avatarId, setAvatarId] = useState(ledger.avatar || "");
+  const [collapsedLooks, setCollapsedLooks] = useState<Record<string, boolean>>({});
   const [won, setWon] = useState<{ kind: "look" | "figure"; id: string; name: string } | null>(null);
   const [spinning, setSpinning] = useState(false);
   const gachaRef = useRef<GachaHandle>(null);
@@ -670,7 +683,7 @@ function PlayerDossier({
   const draw = useMutation({
     mutationFn: () => drawGachaFn(),
     onSuccess: async (result) => {
-      const label = result.prize.kind === "figure" ? `人仔 · ${result.prize.name}` : result.prize.name;
+      const label = `${result.prize.rarity} · ${result.prize.kind === "figure" ? `人仔 · ${result.prize.name}` : result.prize.name}`;
       setWon({ kind: result.prize.kind, id: result.prize.id, name: label });
       await queryClient.invalidateQueries({ queryKey: ["account"] });
     },
@@ -789,10 +802,14 @@ function PlayerDossier({
             {(["表情", "髮型", "帽子", "衣服", "外套", "鞋子", "飾物", "背景", "動作", "動態", "套裝"] as const).map((kind) => {
               const rows = ownedLooks.filter((row) => row.kind === kind);
               if (rows.length === 0) return null;
+              const collapsed = collapsedLooks[kind] === true;
               return (
                 <div key={kind}>
-                  <p className="text-sm text-muted">{kind === "背景" ? "場景" : kind}</p>
-                  <ul className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsedLooks((prev) => ({ ...prev, [kind]: !collapsed }))} className="flex h-10 w-full items-center justify-between rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">
+                    <span>{kind === "背景" ? "場景" : kind} · {rows.length}</span>
+                    <span aria-hidden>{collapsed ? "展開 ⌄" : "收起 ⌃"}</span>
+                  </button>
+                  {collapsed ? null : <ul className="mt-2 flex flex-wrap gap-2">
                     {rows.map((row) => (
                       <li key={row.id} className="w-16">
                         <img src={row.src || wardrobePath(row.id, true, row.updatedAt)} alt="" className="size-16 rounded-[var(--radius-sm)] bg-elevated object-cover" />
@@ -800,7 +817,7 @@ function PlayerDossier({
                         {unlockKind(row.unlock) === "basic" ? <span className="block text-center text-[10px] text-muted">基礎</span> : null}
                       </li>
                     ))}
-                  </ul>
+                  </ul>}
                 </div>
               );
             })}
@@ -812,9 +829,9 @@ function PlayerDossier({
             <div>
               <p className="kicker">抽獎幣</p>
               <p className="mt-1 font-serif text-4xl tabular-nums leading-none">{ledger.tokens}</p>
-              <p className="mt-2 text-sm text-muted">兌換點數 {ledger.exchange}</p>
+              <p className="mt-2 text-sm text-muted">優惠券 ${ledger.coupons}</p>
             </div>
-            <p className="max-w-40 pb-1 text-right text-sm leading-snug text-muted">一枚扭一次。不會扭到已經有的。全部都有了就不能再扭。</p>
+            <p className="max-w-40 pb-1 text-right text-sm leading-snug text-muted">一枚扭一次。抽到重複會變優惠券：N $10、R $20、SR $50、SSR $100。</p>
           </div>
           <div className="rule-double mx-4" />
           <div className="space-y-3 px-4 py-4">
@@ -1012,7 +1029,7 @@ function PlayerDossier({
         active={spinning}
         ready={Boolean(won)}
         name={won?.name ?? ""}
-        photo={won?.kind === "look" ? `/api/wardrobe/${encodeURIComponent(won.id)}` : undefined}
+        photo={won?.kind === "look" && !won.id.includes(":") ? `/api/wardrobe/${encodeURIComponent(won.id)}` : undefined}
         background={gachaBg.data?.url}
         onClose={() => {
           gachaRef.current?.stop();

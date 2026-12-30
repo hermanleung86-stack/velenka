@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fireScare, peekScare } from "./scare-db.ts";
+import { fireScare, getBreakScare, peekScare, setBreakScare } from "./scare-db.ts";
+import { ADMIN_PIN } from "../admin-gate.ts";
+import { logAdmin } from "./admin-desks.ts";
 import { ensureHubLoaded, listHubCharacters, writeHubCharacter } from "./hub.ts";
 
 export const peekScareFn = createServerFn({ method: "GET" }).handler(async () =>
@@ -37,4 +39,33 @@ export const fireScareFn = createServerFn({ method: "POST" })
       }
     }
     return cue;
+  });
+
+export const getBreakScareFn = createServerFn({ method: "GET" }).handler(async () =>
+  getBreakScare(),
+);
+
+export const setBreakScareFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      clerkPin: z.string().max(12),
+      enabled: z.boolean().optional(),
+      image: z.string().max(4_000_000).optional(),
+      secs: z.number().min(1).max(15).optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以做這件事");
+    const config = await setBreakScare({
+      enabled: data.enabled,
+      image: data.image,
+      secs: data.secs,
+    });
+    const parts = [
+      data.enabled == null ? "" : data.enabled ? "開啟" : "關閉",
+      data.image === "" ? "清除動態圖" : data.image ? "換圖" : "",
+      data.secs == null ? "" : `${config.secs} 秒`,
+    ].filter(Boolean);
+    await logAdmin("壓力爆發驚嚇", parts.join("、") || "更新設定");
+    return config;
   });

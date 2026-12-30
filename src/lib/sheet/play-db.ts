@@ -1,6 +1,6 @@
 import { getSql } from "@/lib/db";
 import type { Character, StressBreakState } from "./types.ts";
-import { clampResource, ensureCharacter } from "./parse.ts";
+import { clampMorale, clampResource, ensureCharacter, normalizeGmChecks } from "./parse.ts";
 import { emptyStressBreaks, normalizeStressBreaks } from "./stress-break.ts";
 import { writeStressBase } from "./session-boost.ts";
 
@@ -14,6 +14,10 @@ export type PlaySnapshot = {
   armors: Character["armors"];
   stressBreaks: StressBreakState;
   stressTemp: number;
+  /** Morale 士氣 0..99，冇 max。舊 snapshot 冇呢欄（null）就保留 hub 值，唔清零。 */
+  morale?: number;
+  /** GM 手動標記 5 格。舊 snapshot 冇（null）就保留 hub 值。 */
+  gmChecks?: boolean[];
   updatedAt: number;
 };
 
@@ -51,6 +55,8 @@ export function applyPlaySnapshot(character: Character, snap: PlaySnapshot): Cha
     armors: snap.armors ?? live.armors,
     stressBreaks: snap.stressBreaks ?? live.stressBreaks,
     stressTemp: Math.max(0, Math.round(Number(snap.stressTemp) || 0)),
+    morale: snap.morale == null ? clampMorale(live.morale) : clampMorale(snap.morale),
+    gmChecks: snap.gmChecks == null ? normalizeGmChecks(live.gmChecks) : normalizeGmChecks(snap.gmChecks),
   };
 }
 
@@ -78,11 +84,13 @@ export async function savePlaySnapshot(character: Character, at = Date.now()) {
     await sql.query(
       `alter table play_state add column if not exists stress_temp integer not null default 0`,
     );
+    await sql.query(`alter table play_state add column if not exists morale integer`);
+    await sql.query(`alter table play_state add column if not exists gm_checks_json text`);
     await sql.query(
       `insert into play_state (
          tab_id, hp_current, hp_max, energy_current, energy_max,
-         stress_current, stress_max, items_json, weapons_json, armors_json, breaks_json, stress_temp, updated_at
-       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+         stress_current, stress_max, items_json, weapons_json, armors_json, breaks_json, stress_temp, morale, gm_checks_json, updated_at
+       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
        on conflict (tab_id) do update set
          hp_current = excluded.hp_current,
          hp_max = excluded.hp_max,
@@ -95,6 +103,8 @@ export async function savePlaySnapshot(character: Character, at = Date.now()) {
          armors_json = excluded.armors_json,
          breaks_json = excluded.breaks_json,
          stress_temp = excluded.stress_temp,
+         morale = excluded.morale,
+         gm_checks_json = excluded.gm_checks_json,
          updated_at = excluded.updated_at`,
       [
         tabId,
@@ -109,6 +119,8 @@ export async function savePlaySnapshot(character: Character, at = Date.now()) {
         JSON.stringify(character.armors ?? []),
         JSON.stringify(breaks),
         stressTemp,
+        clampMorale(character.morale),
+        JSON.stringify(normalizeGmChecks(character.gmChecks)),
         at,
       ],
     );
@@ -137,6 +149,8 @@ export async function loadPlaySnapshots(ids: string[]): Promise<Map<string, Play
     await sql.query(
       `alter table play_state add column if not exists stress_temp integer not null default 0`,
     );
+    await sql.query(`alter table play_state add column if not exists morale integer`);
+    await sql.query(`alter table play_state add column if not exists gm_checks_json text`);
     const keys = [...new Set(ids.map((id) => id.trim().toLowerCase()).filter(Boolean))];
     if (keys.length === 0) return map;
     const placeholders = keys.map((_, i) => `$${i + 1}`).join(",");
@@ -153,11 +167,13 @@ export async function loadPlaySnapshots(ids: string[]): Promise<Map<string, Play
       armors_json: string;
       breaks_json: string | null;
       stress_temp: number | null;
+      morale: number | null;
+      gm_checks_json: string | null;
       updated_at: number;
     }>(
       `select tab_id, hp_current, hp_max, energy_current, energy_max,
               stress_current, stress_max, items_json, weapons_json, armors_json,
-              breaks_json, stress_temp, updated_at
+              breaks_json, stress_temp, morale, gm_checks_json, updated_at
          from play_state
         where lower(tab_id) in (${placeholders})`,
       keys,
@@ -186,6 +202,8 @@ export async function loadPlaySnapshots(ids: string[]): Promise<Map<string, Play
         armors: parseList(row.armors_json, []),
         stressBreaks: parseBreaks(row.breaks_json),
         stressTemp: Math.max(0, Math.round(Number(row.stress_temp) || 0)),
+        morale: row.morale == null ? undefined : clampMorale(row.morale),
+        gmChecks: row.gm_checks_json == null ? undefined : normalizeGmChecks(parseList<boolean>(row.gm_checks_json, [])),
         updatedAt: Number(row.updated_at) || 0,
       };
       const prev = map.get(key);

@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { PACK_CATALOG } from "./pack-catalog.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
-import { EXTRA_LOOKS, gachaLook } from "./look-catalog.ts";
+import { EXTRA_LOOKS } from "./look-catalog.ts";
 import { LOOK_RENAMES } from "./look-color.ts";
+import { STARTER_ORIGINS, starterOriginLabel, starterSuitId } from "@/lib/starter-suit";
 
 export type WardrobeGender = "男" | "女" | "通用";
 
@@ -25,7 +27,8 @@ export type WardrobeCard = {
 const Gender = z.enum(["男", "女", "通用"]);
 const Kind = z.enum(["表情", "髮型", "帽子", "衣服", "外套", "動作", "鞋子", "飾物", "套裝", "背景", "動態"]);
 
-export const BASIC_LOOKS: Array<{
+/** 舊目錄清單：只用來清走 DB 舊行，唔再種入。 */
+const OLD_LOOKS: Array<{
   kind: WardrobeKind;
   name: string;
   gender: WardrobeGender;
@@ -114,29 +117,6 @@ function newId() {
   return `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Two plain starters in each category. Outfits stay locked. */
-const BASIC_FOR_ALL: Array<[WardrobeKind, string]> = [
-  ["衣服", "卡其便服"],
-  ["衣服", "白色睡衣"],
-  ["髮型", "黑色齊耳短髮"],
-  ["髮型", "黑色直長髮"],
-  ["帽子", "深藍棒球帽"],
-  ["帽子", "紅色毛線帽"],
-  ["鞋子", "運動鞋"],
-  ["鞋子", "皮鞋"],
-  ["飾物", "黑色眼鏡"],
-  ["飾物", "紅色圍巾"],
-  ["表情", "微笑"],
-  ["表情", "冷臉"],
-  ["動作", "站立"],
-  ["動作", "行走"],
-  ["動態", "點頭"],
-  ["動態", "揮手"],
-  ["外套", "短外套"],
-  ["外套", "風衣"],
-  ["背景", "學校"],
-  ["背景", "教室"],
-];
 
 async function ensureTable() {
   const sql = await getSql();
@@ -156,78 +136,172 @@ async function ensureTable() {
   await sql.query(`alter table wardrobe_designs add column if not exists unlock text not null default ''`);
   await sql.query(`alter table wardrobe_designs add column if not exists src text not null default ''`);
   await sql.query(`alter table wardrobe_designs add column if not exists listed integer not null default 1`);
-  const hairRename: Record<string, string> = {
-    短髮: "黑色齊耳短髮",
-    長髮: "黑色直長髮",
-    束髮: "淺棕低髻",
-    馬尾: "淺棕高馬尾",
-    編髮: "淺棕側編",
-    染髮: "赤色長髮",
+  // 舊 DB 嘅 listed 欄可能係 default 0 建立，add column if not exists 改唔到佢，
+  // 令全部項目預設下架。強制欄位預設 1，再一次性將現有項目全部上架；
+  // marker 之後 GM 自己下架唔會被沖走。
+  await sql.query(`alter table wardrobe_designs alter column listed set default 1`);
+  await sql.query(`create table if not exists wardrobe_listed_default_done (id text primary key)`);
+  const listedFix = await sql.query<{ id: string }>(
+    `select id from wardrobe_listed_default_done where id = 'all-listed-v1'`,
+  );
+  if (!listedFix[0]) {
+    await sql.query(`update wardrobe_designs set listed = 1 where listed = 0`);
+    await sql.query(
+      `insert into wardrobe_listed_default_done (id) values ('all-listed-v1') on conflict (id) do nothing`,
+    );
+  }
+  // 更衣室移除舊東西：舊目錄（BASIC + EXTRA）全部清走，只保留新目錄
+  // （階層 N/R 套裝、武器 R、背包對應件）同 GM 自行新增嘅項目。
+  // 舊名（改名前）一併清，免得殘留；新目錄 id 永遠唔刪。
+  const oldHairNames = ["短髮", "長髮", "束髮", "馬尾", "編髮", "染髮"];
+  for (const name of oldHairNames) {
+    await sql.query(`delete from wardrobe_designs where kind = '髮型' and name = $1`, [name]);
+  }
+  for (const name of Object.keys(LOOK_RENAMES)) {
+    await sql.query(
+      `delete from wardrobe_designs where name = $1
+       and id not like 'pack-item-%' and id not like 'suit-r-%' and id not like 'weapon-r-%'`,
+      [name],
+    );
+  }
+  for (const item of [...OLD_LOOKS, ...EXTRA_LOOKS]) {
+    await sql.query(
+      `delete from wardrobe_designs where kind = $1 and name = $2
+       and id not like 'pack-item-%' and id not like 'suit-r-%' and id not like 'weapon-r-%'`,
+      [item.kind, item.name],
+    );
+  }
+  // A55 更衣室合併種子：十階層套裝（N 新手／R 扭蛋）＋武器 R（擁有物品解鎖）＋背包飾物。
+  // 圖喺 public/wardrobe/（suit-*.webp、weapon-*-R.webp、pack-*.webp）。
+  // 現有行一律補／換 src 去新圖，但 GM 自己上載咗圖（data 長度 >= 64）就唔郁 src。
+  const suitSlug: Record<string, string> = {
+    貴族: "noble", 菁英: "elite", 官戶: "official", 富人: "rich", 軍戶: "military",
+    法戶: "law", 平民: "common", 香戶: "incense", 山民: "mountain", 貧民: "poor",
   };
-  for (const [from, to] of Object.entries(hairRename)) {
+  type WardrobeSeed = {
+    id: string;
+    name: string;
+    gender: WardrobeGender;
+    note: string;
+    kind: WardrobeKind;
+    unlock: string;
+    src: string;
+  };
+  // Starter N：十階層 × 男／女，id 沿用 starterSuitId（富人內部 key 不變，官戶新 id 自動生成）。
+  const starterSeeds: WardrobeSeed[] = STARTER_ORIGINS.flatMap((origin) =>
+    (["男", "女"] as const).map((gender) => ({
+      id: starterSuitId(origin, gender),
+      name: `${starterOriginLabel(origin)} N 套裝`,
+      gender,
+      note: `新角色${starterOriginLabel(origin)}階層起始套裝`,
+      kind: "套裝" as const,
+      unlock: "新手",
+      src: `/wardrobe/suit-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}-N.webp`,
+    })),
+  );
+  // R 套裝：十階層 × 男／女，入扭蛋池。
+  const suitRSeeds: WardrobeSeed[] = STARTER_ORIGINS.flatMap((origin) =>
+    (["男", "女"] as const).map((gender) => ({
+      id: `suit-r-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}`,
+      name: `${starterOriginLabel(origin)} R 套裝`,
+      gender,
+      note: `${starterOriginLabel(origin)}階層 R 套裝`,
+      kind: "套裝" as const,
+      unlock: "扭蛋",
+      src: `/wardrobe/suit-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}-R.webp`,
+    })),
+  );
+  // 武器 R：21 種（唔包拳腳），kind=飾物、通用；名用「<武器中文名> R」，
+  // look-board ownsWardrobeCounterpart 剝走尾綴 R 後全名相等配對，擁有該武器即自動解鎖。
+  // [gear slug（id 用）, 中文名（同 gear.ts WEAPONS 一致）, 圖檔 slug]
+  // 圖檔 slug 只得金屬棒同 gear slug 唔同：gear=rod，圖檔=weapon-metal-rod-R.webp。
+  const weaponRSeeds: WardrobeSeed[] = (
+    [
+      ["belt", "皮帶", "belt"],
+      ["utility-knife", "萬用刀", "utility-knife"],
+      ["dagger", "匕首", "dagger"],
+      ["club", "木棒", "club"],
+      ["rod", "金屬棒", "metal-rod"],
+      ["hammer", "錘子", "hammer"],
+      ["shortsword", "短劍", "shortsword"],
+      ["blade", "大刀", "blade"],
+      ["maul", "大錘", "maul"],
+      ["staff", "長棍", "staff"],
+      ["spear", "長矛", "spear"],
+      ["thrown", "投擲武器", "thrown"],
+      ["airgun", "氣槍", "airgun"],
+      ["bow", "弓", "bow"],
+      ["crossbow", "弩", "crossbow"],
+      ["pistol", "手槍", "pistol"],
+      ["smg", "衝鋒槍", "smg"],
+      ["shotgun", "散彈槍", "shotgun"],
+      ["rifle", "步槍", "rifle"],
+      ["dmr", "精準步槍", "dmr"],
+      ["mg", "機關槍", "mg"],
+    ] as const
+  ).map(([gearSlug, name, fileSlug]) => ({
+    id: `weapon-r-${gearSlug}`,
+    name: `${name} R`,
+    gender: "通用" as const,
+    note: `武器 · 擁有${name}即解鎖`,
+    kind: "飾物" as const,
+    unlock: "擁有物品",
+    src: `/wardrobe/weapon-${fileSlug}-R.webp`,
+  }));
+  for (const item of starterSeeds) {
     await sql.query(
-      `update wardrobe_designs set name = $2 where kind = '髮型' and name = $1 and not exists (
-         select 1 from wardrobe_designs existing where existing.kind = '髮型' and existing.name = $2
-       )`,
-      [from, to],
+      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
+       values ($1,$2,$3,$4,'','','',$5,$6,$7,$8,1) on conflict (id) do nothing`,
+      [item.id, item.name, item.gender, item.note, Date.now(), item.kind, item.unlock, item.src],
     );
-  }
-  const colorNames = Object.entries(LOOK_RENAMES).sort((a, b) => b[0].length - a[0].length);
-  for (const [from, to] of colorNames) {
+    // 舊 DB 現有行：name 只喺現有值係舊預設名格式（「<階層> N 套裝」，含舊顯示名
+    // 「富人 N 套裝」）時先更新做新顯示名，GM 自訂改名保留唔沖走；
+    // src 換新圖邏輯不變（GM 上載圖保護）。
     await sql.query(
-      `update wardrobe_designs set name = $2 where name = $1 and not exists (
-         select 1 from wardrobe_designs existing where existing.name = $2 and existing.kind = wardrobe_designs.kind
-       )`,
-      [from, to],
+      `update wardrobe_designs
+       set name = case
+             when name ~ '^(貴族|富人|富戶|菁英|官戶|香戶|平民|山民|軍戶|法戶|貧民) N 套裝$' then $2
+             else name
+           end,
+           src = case when length(coalesce(data, '')) >= 64 then src else $3 end
+       where id = $1`,
+      [item.id, item.name, item.src],
     );
   }
-  const suits = await sql.query<{ id: string; note: string }>(`select id, note from wardrobe_designs where note like '%／%'`);
-  for (const row of suits) {
-    const next = row.note
-      .split("／")
-      .map((part) => {
-        const body = part.slice(1);
-        const renamed = LOOK_RENAMES[body];
-        return renamed ? `${part.slice(0, 1)}${renamed}` : part;
-      })
-      .join("／");
-    if (next !== row.note) await sql.query(`update wardrobe_designs set note = $2 where id = $1`, [row.id, next]);
-  }
-  for (const item of [...BASIC_LOOKS, ...EXTRA_LOOKS]) {
-    const found = await sql.query<{ id: string }>(
-      `select id from wardrobe_designs where kind = $1 and name = $2 limit 1`,
-      [item.kind, item.name],
-    );
-    if (found[0]) continue;
+  for (const item of [...suitRSeeds, ...weaponRSeeds]) {
     await sql.query(
-      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src)
-       values ($1,$2,$3,$4,'','','',$5,$6,$7,$8)`,
-      [newId(), item.name, item.gender, item.note ?? "", Date.now(), item.kind, gachaLook(item.kind, item.name) ? "扭蛋" : item.unlock, item.src ?? ""],
+      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
+       select $1,$2,$3,$4,'','','',$5,$6,$7,$8,1
+       where not exists (select 1 from wardrobe_designs where id = $1)`,
+      [item.id, item.name, item.gender, item.note, Date.now(), item.kind, item.unlock, item.src],
     );
-  }
-  for (const item of EXTRA_LOOKS) {
-    if (!gachaLook(item.kind, item.name)) continue;
+    // 現有行補／換 src（GM 上載圖保護）；name 唔郁，唔沖走 GM 改過嘅名。
     await sql.query(
-      `update wardrobe_designs set unlock = '扭蛋' where kind = $1 and name = $2 and unlock = ''`,
-      [item.kind, item.name],
+      `update wardrobe_designs
+       set src = case when length(coalesce(data, '')) >= 64 then src else $2 end
+       where id = $1`,
+      [item.id, item.src],
     );
   }
-  for (const [kind, name] of BASIC_FOR_ALL) {
-    await sql.query(`update wardrobe_designs set unlock = '基礎' where kind = $1 and name = $2 and unlock = ''`, [kind, name]);
+
+  // 每個背包物品一個更衣室對應項目（飾物／手持）：擁有該物品即解鎖（look-board ownsWardrobeCounterpart 同名配對）。
+  // 圖按 PACK_CATALOG 次序喺 public/wardrobe/pack-01..56.webp（A55 同名新圖覆蓋）。
+  for (const [index, item] of PACK_CATALOG.entries()) {
+    const src = `/wardrobe/pack-${String(index + 1).padStart(2, "0")}.webp`;
+    await sql.query(
+      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
+       select $1,$2,'通用',$3,'','','',$4,'飾物','擁有物品',$5,1
+       where not exists (select 1 from wardrobe_designs where kind = '飾物' and name = $2)`,
+      [`pack-item-${item.name}`, item.name, `背包物品 · ${item.category}`, Date.now(), src],
+    );
+    // 舊 DB 現有行 src 一律換去同名新圖路徑（GM 上載圖保護），唔再只補空 src。
+    await sql.query(
+      `update wardrobe_designs set src = $3 where kind = '飾物' and name = $1 and id = $2
+       and length(coalesce(data, '')) < 64`,
+      [item.name, `pack-item-${item.name}`, src],
+    );
   }
   await sql.query(`update wardrobe_designs set unlock = '未解鎖' where unlock = ''`);
-  const { readWardrobeManifest } = await import("./wardrobe-store.ts");
-  for (const [key, url] of Object.entries(readWardrobeManifest())) {
-    const slash = key.indexOf("/");
-    if (slash < 1) continue;
-    const kind = key.slice(0, slash);
-    const name = LOOK_RENAMES[key.slice(slash + 1)] ?? key.slice(slash + 1);
-    await sql.query(
-      `update wardrobe_designs set src = $3
-       where kind = $1 and name = $2 and length(coalesce(data, '')) < 64`,
-      [kind, name, url],
-    );
-  }
 }
 
 function parseImage(dataUrl: string) {
@@ -275,7 +349,7 @@ export async function listGachaPrizes() {
   await ensureTable();
   const sql = await getSql();
   return sql.query<{ id: string; name: string; kind: string }>(
-    `select id, name, kind from wardrobe_designs where unlock = '扭蛋' and listed <> 0 order by name`,
+    `select id, name, kind from wardrobe_designs where unlock = '扭蛋' and listed <> 0 and kind <> '背景' and (length(coalesce(src,'')) > 0 or length(coalesce(data,'')) > 32) order by name`,
   );
 }
 
@@ -331,8 +405,8 @@ export const saveWardrobeFn = createServerFn({ method: "POST" })
     const id = newId();
     const at = Date.now();
     await sql.query(
-      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'')`,
+      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'',1)`,
       [
         id,
         data.name.trim(),

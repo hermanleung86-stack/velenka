@@ -87,6 +87,7 @@ export type AttributeBlock = {
 };
 
 export type Weapon = {
+  temporary?: boolean;
   name: string;
   range: string;
   damage: string;
@@ -96,6 +97,7 @@ export type Weapon = {
 };
 
 export type Armor = {
+  temporary?: boolean;
   name: string;
   armor: string;
   req: string;
@@ -201,6 +203,11 @@ export type Downtime = {
   rumor: number;
   rumorKnown: boolean;
   storyUnlocked: boolean;
+  growthPoints?: number;
+  gachaDraws?: number;
+  /** 舊自選 token，讀取時每 1 個折 $100 優惠券。 */
+  choiceTokens?: number;
+  couponBalance?: number;
   look: CharacterLook;
 };
 
@@ -289,6 +296,12 @@ export type Character = {
   stress: Resource;
   leadership: Resource;
   knowledge: Resource;
+  /** Morale 士氣。唔喺 Sheet 入面，預設 0，clamp 0..99，冇 max；舊卡缺省當 0。 */
+  morale?: number;
+  /** GM 手動標記 5 格（隊伍頁背包下面 checkbox），逐角色存，預設全空。 */
+  gmChecks?: boolean[];
+  /** 買過／擁有過嘅裝備永久解鎖 key，之後裝備唔再問付費免費。 */
+  gearUnlocked?: string[];
   /** 特殊能量。電系第一格是電池，生命系第一格是生命能量。 */
   pools?: [Resource, Resource];
   armor: number;
@@ -368,6 +381,7 @@ export type RosterEntry = {
   hp?: Resource;
   energy?: Resource;
   stress?: Resource;
+  morale?: number;
   items?: string[];
   weapons?: Weapon[];
   armors?: Armor[];

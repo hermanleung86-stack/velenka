@@ -41,6 +41,11 @@ export function downtimeOf(character: Character): Downtime {
     rumor: Math.max(0, Math.round(Number(character.downtime?.rumor) || 0)),
     rumorKnown: Boolean(character.downtime?.rumorKnown),
     storyUnlocked: Boolean(character.downtime?.storyUnlocked),
+    growthPoints: Math.max(0, Math.round(Number(character.downtime?.growthPoints) || 0)),
+    gachaDraws: Math.max(0, Math.round(Number(character.downtime?.gachaDraws) || 0)),
+    choiceTokens: 0,
+    couponBalance: Math.max(0, Math.round(Number(character.downtime?.couponBalance) || 0))
+      + Math.max(0, Math.round(Number(character.downtime?.choiceTokens) || 0)) * 100,
     look: {
       build: character.downtime?.look?.build === "瘦" || character.downtime?.look?.build === "壯"
         ? character.downtime.look.build

@@ -31,10 +31,13 @@ import { skillLabel, skillTone, skillTotal } from "./skills.ts";
 import { breakPenaltyFor } from "./stress-break.ts";
 import { resolvePartMarks, woundSkillDelta } from "./vitals.ts";
 import { ensureCharacter } from "./parse.ts";
+import { cashBalance } from "./cash.ts";
 import type { Character } from "./types.ts";
 
 export const SHEET_LAB_OWNER = "lab-sheet-owner";
 export const SHEET_LAB_ID = "sheetlab-lin";
+
+export type GearPayment = { mode: "paid" | "free"; price?: number };
 
 export type SheetAction =
   | { kind: "harm"; id: string; part: PartKey; damage: number; pierce: number; block: boolean }
@@ -42,14 +45,17 @@ export type SheetAction =
   | { kind: "restore"; id: string; part: PartKey }
   | { kind: "wear"; id: string; handId: string }
   | { kind: "allocate"; id: string; groups: ArmorGroups }
-  | { kind: "armor"; id: string; ap: number }
+  | { kind: "armor"; id: string; ap: number; payment?: GearPayment }
   | { kind: "equip"; id: string; piece: "armor" | "shield"; equipped: boolean }
-  | { kind: "hold"; id: string; templateId: string }
+  | { kind: "hold"; id: string; templateId: string; payment?: GearPayment }
   | { kind: "unhold"; id: string; handId: string }
-  | { kind: "shield"; id: string; size: HeldShield["size"] }
+  | { kind: "shield"; id: string; size: HeldShield["size"]; payment?: GearPayment }
   | { kind: "shield-discard"; id: string }
   | { kind: "pack-add"; id: string; item: PackItem }
   | { kind: "pack-remove"; id: string; itemId: string }
+  | { kind: "pack-to-storage"; id: string; itemId: string }
+  | { kind: "storage-to-pack"; id: string; itemId: string }
+  | { kind: "storage-remove"; id: string; itemId: string }
   | { kind: "claim"; id: string; itemId: string };
 
 export { starterGear } from "./gear.ts";
@@ -113,6 +119,65 @@ function takeShield(character: Character, size: HeldShield["size"]) {
   };
   if (handsUsed(gear) > 2) return { character, note: "武器和盾牌合計最多佔用兩隻手。" };
   return { character: { ...character, gear }, note: "已持盾。" };
+}
+
+export function gearUnlockKeys(character: Character): string[] {
+  const keys = new Set<string>((character.gearUnlocked ?? []).map((k) => String(k).trim()).filter(Boolean));
+  for (const hand of character.gear?.hands ?? []) keys.add(`weapon:${hand.templateId}`);
+  if (character.gear?.armor) keys.add(`armor:${character.gear.armor.ap}`);
+  if (character.gear?.shield) keys.add(`shield:${character.gear.shield.size}`);
+  for (const w of character.weapons ?? []) if (w.name?.trim()) keys.add(`weapon-name:${w.name.trim()}`);
+  for (const a of character.armors ?? []) if (a.name?.trim()) keys.add(`armor-name:${a.name.trim()}`);
+  return [...keys];
+}
+export function isGearUnlocked(character: Character, key: string) { return gearUnlockKeys(character).includes(key); }
+export function withGearUnlock(character: Character, key: string): Character {
+  const keys = gearUnlockKeys(character);
+  if (!keys.includes(key)) keys.push(key);
+  return { ...character, gearUnlocked: keys };
+}
+function markTemporary(character: Character, unlockKey: string | undefined, temporary: boolean): Character {
+  if (!unlockKey) return character;
+  const [kind, ...rest] = unlockKey.split(":");
+  const value = rest.join(":");
+  const gear = character.gear ? structuredClone(character.gear) : character.gear;
+  if (gear) {
+    if (kind === "weapon") for (const h of gear.hands) if (h.templateId === value) h.temporary = temporary || undefined;
+    if (kind === "armor" && gear.armor && String(gear.armor.ap) === value) gear.armor.temporary = temporary || undefined;
+    if (kind === "shield" && gear.shield && gear.shield.size === value) gear.shield.temporary = temporary || undefined;
+  }
+  const weapons = (character.weapons ?? []).map((w) => kind === "weapon-name" && w.name.trim() === value ? { ...w, temporary: temporary || undefined } : w);
+  const armors = (character.armors ?? []).map((a) => kind === "armor-name" && a.name.trim() === value ? { ...a, temporary: temporary || undefined } : a);
+  return { ...character, gear, weapons, armors };
+}
+
+/** 任務開始休息：清走全部臨時（任務俾）物品／裝備。買咗嘅、storage、已解鎖全部保留。 */
+export function clearTemporaryGear(character: Character): { character: Character; removed: string[] } {
+  const removed: string[] = [];
+  const gear = character.gear ? structuredClone(character.gear) : character.gear;
+  if (gear) {
+    gear.hands = gear.hands.filter((h) => { if (h.temporary) removed.push(weaponById(h.templateId)?.name ?? h.templateId); return !h.temporary; });
+    if (gear.armor?.temporary) { removed.push(`護甲 AP${gear.armor.ap}`); gear.armor = null; }
+    if (gear.shield?.temporary) { removed.push(shieldSizeLabel(gear.shield.size)); gear.shield = null; }
+    const dropItem = (item: PackItem) => { const drop = item.temporary || item.ownership === "issued"; if (drop) removed.push(item.name); return !drop; };
+    gear.pack = gear.pack.filter(dropItem);
+    gear.storage = (gear.storage ?? []).filter(dropItem);
+  }
+  const weapons = (character.weapons ?? []).filter((w) => { if (w.temporary) removed.push(w.name); return !w.temporary; });
+  const armors = (character.armors ?? []).filter((a) => { if (a.temporary) removed.push(a.name); return !a.temporary; });
+  return { character: { ...character, gear, weapons, armors }, removed };
+}
+
+export function applyGearPayment(character: Character, payment?: GearPayment, unlockKey?: string) {
+  if (unlockKey && (character.gearUnlocked ?? []).includes(unlockKey)) return { character: withGearUnlock(markTemporary(character, unlockKey, false), unlockKey) };
+  if (!payment) return { character };
+  if (payment.mode === "free") return { character: markTemporary(character, unlockKey, true) }; // 臨時（任務俾）：唔永久解鎖，任務開始休息移除
+  const price = Math.round(Number(payment.price) || 0);
+  if (price <= 0) return { error: "付費要填價錢。" };
+  const balance = cashBalance(character);
+  if (balance < price) return { error: `現金不足（現金 ${balance}，價錢 ${price}）。` };
+  const paidCharacter = { ...markTemporary(character, unlockKey, false), downtime: { ...character.downtime, cash: balance - price, cashInitialized: true } };
+  return { character: unlockKey ? withGearUnlock(paidCharacter, unlockKey) : paidCharacter, price };
 }
 
 export function sheetAccess(userId: string, gm: boolean, ticket: string, ownerId: string) {
@@ -295,8 +360,10 @@ export function applySheetAction(
   } else if (action.kind === "armor") {
     const worn = wearArmor(character, action.ap);
     if (worn.character === character && !worn.note.includes("穿上")) return { error: worn.note };
-    next = worn.character;
-    note = worn.note;
+    const paid = applyGearPayment(worn.character, action.payment, `armor:${action.ap}`);
+    if ("error" in paid) return { error: paid.error };
+    next = paid.character;
+    note = worn.note + (paid.price ? ` 付費 ${paid.price}，現金剩 ${cashBalance(next)}。` : "");
   } else if (action.kind === "equip") {
     const worn = setEquipped(character, action.piece, action.equipped);
     if (worn.character === character) return { error: worn.note };
@@ -305,8 +372,10 @@ export function applySheetAction(
   } else if (action.kind === "hold") {
     const held = holdWeapon(character, action.templateId);
     if (held.character === character) return { error: held.note };
-    next = held.character;
-    note = held.note;
+    const paid = applyGearPayment(held.character, action.payment, `weapon:${action.templateId}`);
+    if ("error" in paid) return { error: paid.error };
+    next = paid.character;
+    note = held.note + (paid.price ? ` 付費 ${paid.price}，現金剩 ${cashBalance(next)}。` : "");
   } else if (action.kind === "unhold") {
     const gear = character.gear;
     const weapon = gear?.hands.find((row) => row.id === action.handId);
@@ -316,8 +385,10 @@ export function applySheetAction(
   } else if (action.kind === "shield") {
     const taken = takeShield(character, action.size);
     if (taken.character === character) return { error: taken.note };
-    next = taken.character;
-    note = taken.note;
+    const paid = applyGearPayment(taken.character, action.payment, `shield:${action.size}`);
+    if ("error" in paid) return { error: paid.error };
+    next = paid.character;
+    note = taken.note + (paid.price ? ` 付費 ${paid.price}，現金剩 ${cashBalance(next)}。` : "");
   } else if (action.kind === "shield-discard") {
     const gear = character.gear;
     if (!gear?.shield) return { error: "沒有可丟棄的盾牌。" };
@@ -328,14 +399,35 @@ export function applySheetAction(
     const item = { ...action.item, slots: knownSlots(action.item.name) };
     if (character.gear.pack.some((row) => row.id === item.id)) return { error: "這件已在背包裡。" };
     const check = canPack(character.gear, item);
-    if (!check.ok) return { error: check.reason };
-    next = { ...character, gear: { ...character.gear, pack: [...character.gear.pack, item] } };
-    note = "已放入背包。穿上的護甲和手上的武器不佔格。";
-  } else if (action.kind === "pack-remove") {
+    if (!check.ok && item.bought) {
+      next = { ...character, gear: { ...character.gear, storage: [...(character.gear.storage ?? []), item] } };
+      note = "背包放唔落，已放入 Storage。";
+    } else {
+      if (!check.ok) return { error: check.reason };
+      next = { ...character, gear: { ...character.gear, pack: [...character.gear.pack, item] } };
+      note = "已放入背包。穿上的護甲和手上的武器不佔格。";
+    }
+  } else if (action.kind === "pack-remove" || action.kind === "pack-to-storage") {
     const gear = character.gear;
-    if (!gear?.pack.some((row) => row.id === action.itemId)) return { error: "背包裡沒有這件。" };
-    next = { ...character, gear: { ...gear, pack: gear.pack.filter((row) => row.id !== action.itemId) } };
-    note = "已從背包移除。";
+    const item = gear?.pack.find((row) => row.id === action.itemId);
+    if (!gear || !item) return { error: "背包裡沒有這件。" };
+    // 買咗／私人道具唔喺背包就入 storage；組織配發（臨時）移除即還返，唔入 storage。
+    const keep = !item.temporary && (item.bought || item.ownership === "personal");
+    next = { ...character, gear: { ...gear, pack: gear.pack.filter((row) => row.id !== action.itemId), storage: keep ? [...(gear.storage ?? []), item] : (gear.storage ?? []) } };
+    note = keep ? `${item.name}已放入 Storage。` : "已從背包移除。";
+  } else if (action.kind === "storage-to-pack") {
+    const gear = character.gear;
+    const item = gear?.storage?.find((row) => row.id === action.itemId);
+    if (!gear || !item) return { error: "Storage 裡沒有這件。" };
+    const check = canPack(gear, item);
+    if (!check.ok) return { error: check.reason };
+    next = { ...character, gear: { ...gear, pack: [...gear.pack, item], storage: (gear.storage ?? []).filter((row) => row.id !== action.itemId) } };
+    note = `${item.name}已搬入背包。`;
+  } else if (action.kind === "storage-remove") {
+    const gear = character.gear;
+    if (!gear?.storage?.some((row) => row.id === action.itemId)) return { error: "Storage 裡沒有這件。" };
+    next = { ...character, gear: { ...gear, storage: (gear.storage ?? []).filter((row) => row.id !== action.itemId) } };
+    note = "已從 Storage 丟棄。";
   } else if (action.kind === "claim") {
     if (!character.gear) return { error: "沒有背包模型。" };
     const item = character.gear.pack.find((row) => row.id === action.itemId);

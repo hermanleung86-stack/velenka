@@ -28,8 +28,12 @@ import {
   type StatField,
 } from "./types.ts";
 import {
+  applyRest,
   applyStat,
+  clampMorale,
+  normalizeGmChecks,
   clampResource,
+  sheetRestBaseline,
   ensureCharacter,
   parseCharacter,
   mergeAttributeRows,
@@ -40,6 +44,7 @@ import {
 import { loadPlaySnapshots, savePlaySnapshot, clearPlaySnapshots, clearAllPlaySnapshots, withLivePlay } from "./play-db.ts";
 import { listGraveIds } from "./grave.ts";
 import { ADMIN_PIN } from "../admin-gate.ts";
+import { logAdmin } from "./admin-desks.ts";
 import { readGameRules } from "./rules.ts";
 import { partsForCharacter, sealBatch1Vitals } from "./vitals.ts";
 import { clampLiveHp, stampAttributeScores } from "./hp-rules.ts";
@@ -885,6 +890,160 @@ export const setStoryUnlockFn = createServerFn({ method: "POST" })
     return { unlocked: data.unlocked };
   });
 
+const GmResource = z.object({
+  current: z.number().int().min(0).max(999),
+  max: z.number().int().min(0).max(999),
+});
+
+/** GM 直接改玩家角色（角色庫編輯）：同玩家卡同一條儲存路徑，唔郁其他欄位。 */
+export const gmEditCharacterFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      clerkPin: z.string().max(12),
+      id: z.string().min(1).max(80),
+      name: z.string().trim().min(1).max(40),
+      occupation: z.string().max(60),
+      affiliation: z.string().max(60),
+      origin: z.string().max(40),
+      tags: z.array(z.string().trim().min(1).max(24)).max(12),
+      hp: GmResource,
+      energy: GmResource,
+      stress: GmResource,
+      attributes: z
+        .array(
+          z.object({
+            name: z.string().max(24),
+            value: z.number().int().min(-99).max(99),
+            skillName: z.string().max(24),
+            skillValue: z.number().int().min(-99).max(99),
+          }),
+        )
+        .max(12),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以改玩家角色");
+    await ensureHubLoaded();
+    const parsed = await resolveCharacter(data.id.trim());
+    const before = `${parsed.name}｜${parsed.occupation}｜命${parsed.hp.current}/${parsed.hp.max} 能${parsed.energy.current}/${parsed.energy.max} 壓${parsed.stress.current}/${parsed.stress.max}`;
+    const next: Character = {
+      ...parsed,
+      name: data.name,
+      occupation: data.occupation,
+      affiliation: data.affiliation,
+      origin: data.origin,
+      tags: data.tags,
+      hp: clampResource({ ...parsed.hp, ...data.hp }),
+      energy: clampResource({ ...parsed.energy, ...data.energy }),
+      stress: clampResource({ ...parsed.stress, ...data.stress }),
+      attributes: parsed.attributes.map((block, index) => {
+        const edit = data.attributes[index];
+        return edit
+          ? { ...block, name: edit.name, value: edit.value, skillName: edit.skillName, skillValue: edit.skillValue }
+          : block;
+      }),
+    };
+    fullMap().set(parsed.tabId, { character: next, base: parsed });
+    clearStatOverlays(parsed.tabId);
+    rememberParsed(next);
+    const at = Date.now();
+    writeHubCharacter(next, "play", at, { replaceCard: true });
+    await savePlaySnapshot(next, at);
+    const after = `${next.name}｜${next.occupation}｜命${next.hp.current}/${next.hp.max} 能${next.energy.current}/${next.energy.max} 壓${next.stress.current}/${next.stress.max}`;
+    await logAdmin("GM 改角色", `${parsed.tabId}：${before} → ${after}`);
+    return { character: { ...next, playUpdatedAt: at } };
+  });
+
+const GM_STAT_LABEL = { hp: "生命", stress: "壓力", energy: "能量", leadership: "Tactic（領導）", morale: "Morale" } as const;
+
+/** GM 喺隊伍頁直接調單一數值：同玩家卡同一條儲存路徑，clamp 0..max，寫操作紀錄。 */
+export const gmAdjustStatFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      clerkPin: z.string().max(12),
+      id: z.string().min(1).max(80),
+      field: z.enum(["hp", "stress", "energy", "leadership", "morale"]),
+      value: z.number().int().min(0).max(999),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以調數值");
+    return enqueuePlay(data.id, async () => {
+      await ensureHubLoaded();
+      const live = await resolveCharacter(data.id.trim());
+      if (data.field === "morale") {
+        // Morale 唔喺 Sheet 入面：冇 STAT_CELLS overlay，淨係寫 hub + play snapshot。
+        const beforeMorale = clampMorale(live.morale);
+        const morale = clampMorale(data.value);
+        if (morale === beforeMorale) {
+          return { tabId: live.tabId, field: data.field, value: morale, resource: { current: morale, max: 99, label: "Morale" } };
+        }
+        const nextMorale: Character = { ...live, morale };
+        const atMorale = Date.now();
+        writeHubCharacter(nextMorale, "play", atMorale);
+        await savePlaySnapshot(nextMorale, atMorale);
+        const fullMorale = fullMap().get(live.tabId);
+        if (fullMorale) fullMap().set(live.tabId, { character: { ...fullMorale.character, morale }, base: fullMorale.base });
+        rememberParsed({ ...live, morale });
+        await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL.morale} ${beforeMorale} → ${morale}`);
+        return { tabId: live.tabId, field: data.field, value: morale, resource: { current: morale, max: 99, label: "Morale" } };
+      }
+      const before = live[data.field];
+      const next = applyStat(live, data.field, data.value);
+      const resource = next[data.field];
+      if (resource.current === before.current) {
+        return { tabId: live.tabId, field: data.field, value: resource.current, resource };
+      }
+      const cell = STAT_CELLS[data.field].current;
+      overlayMap().set(memKey(live.tabId, cell), {
+        cell,
+        value: String(resource.current),
+        lastSeen: liveStat(live, data.field),
+      });
+      const at = Date.now();
+      writeHubCharacter(next, "play", at);
+      await savePlaySnapshot(next, at);
+      const full = fullMap().get(live.tabId);
+      if (full) fullMap().set(live.tabId, { character: applyStat(full.character, data.field, resource.current), base: full.base });
+      rememberParsed({ ...live, [data.field]: resource });
+      await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL[data.field]} ${before.current}/${before.max} → ${resource.current}/${resource.max}`);
+      return { tabId: live.tabId, field: data.field, value: resource.current, resource };
+    });
+  });
+
+
+/** GM 喺隊伍頁手動標記 5 格 checkbox：逐角色存，同 Morale 一樣寫 hub + play snapshot。 */
+export const gmSetChecksFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      clerkPin: z.string().max(12),
+      id: z.string().min(1).max(80),
+      checks: z.array(z.boolean()).length(5),
+    }),
+  )
+  .handler(async ({ data }) => {
+    if (data.clerkPin !== ADMIN_PIN) throw new Error("只有 GM 可以標記");
+    return enqueuePlay(data.id, async () => {
+      await ensureHubLoaded();
+      const live = await resolveCharacter(data.id.trim());
+      const before = normalizeGmChecks(live.gmChecks);
+      const gmChecks = normalizeGmChecks(data.checks);
+      if (before.every((v, i) => v === gmChecks[i])) {
+        return { tabId: live.tabId, gmChecks };
+      }
+      const next: Character = { ...live, gmChecks };
+      const at = Date.now();
+      writeHubCharacter(next, "play", at, { gmChecks: true });
+      await savePlaySnapshot(next, at);
+      const full = fullMap().get(live.tabId);
+      if (full) fullMap().set(live.tabId, { character: { ...full.character, gmChecks }, base: full.base });
+      rememberParsed({ ...live, gmChecks });
+      const mark = (rows: boolean[]) => rows.map((v) => (v ? "☑" : "☐")).join("");
+      await logAdmin("GM 標記", `${live.name}（${live.tabId}）${mark(before)} → ${mark(gmChecks)}`);
+      return { tabId: live.tabId, gmChecks };
+    });
+  });
+
 export const getControlFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -1561,6 +1720,8 @@ export const updateCharacterFn = createServerFn({ method: "POST" })
     const next: Character = {
       ...parsed,
       ...incoming,
+      // GM 標記唔俾玩家儲存覆蓋／偽造，只准 gmSetChecksFn 改。
+      gmChecks: normalizeGmChecks(parsed.gmChecks),
       tabId: parsed.tabId,
       portrait: parsed.portrait,
       downtime: { ...downtimeOf(parsed), ...incoming.downtime, cash: parsed.downtime?.cash ?? 0, cashInitialized: true },
@@ -2045,6 +2206,36 @@ async function currentAdventureIds(): Promise<string[]> {
 export const loadAdventureFn = createServerFn({ method: "GET" }).handler(
   async () => currentAdventureIds(),
 );
+
+/** 休息：同角色卡「休息」一樣（applyRest + sheetRestBaseline），逐個成員寫入。
+ *  clearTemporary=true（任務開始）：順便清走全部臨時（任務俾）物品／裝備。 */
+export async function restTeamMembers(ids: string[], clearTemporary = false): Promise<{ tabId: string; line: string; ok: boolean }[]> {
+  await ensureHubLoaded();
+  const results: { tabId: string; line: string; ok: boolean }[] = [];
+  for (const id of ids) {
+    try {
+      const live = await resolveCharacter(id);
+      const rested = applyRest(live, sheetRestBaseline(live));
+      const { clearTemporaryGear } = await import("./sheet-play.ts");
+      const cleared = clearTemporary ? clearTemporaryGear(rested) : { character: rested, removed: [] as string[] };
+      const next = cleared.character;
+      const at = Date.now();
+      writeHubCharacter(next, "play", at);
+      await savePlaySnapshot(next, at);
+      rememberParsed(next);
+      const full = fullMap().get(live.tabId);
+      if (full) fullMap().set(live.tabId, { character: next, base: full.base });
+      results.push({
+        tabId: live.tabId,
+        ok: true,
+        line: `${live.name} 已休息：生命 ${next.hp.current}/${next.hp.max}、能量 ${next.energy.current}/${next.energy.max}、壓力 ${next.stress.current}/${next.stress.max}${cleared.removed.length ? `；清走臨時：${cleared.removed.join("、")}` : ""}`,
+      });
+    } catch {
+      results.push({ tabId: id, ok: false, line: `${id} 休息失敗（找不到角色）` });
+    }
+  }
+  return results;
+}
 
 export const prepPartyFn = createServerFn({ method: "POST" })
   .validator(z.object({ kind: z.enum(["hp", "energy", "stress"]) }))
