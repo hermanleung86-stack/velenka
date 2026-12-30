@@ -2632,6 +2632,11 @@
         </div>
 
 
+        <div id="legend-approved" hidden>
+          <h3 class="cases-subhead">市民投稿 · 已上架</h3>
+          <div class="cases-grid" id="legend-approved-grid"></div>
+        </div>
+
         <h3 class="cases-subhead">你也聽過甚麼嗎？</h3>
         <div class="submit-box">
           <p>怪談卷宗不只收官方紀錄。市民之間流傳的說法——某條巷子、某班車、某扇不該打開的門——都可以投稿進來，寫下你聽過的版本。</p>
@@ -2664,7 +2669,7 @@
           <div class="submit-success" id="legend-success" hidden tabindex="-1">
             <h4>已收到，管理員審核批准後上架。</h4>
             <p id="legend-success-detail"></p>
-            <p class="small" style="color:var(--archive)">示範版：正式投稿功能即將開放。你可以先複製投稿內容，保存下來。</p>
+            <p class="small" style="color:var(--archive)">投稿已送到管理員那邊，批准之後上架。你也可以複製一份保存。</p>
             <div class="cta-row">
               <button class="button button-gold" id="legend-copy" type="button">複製投稿內容</button>
               <button class="button button-ghost" id="legend-again" type="button">再投稿一則</button>
@@ -4327,6 +4332,45 @@
       });
 
 
+      /* Approved citizen kaidan, listed alongside the official cases */
+      (function () {
+        var wrap = document.getElementById('legend-approved');
+        var grid = document.getElementById('legend-approved-grid');
+        if (!wrap || !grid || !window.fetch) return;
+        fetch('/api/kaidan').then(function (res) { return res.json(); }).then(function (data) {
+          var rows = (data && data.rows) || [];
+          if (!rows.length) return;
+          rows.forEach(function (row) {
+            var card = document.createElement('article');
+            card.className = 'case-card';
+            var body = document.createElement('div');
+            body.className = 'case-body';
+            var meta = document.createElement('div');
+            meta.className = 'case-meta';
+            meta.textContent = '市民投稿 · ' + (row.nickname || '匿名市民');
+            var title = document.createElement('h3');
+            title.textContent = row.title || '';
+            var place = document.createElement('p');
+            place.className = 'case-place';
+            place.textContent = row.place || '';
+            var content = document.createElement('p');
+            content.className = 'body';
+            content.textContent = row.content || '';
+            var stamp = document.createElement('span');
+            stamp.className = 'truth-stamp';
+            stamp.textContent = '真實性：未定';
+            body.appendChild(meta);
+            body.appendChild(title);
+            body.appendChild(place);
+            body.appendChild(content);
+            body.appendChild(stamp);
+            card.appendChild(body);
+            grid.appendChild(card);
+          });
+          wrap.hidden = false;
+        }).catch(function () {});
+      })();
+
       /* Legend submission: live count, >=50 chars, admin-approval notice */
       var legendForm = document.getElementById('legend-form');
       if (legendForm) {
@@ -4363,11 +4407,30 @@
           event.preventDefault();
           if (!legendValidate()) return;
           var nick = lNick.value.trim() || '匿名市民';
-          lDetail.textContent = '「' + lTitle.value.trim() + '」（' + lPlace.value.trim() +
-            '），投稿者：' + nick + '。批准之後，它會列入卷宗，與官方怪談並排陳列，真實性標示「未定」。';
-          legendForm.hidden = true;
-          lSuccess.hidden = false;
-          lSuccess.focus({ preventScroll: false });
+          lSubmit.disabled = true;
+          lHint.textContent = '送出中……';
+          fetch('/api/kaidan', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              title: lTitle.value.trim(),
+              place: lPlace.value.trim(),
+              content: lContent.value.trim(),
+              nickname: lNick.value.trim()
+            })
+          }).then(function (res) { return res.json().catch(function () { return {}; }); })
+            .then(function (data) {
+              if (!data || !data.ok) throw new Error((data && data.error) || '投稿失敗，請稍後再試');
+              lDetail.textContent = '「' + lTitle.value.trim() + '」（' + lPlace.value.trim() +
+                '），投稿者：' + nick + '。批准之後，它會列入卷宗，與官方怪談並排陳列，真實性標示「未定」。';
+              legendForm.hidden = true;
+              lSuccess.hidden = false;
+              lSuccess.focus({ preventScroll: false });
+            })
+            .catch(function (err) {
+              legendValidate();
+              lHint.textContent = err && err.message ? err.message : '投稿失敗，請稍後再試';
+            });
         });
         document.getElementById('legend-again').addEventListener('click', function () {
           legendForm.reset();

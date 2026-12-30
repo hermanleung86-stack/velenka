@@ -595,3 +595,230 @@ body[data-scene] main #stage .speech :is(p,small){width:fit-content}
  body.presenting[data-scene="3"] .wall #offer{animation:receiptPose 12s ease-in-out infinite}
 }
 @media(prefers-reduced-motion:no-preference){body[data-scene="0"] .wall #petCat{animation-delay:-6.2s}}
+
+/* ===== 身份借閱冊 redesign: night archive vault ===== */
+body[data-scene="0"] #roster{--art:url(0.webp)}body[data-scene="1"] #roster{--art:url(1.webp)}
+body[data-scene="2"] #roster{--art:url(2.webp)}body[data-scene="3"] #roster{--art:url(3.webp)}
+body[data-scene="4"] #roster{--art:url(4.webp)}
+#roster{--ink:#0a1512;--gold:#d8b878;--paper:#f7ecd2;--stamp:#9c3a28;
+ width:min(920px,100vw);height:min(94dvh,980px);max-height:none;margin:auto;padding:0;overflow:hidden;
+ background:var(--ink);border:1px solid #a98a56;border-radius:10px;box-shadow:0 30px 110px #000d,0 0 0 6px #0a151266}
+#roster::backdrop{background:#02080acc;backdrop-filter:blur(7px) saturate(.8)}
+#roster[open]{animation:rosterIn .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes rosterIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+#roster aside{display:flex;flex-direction:column;height:100%;max-height:none;min-height:0;padding:0;border:none;border-radius:0;
+ background:radial-gradient(120% 60% at 85% -10%,#2c4a3d66,transparent 55%),repeating-linear-gradient(115deg,#ffffff04 0 1px,transparent 1px 5px),linear-gradient(160deg,#12241e,#0a1512 55%,#0e1d18);
+ box-shadow:inset 0 0 0 1px #d8b87833,inset 0 0 90px #0009}
+#roster aside:before,#roster aside:after{display:none}
+#roster .title{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:14px;min-height:122px;
+ padding:22px 24px 18px;color:#f8eed3;border-bottom:3px double #d8b87888;
+ background:linear-gradient(90deg,#0a1512f2 34%,#0a1512b8 58%,#0a151233),var(--art) right 18%/cover no-repeat}
+#roster .title:before{display:none}
+#roster .archiveSeal{width:54px;flex:none;color:var(--gold);transform:rotate(-4deg);filter:drop-shadow(0 2px 6px #000a)}
+#roster .title h2{font:800 36px/1.25 var(--ser);letter-spacing:.14em;color:#fdf6e0;text-shadow:0 2px 10px #000}
+#roster .title h2:before{content:"瓦倫卡城  ·  市民檔案室  ·  CIVIL REGISTRY";display:block;font:600 11px/1.9 var(--ser);letter-spacing:.22em;color:var(--gold)}
+#roster .title small{margin-left:auto;flex:none;text-align:center;transform:rotate(-6deg);background:#f3e3bd;color:#8c3120;
+ border:3px double #9c3a28;padding:6px 10px;font:800 14px/1.35 var(--ser);letter-spacing:.18em;box-shadow:0 4px 14px #0008}
+#roster .title small:after{content:attr(data-folio);display:block;font:600 9px/1.5 monospace;letter-spacing:.12em;border-top:1px solid #9c3a2866;margin-top:2px}
+#roster .title button{flex:none;align-self:flex-start;width:42px;height:42px;min-height:42px;border:1px solid #d8b87888;border-radius:50%;
+ color:#f3e3bd;background:#0a1512aa;font-size:17px}
+#roster .title button:hover,#roster .title button:focus-visible{background:#24453a;color:#fff5de;outline:2px solid var(--gold);outline-offset:2px}
+#roster .tools{flex:none;display:flex;gap:10px;margin:16px 20px 12px}
+#roster .search{flex:1;display:flex;align-items:center;gap:9px;padding:0 14px;background:#06100ecc;border:1px solid #d8b87866;border-radius:6px;color:var(--gold)}
+#roster .search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px #d8b8782e}
+#roster #q{flex:1;min-width:0;height:48px;background:transparent;border:0;outline:none;box-shadow:none;color:#fff6df;font:16px var(--ser);color-scheme:dark}
+#roster #q::placeholder{color:#a9b4a2}
+#roster .new{flex:none;height:50px;padding:0 20px;background:linear-gradient(120deg,#8c3a28,#6e2a1e);color:#fff3da;border:1px solid #d8a878;
+ border-radius:6px;font:700 16px var(--ser);letter-spacing:.14em;box-shadow:0 6px 18px #0007,inset 0 1px #ffffff33}
+#roster .new:hover,#roster .new:focus-visible{background:linear-gradient(120deg,#a84832,#7e3222);outline:2px solid var(--gold);outline-offset:2px}
+#roster #tabs{flex:none;display:flex;gap:6px;margin:0 20px}
+#roster #tabs button{flex:1;min-width:0;min-height:48px;padding:6px 2px;background:#1b332a;color:#e9dcba;border:1px solid #d8b87840;border-bottom:none;
+ border-radius:8px 8px 0 0;font:600 15px var(--ser);letter-spacing:.06em}
+#roster #tabs button sup{margin-left:5px;font:700 12px Georgia;opacity:.85}
+#roster #tabs button:hover{color:#fff3da;background:#24453a}
+#roster #tabs button[aria-pressed=true]{background:linear-gradient(#fdf3d8,#f1e0ba);color:#5e2c1c;box-shadow:inset 0 4px var(--stamp);border-color:transparent;font-weight:800}
+#roster #list{flex:1;min-height:0;height:auto;max-height:none;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:10px;align-content:start;
+ margin:0;padding:16px 20px;background:linear-gradient(180deg,#f3e6c6,#e9d6ab);box-shadow:inset 0 12px 24px #6b4a1e33,inset 0 -14px 24px #6b4a1e2e;
+ scrollbar-color:#9c7c46 #e9d6ab;scrollbar-width:thin}
+#roster .player{margin:0;border:1px solid #a98a56;border-radius:7px;overflow:hidden;color:#2c2114;
+ background:linear-gradient(115deg,#fffaf0,#f6ead0 60%,#efdfba);box-shadow:0 5px 16px #4a34124d,inset 0 1px #fff}
+#roster .player summary{display:flex;align-items:center;gap:14px;min-height:82px;padding:10px 16px;cursor:pointer;list-style:none;color:#2c2114}
+#roster .player summary::-webkit-details-marker{display:none}
+#roster .player summary::before{content:"›";order:4;flex:none;width:auto;font:300 30px/1 Georgia;color:#9c6a34;transition:transform .22s}
+#roster .player[open] summary::before{transform:rotate(90deg)}
+#roster .player summary:hover{background:#a97a381c}
+#roster .player summary:focus-visible{outline:2px solid #9c3a28;outline-offset:-2px}
+#roster .faces{display:flex;flex:none;padding-left:12px}
+#roster .faces .photo{width:52px;height:66px;object-fit:cover;object-position:center top;margin-left:-12px;
+ border:2px solid #fffaf0;outline:1px solid #8a6a3e88;box-shadow:2px 3px 8px #35250559;background-color:#20362d}
+#roster .faces .photo:nth-child(1){transform:rotate(-3deg);z-index:3}
+#roster .faces .photo:nth-child(2){transform:rotate(2deg);z-index:2}
+#roster .faces .photo:nth-child(3){transform:rotate(-1deg)}
+#roster .player .who{flex:1;min-width:0}
+#roster .player .who b{display:block;font:800 22px/1.25 Georgia,var(--ser);letter-spacing:.04em}
+#roster .player .who small{display:block;margin-top:3px;font:13px/1.45 var(--ser);color:#6d5a3c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roster .player summary sup{flex:none;margin:0;padding:5px 11px;border-radius:999px;background:#17352b;color:#f0d9a4;
+ font:700 12px var(--ser);letter-spacing:.08em;box-shadow:inset 0 0 0 1px #d8b87866}
+#roster .player-chars{display:grid;gap:8px;padding:2px 12px 13px;background:linear-gradient(#8a6a3e14,#8a6a3e08)}
+#roster .entry{position:relative;display:flex;align-items:stretch;gap:0;min-height:92px;padding:9px 12px;color:#24302a;
+ background:linear-gradient(110deg,#fffdf4,#faf0d8);border:1px solid #b89b62;border-radius:6px;box-shadow:0 3px 10px #4a341233,inset 4px 0 #b89b62}
+#roster .entry[data-cat="學生"]{box-shadow:0 3px 10px #4a341233,inset 4px 0 #2e7d6b}
+#roster .entry[data-cat="靈探"]{box-shadow:0 3px 10px #4a341233,inset 4px 0 #5d4a7a}
+#roster .entry[data-cat="執法隊"]{box-shadow:0 3px 10px #4a341233,inset 4px 0 #3c5a74}
+#roster .entry[data-cat="邊防軍"]{box-shadow:0 3px 10px #4a341233,inset 4px 0 #5a6257}
+#roster .entry[data-cat="貴族"]{box-shadow:0 3px 10px #4a341233,inset 4px 0 #8c3a28}
+#roster .entry:before{content:attr(data-number);position:absolute;top:7px;right:12px;width:auto;font:600 11px 'Courier New',monospace;letter-spacing:.08em;color:#97835e}
+#roster .entry .pick{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:0;text-align:left;color:inherit;background:none;border:0}
+#roster .entry .photo{width:58px;height:74px;flex:none;object-fit:cover;object-position:center top;border:2px solid #fffdf2;
+ outline:1px solid #8a6a3e77;box-shadow:1px 3px 7px #3525054d;transform:none;background-color:#20362d}
+#roster .entry:nth-child(odd) .photo,#roster .entry:nth-child(even) .photo{transform:none}
+#roster .entry .who{flex:1;min-width:0}
+#roster .entry strong{display:block;font:800 19px/1.35 var(--ser);letter-spacing:.03em;overflow-wrap:anywhere}
+#roster .entry small{display:block;margin-top:2px;font:12.5px/1.45 Georgia,var(--ser);color:#6d5a3c;letter-spacing:.04em;overflow-wrap:anywhere}
+#roster .entry em{display:block;margin-top:5px;font:600 11.5px 'Courier New',monospace;font-style:normal;letter-spacing:.05em;color:#7c6a48}
+#roster .entry .category{flex:none;align-self:center;margin-top:16px;padding:3px 8px;border:1.5px solid #9c3a28;border-radius:2px;
+ color:#8c3120;font:700 12px var(--ser);letter-spacing:.1em;transform:rotate(-4deg);background:#f3e3bd66}
+#roster .entry .category.plain{border-color:#97835e;color:#74634d;transform:none}
+#roster .entry .arrow{flex:none;align-self:center;color:#9c6a34;font-size:24px}
+#roster .entry:hover,#roster .entry:focus-within{background:linear-gradient(110deg,#fffef8,#fdf3da);box-shadow:0 7px 18px #4a34124d,inset 4px 0 #9c3a28}
+#roster .entry .pick:focus-visible{outline:2px solid #9c3a28;outline-offset:3px}
+#roster .entry .drop{position:absolute;right:10px;bottom:5px;min-height:26px;padding:2px 6px;background:none;border:0;border-radius:3px;
+ color:#8a4a3a;font-size:11px;opacity:.5}
+#roster .entry .drop:hover,#roster .entry .drop:focus-visible{opacity:1;text-decoration:underline;background:#9c3a2814}
+#roster .empty{grid-column:1/-1;padding:44px 16px;text-align:center;color:#5e4a2c;font:600 16px/1.8 var(--ser)}
+#roster .empty button{color:#8c3120;text-decoration:underline;font:inherit}
+#roster #pager{flex:none;margin:0;padding:11px 20px 3px;color:#e6d3a4;font:12.5px var(--ser);letter-spacing:.07em}
+#roster #pager button{color:#f0d9a4;min-width:40px;font-size:19px}
+#roster .notice{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:7px 16px 13px;
+ border-top:1px dashed #d8b87844;font:600 13px/1.4 var(--ser);color:#d9c69a}
+#roster .notice b{flex:none;font-size:11px;letter-spacing:.12em;padding:2px 5px;border:1px solid #c96a52;color:#eda58d;transform:rotate(-3deg)}
+@media(min-width:801px){
+ #roster #list{grid-template-columns:1fr 1fr}
+ #roster .player[open]{grid-column:1/-1}
+ #roster .player[open] .player-chars{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+}
+@media(max-width:800px){
+ #roster{width:100vw;height:100dvh;border:0;border-radius:0}
+ #roster .title{min-height:108px;padding:18px 16px 14px;gap:10px}
+ #roster .archiveSeal{width:42px}
+ #roster .title h2{font-size:28px}
+ #roster .title h2:before{font-size:9.5px;letter-spacing:.16em}
+ #roster .title small{font-size:12px;padding:5px 7px}
+ #roster .tools{margin:13px 12px 10px;gap:8px}
+ #roster .new{padding:0 13px;font-size:15px}
+ #roster #tabs{margin:0 12px;gap:4px}
+ #roster #tabs button{min-height:46px;font-size:13.5px}
+ #roster #tabs sup{display:block;margin:1px 0 0;line-height:1.1}
+ #roster #list{padding:12px;gap:9px}
+ #roster .player summary{min-height:76px;padding:9px 12px;gap:11px}
+ #roster .faces .photo{width:45px;height:58px}
+ #roster .player .who b{font-size:20px}
+ #roster .player summary sup{padding:4px 8px;font-size:11px}
+ #roster .entry{min-height:88px;padding:8px 10px}
+ #roster .entry .photo{width:51px;height:66px}
+ #roster .entry strong{font-size:17.5px}
+ #roster #pager{padding-inline:14px}
+}
+@media(max-width:380px){
+ #roster .title h2{font-size:24px}
+ #roster .title small{display:none}
+ #roster .entry .category{display:none}
+ #roster .player summary sup{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #roster.just-opened .player,#roster.just-opened #list>.entry{animation:rosterRow .38s both}
+ #roster.just-opened .player:nth-child(2),#roster.just-opened #list>.entry:nth-child(2){animation-delay:.03s}
+ #roster.just-opened .player:nth-child(3),#roster.just-opened #list>.entry:nth-child(3){animation-delay:.06s}
+ #roster.just-opened .player:nth-child(4),#roster.just-opened #list>.entry:nth-child(4){animation-delay:.09s}
+ #roster.just-opened .player:nth-child(5),#roster.just-opened #list>.entry:nth-child(5){animation-delay:.12s}
+ #roster.just-opened .player:nth-child(6),#roster.just-opened #list>.entry:nth-child(6){animation-delay:.15s}
+ #roster.just-opened .player:nth-child(n+7),#roster.just-opened #list>.entry:nth-child(n+7){animation-delay:.18s}
+ @keyframes rosterRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){#roster[open]{animation:none}#roster .player summary::before{transition:none}}
+
+/* Roster redesign refinements after first render */
+#roster .title{background:linear-gradient(90deg,#0a1512f7 42%,#0a1512d9 64%,#0a15124d),var(--art) right 16%/cover no-repeat}
+#roster .entry em{font-size:11px;letter-spacing:0;white-space:nowrap}
+@media(max-width:800px){
+ #roster .title{gap:8px;padding:16px 12px 13px}
+ #roster .archiveSeal{width:36px}
+ #roster .title h2{font-size:25px;letter-spacing:.1em}
+ #roster .title small{font-size:10.5px;padding:4px 6px;letter-spacing:.1em}
+ #roster .title button{width:36px;height:36px;min-height:36px}
+ #roster .entry em{font-size:10.5px}
+}
+
+/* Roster redesign QC fixes */
+#roster .title h2{min-width:0;white-space:normal}
+#roster .player .who small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#roster .player[data-cat="學生"]{box-shadow:0 5px 16px #4a34124d,inset 4px 0 #2e7d6b,inset 0 1px #fff}
+#roster .player[data-cat="靈探"]{box-shadow:0 5px 16px #4a34124d,inset 4px 0 #5d4a7a,inset 0 1px #fff}
+#roster .player[data-cat="執法隊"]{box-shadow:0 5px 16px #4a34124d,inset 4px 0 #3c5a74,inset 0 1px #fff}
+#roster .player[data-cat="邊防軍"]{box-shadow:0 5px 16px #4a34124d,inset 4px 0 #5a6257,inset 0 1px #fff}
+#roster .player[data-cat="貴族"]{box-shadow:0 5px 16px #4a34124d,inset 4px 0 #8c3a28,inset 0 1px #fff}
+#roster .entry .drop{position:static;flex:none;align-self:flex-end;min-height:40px;min-width:44px;padding:6px 8px;margin-left:2px;
+ background:#9c3a2810;border:1px solid #9c3a2833;border-radius:5px;color:#7e3222;font-size:12px;opacity:.85}
+#roster .entry .drop:hover,#roster .entry .drop:focus-visible{opacity:1;background:#9c3a2822;text-decoration:none}
+@media(max-width:800px){
+ #roster .title{padding-top:max(16px,env(safe-area-inset-top))}
+ #roster .notice{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+ #roster .title button{width:42px;height:42px;min-height:42px;flex:none}
+}
+@media(max-width:430px){
+ #roster .title h2:before{content:"瓦倫卡城  ·  市民檔案室"}
+ #roster .title small{display:none}
+ #roster .entry .category{display:none}
+ #roster .entry em{white-space:normal}
+}
+
+@media(max-width:430px){#roster .entry .arrow{display:none}#roster .entry em{font-size:10px}}
+@media(max-width:430px){#roster .title button{margin-left:auto}}
+
+/* Lobby top-right account button */
+#authBtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:30;
+ display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #d8b87899;border-radius:999px;
+ background:#0a1512cc;color:#ffe6b8;font:600 15px var(--ser);letter-spacing:.08em;text-decoration:none;
+ box-shadow:0 6px 22px #0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#authBtn:hover,#authBtn:focus-visible{background:#763527;color:#fff5de;outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:430px){#authBtn{min-height:42px;padding:0 14px;font-size:14px}}
+#topActions{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:30;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#topActions #authBtn{position:static}
+#adminBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #d8b87899;border-radius:50%;
+ background:#0a1512cc;color:#ffe6b8;box-shadow:0 6px 22px #0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#adminBtn:hover,#adminBtn:focus-visible{background:#763527;color:#fff5de;outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:430px){#adminBtn{width:42px;height:42px}}
+#topActions{z-index:3}
+#authBtn{max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* touch fix: no zoom hit-test drift, background/closed layers never intercept taps */
+.wall{pointer-events:none}
+dialog:not([open]){display:none!important}
+#build[hidden]{display:none!important}
+
+/* Series cards: equal aligned, per-card focal point (enforcement face was cropped) */
+main #scenes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,12px);align-items:stretch}
+main #scenes button{height:clamp(84px,13dvh,128px);min-width:0;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left}
+main #scenes button b{line-height:1.3;white-space:nowrap}
+main #scenes button:nth-child(1):before{background-position:32% 12%}
+main #scenes button:nth-child(2):before{background-position:68% 14%}
+main #scenes button:nth-child(3):before{background-position:42% 0%}
+main #scenes button:nth-child(4):before{background-position:42% 20%}
+main #scenes button:nth-child(5):before{background-position:72% 10%}
+@media(max-width:800px){
+ main #scenes button{height:clamp(72px,11dvh,96px);padding:7px 4px;align-items:center;text-align:center}
+ main #scenes button b{font-size:clamp(12px,3.4vw,14px)}
+}
+
+/* Enforcement scene: sharp 3.webp main image, blurred bleed must never cover/show through */
+.wall .bleed{z-index:0}
+.wall img{z-index:1}
+.wall img:is(#sip,#shot,#turn,#petCat,#offer){z-index:2}
+body[data-scene="3"] .wall .bleed{display:none}
+body[data-scene="3"] .wall #npc{filter:none!important;opacity:1!important}
+body[data-scene="3"] .wall #offer{display:none}
+
+/* Character select (身份借閱冊): whole sheet scrolls, top header/search/tabs are NOT frozen */
+#roster aside{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-color:#9c7c46 #0a1512;scrollbar-width:thin}
+#roster .title,#roster .tools,#roster #tabs{position:static}
+#roster #list{flex:none;min-height:0;overflow:visible}

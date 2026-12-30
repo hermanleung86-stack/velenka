@@ -69,9 +69,6 @@ export function CreationFlowDesk() {
     <div className="mt-6 space-y-4">
       <div>
         <h2 className="font-serif text-2xl">創建流程</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          主頁「創建角色」按這裡的順序一題一題問。題目、說明、例子和每個選項都可以改。改完要按保存。
-      </p>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -80,7 +77,6 @@ export function CreationFlowDesk() {
         />
         開放頭像生成
       </label>
-      <p className="-mt-2 text-xs leading-relaxed text-muted">關掉之後，玩家創建角色不會進入生成頭像。</p>
       </div>
       <label className="block text-xs text-muted">
         開頭說明
@@ -112,19 +108,16 @@ export function CreationFlowDesk() {
             <input value={step.title} onChange={(event) => patchStep(index, { title: event.target.value })} className={`${field} h-10`} />
           </label>
           <label className="block text-xs text-muted">
-            要填什麼
+            說明
             <textarea value={step.explain} rows={3} onChange={(event) => patchStep(index, { explain: event.target.value })} className={field} />
           </label>
           <label className="block text-xs text-muted">
             例子
             <input value={step.example} onChange={(event) => patchStep(index, { example: event.target.value })} className={`${field} h-10`} />
           </label>
-          {step.id === "boon" ? (
-            <p className="text-xs leading-relaxed text-muted">非術士都能立刻選擇一項特質。可以改字、改說明、加或刪。</p>
-          ) : null}
           {step.kind === "choice" ? (
             <div className="space-y-2">
-              <p className="text-xs text-muted">選項。名字是玩家選到的字，下面解釋這個選項是什麼。</p>
+              <p className="text-xs text-muted">選項</p>
               {step.choices.map((choice, choiceIndex) => (
                 <div key={`${step.id}-${choiceIndex}`} className="rounded-[var(--radius-sm)] border border-border p-2">
                   <label className="block text-[11px] text-muted">
@@ -136,7 +129,7 @@ export function CreationFlowDesk() {
                     />
                   </label>
                   <label className="mt-2 block text-[11px] text-muted">
-                    這個選項是什麼
+                    說明
                     <textarea
                       value={choice.explain}
                       rows={2}

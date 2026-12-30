@@ -17,7 +17,8 @@ import {
 import { loadCatalog } from "@/lib/sheet/server";
 import { PlayGear, commitLocalGear } from "./play-gear";
 import type { PackAddition } from "@/lib/sheet/pack-purchase";
-import type { SheetAction } from "@/lib/sheet/sheet-play";
+import { applyGearPayment, isGearUnlocked, type GearPayment, type SheetAction } from "@/lib/sheet/sheet-play";
+import { cashBalance } from "@/lib/sheet/cash";
 import { ChipEditor, EditableText } from "./editable";
 
 type PickerKind = "weapon" | "armor" | "item";
@@ -65,6 +66,9 @@ export function GearTab({
     slot?: ArmorSlot;
   } | null>(null);
   const [itemName, setItemName] = useState("");
+  const [pendingGear, setPendingGear] = useState<{ label: string; unlockKey: string; apply: (c: Character) => Character } | null>(null);
+  const [payMode, setPayMode] = useState<"paid" | "free">("free");
+  const [payPrice, setPayPrice] = useState("");
 
   function change(updater: (c: Character) => Character) {
     if (locked) {
@@ -77,21 +81,29 @@ export function GearTab({
   }
 
   function pickWeapon(item: Weapon, index?: number) {
-    change((c) => {
+    const unlockKey = `weapon-name:${item.name.trim()}`;
+    const apply = (c: Character) => {
       const weapons = c.weapons.slice();
       if (index == null) weapons.push(item);
       else weapons[index] = item;
       return { ...c, weapons };
-    });
+    };
+    if (isGearUnlocked(character, unlockKey)) { change((c) => { const paid = applyGearPayment(apply(c), { mode: "free" }, unlockKey); return "error" in paid ? c : paid.character; }); return; }
+    setPayMode("free"); setPayPrice("");
+    setPendingGear({ label: item.name, unlockKey, apply });
   }
 
   function pickArmor(item: Armor, slot: ArmorSlot) {
-    change((c) => {
+    const unlockKey = `armor-name:${item.name.trim()}`;
+    const apply = (c: Character) => {
       const armors = normalizeArmorSlots(c.armors);
       const index = slot === "body" ? 0 : 1;
       armors[index] = { ...item, slot };
       return { ...c, armors };
-    });
+    };
+    if (isGearUnlocked(character, unlockKey)) { change((c) => { const paid = applyGearPayment(apply(c), { mode: "free" }, unlockKey); return "error" in paid ? c : paid.character; }); return; }
+    setPayMode("free"); setPayPrice("");
+    setPendingGear({ label: item.name, unlockKey, apply });
   }
 
   function pickItem(name: string) {
@@ -436,6 +448,29 @@ export function GearTab({
             setPicker(null);
           }}
         />
+      )}
+
+      {pendingGear && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-bg/70 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="付費或臨時">
+          <div className="w-full max-w-sm rounded-t-[var(--radius-2xl)] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:rounded-[var(--radius-2xl)]">
+            <h2 className="font-serif text-xl">加入{pendingGear.label}</h2>
+            <p className="mt-1 text-sm text-muted">現金 {cashBalance(character)}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" aria-pressed={payMode === "free"} onClick={() => setPayMode("free")} className={cn("h-11 rounded-[var(--radius-sm)] text-sm", payMode === "free" ? "bg-fg text-bg" : "bg-elevated text-fg")}>臨時</button>
+              <button type="button" aria-pressed={payMode === "paid"} onClick={() => setPayMode("paid")} className={cn("h-11 rounded-[var(--radius-sm)] text-sm", payMode === "paid" ? "bg-fg text-bg" : "bg-elevated text-fg")}>付費</button>
+            </div>
+            {payMode === "paid" && (
+              <label className="mt-3 block text-xs text-muted">價錢
+                <input type="number" min={1} inputMode="numeric" value={payPrice} onChange={(e) => setPayPrice(e.target.value)} placeholder="填價錢" className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-base text-fg outline-none" />
+              </label>
+            )}
+            {payMode === "paid" && Number(payPrice) > cashBalance(character) && <p className="mt-2 text-sm text-weak-fg">現金不足</p>}
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setPendingGear(null)} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-elevated text-sm text-fg">取消</button>
+              <button type="button" disabled={payMode === "paid" && (!(Number(payPrice) > 0) || Number(payPrice) > cashBalance(character))} onClick={() => { const payment: GearPayment = payMode === "paid" ? { mode: "paid", price: Math.round(Number(payPrice)) } : { mode: "free" }; const pending = pendingGear; setPendingGear(null); change((c) => { const paid = applyGearPayment(pending.apply(c), payment, pending.unlockKey); if ("error" in paid) { toast.error(paid.error); return c; } return paid.character; }); }} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg disabled:opacity-40">確認加入</button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

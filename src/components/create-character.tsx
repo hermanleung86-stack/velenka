@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -19,6 +19,22 @@ import { REBUILD_STEPS, rebuildBrief } from "@/lib/sheet/core-rebuild";
 import type { Character } from "@/lib/sheet/types";
 
 type RebuildCard = ReturnType<typeof rebuildBrief>;
+
+type Appearance = { skinTone: string; faceType: string; hairColor: string; eyeColor: string };
+
+const EMPTY_APPEARANCE: Appearance = { skinTone: "", faceType: "", hairColor: "", eyeColor: "" };
+
+const SKIN_TONES = ["白皙", "自然", "麥色", "古銅", "深棕", "深色"] as const;
+const FACE_TYPES = ["亞洲人", "外國人"] as const;
+const HAIR_COLORS = ["黑色", "深啡", "淺啡", "金色", "紅色", "銀灰", "白色", "藍色", "綠色", "粉紅", "紫色"] as const;
+const EYE_COLORS = ["黑色", "深啡", "淺啡", "灰色", "藍色", "綠色", "琥珀色", "紅色", "紫色", "金色"] as const;
+
+const APPEARANCE_GROUPS: Array<{ key: keyof Appearance; label: string; options: readonly string[] }> = [
+  { key: "skinTone", label: "膚色", options: SKIN_TONES },
+  { key: "faceType", label: "臉孔", options: FACE_TYPES },
+  { key: "hairColor", label: "髮色", options: HAIR_COLORS },
+  { key: "eyeColor", label: "眼睛顏色", options: EYE_COLORS },
+];
 
 const JOB: Record<string, string> = {
   術士學生: "學生",
@@ -133,6 +149,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
   const [look, setLook] = useState("");
   const [surfaceNote, setSurfaceNote] = useState("");
   const [surfaceUsed, setSurfaceUsed] = useState(false);
+  const [appearance, setAppearance] = useState<Appearance>(EMPTY_APPEARANCE);
   useEffect(() => {
     setClerk(isAdminUnlocked());
   }, []);
@@ -321,6 +338,7 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
       setLook("");
       setSurfaceNote("");
       setSurfaceUsed(false);
+      setAppearance(EMPTY_APPEARANCE);
       onDone?.();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "沒有建立");
@@ -330,6 +348,11 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
   }
 
   async function beginLook() {
+    const missing = APPEARANCE_GROUPS.filter((group) => !appearance[group.key]).map((group) => group.label);
+    if (missing.length) {
+      toast.error(`生成前請先選擇：${missing.join("、")}。四項都選好才能生成人物。`);
+      return;
+    }
     setBusy(true);
     try {
       const result = await generateCreationLookFn({
@@ -343,6 +366,11 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
           kind: isMage(answers) ? "術士" : "普通",
           school: answers.school ?? "",
           profession: answers.profession ?? answers.occupation ?? "",
+          // beginLook() has already checked all four are chosen from these lists.
+          skinTone: appearance.skinTone as (typeof SKIN_TONES)[number],
+          faceType: appearance.faceType as (typeof FACE_TYPES)[number],
+          hairColor: appearance.hairColor as (typeof HAIR_COLORS)[number],
+          eyeColor: appearance.eyeColor as (typeof EYE_COLORS)[number],
         },
       });
       setLook(result.image);
@@ -524,7 +552,9 @@ export function CreateCharacter({ onDone, rebuild }: { onDone?: () => void; rebu
       ) : review ? (
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {!rebuild && numbered.data?.sheet ? <p className="text-sm text-muted">檔案編號會是 {numbered.data.sheet}，排在你的帳號後面。</p> : null}
-          <Review steps={shown} answers={answers} busy={busy} nextLabel={rebuild ? "確認更新" : "生成人物"} onBack={() => setReview(false)} onNext={() => void (rebuild ? create() : beginLook())} />
+          <Review steps={shown} answers={answers} busy={busy} nextLabel={rebuild ? "確認更新" : "生成人物"} onBack={() => setReview(false)} onNext={() => void (rebuild ? create() : beginLook())}>
+            {!rebuild ? <AppearancePicker appearance={appearance} onPick={(key, value) => setAppearance((current) => ({ ...current, [key]: value }))} /> : null}
+          </Review>
         </div>
       ) : (
         <article className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
@@ -887,6 +917,36 @@ function AttributeAssign({ mage, raw, onChange }: { mage: boolean; raw: string; 
   );
 }
 
+function AppearancePicker({ appearance, onPick }: { appearance: Appearance; onPick: (key: keyof Appearance, value: string) => void }) {
+  return (
+    <div className="mt-5 border-t border-border pt-4">
+      <h4 className="font-serif text-lg">生成前請選擇外貌</h4>
+      <p className="mt-1 text-sm leading-relaxed text-muted">四項都必須選擇，人物會按你選擇的膚色、臉孔、髮色和眼睛顏色生成。</p>
+      {APPEARANCE_GROUPS.map((group) => (
+        <div key={group.key} className="mt-4">
+          <p className="text-xs text-muted">{group.label}（必須）</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {group.options.map((option) => {
+              const on = appearance[group.key] === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onPick(group.key, option)}
+                  className={on ? "min-h-11 rounded-[var(--radius-sm)] border border-accent bg-elevated px-3 py-2 text-sm font-semibold ring-1 ring-accent" : "min-h-11 rounded-[var(--radius-sm)] border border-border px-3 py-2 text-sm"}
+                >
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function TraitChip({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return (
     <button type="button" onClick={onToggle} className={on ? "min-h-11 rounded-[var(--radius-sm)] border border-fg bg-elevated px-2 py-2 text-center text-sm" : "min-h-11 rounded-[var(--radius-sm)] border border-border px-2 py-2 text-center text-sm"}>
@@ -922,6 +982,7 @@ function Review({
   nextLabel,
   onBack,
   onNext,
+  children,
 }: {
   steps: FlowStep[];
   answers: Record<string, string>;
@@ -929,6 +990,7 @@ function Review({
   nextLabel: string;
   onBack: () => void;
   onNext: () => void;
+  children?: ReactNode;
 }) {
   return (
     <article className="mt-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
@@ -941,6 +1003,7 @@ function Review({
           </li>
         ))}
       </ul>
+      {children}
       <div className="mt-4 flex gap-2">
         <button type="button" onClick={onBack} className="h-10 rounded-[var(--radius-sm)] bg-elevated px-3 text-sm">
           返回修改

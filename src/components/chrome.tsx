@@ -82,6 +82,7 @@ export const INSERT_KIND = {
   traits: "traits",
   bonds: "bonds",
   journal: "journal",
+  other: "journal",
   enemies: "intel",
 } as const;
 

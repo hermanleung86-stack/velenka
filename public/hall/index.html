@@ -68,7 +68,7 @@ dialog{overflow-wrap:anywhere}dialog input,textarea{color:#fff;background:#06141
 @media(max-width:800px){.wall img{object-position:40% 0}.speech p{max-width:65%;text-shadow:1px 1px 4px #000,0 0 8px #000}.speech small{max-width:70%}.speech{margin-top:0}main{justify-content:space-between}.open{font-size:10px}}
 #list{max-height:max(145px,calc(100dvh - 385px));overflow-y:auto;scrollbar-color:#a98a56 #071211;scrollbar-width:thin;grid-auto-rows:max-content}
 @media(max-width:800px){#list{max-height:max(100px,calc(100dvh - var(--top) - 460px))}}
-</style><link rel="stylesheet" href="room.css"><body><div class="wall"><div class="bleed"></div><img id="npc" fetchpriority="high"><img id="sip" alt="" fetchpriority="low"><img class="guard" id="shot" alt=""><img id="offer" alt=""><img id="turn" alt=""><img id="petCat" alt=""></div><main><header><div class="line"><svg class="brand" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 1 44 12 40 33 24 47 8 33 4 12Z M8 13 24 5 40 13 36 31 24 42 12 31Z M10 14H19L24 30 29 14H38 M13 14 24 37 35 14 M24 8V23 M20 13H28"/></svg>VELENKA</div><div id="motto"></div></header>
+</style><link rel="stylesheet" href="room.css"><body><div class="wall"><div class="bleed"></div><img id="npc" fetchpriority="high"><img id="sip" alt="" fetchpriority="low"><img class="guard" id="shot" alt=""><img id="offer" alt=""><img id="turn" alt=""><img id="petCat" alt=""></div><main><header><div class="line"><svg class="brand" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 1 44 12 40 33 24 47 8 33 4 12Z M8 13 24 5 40 13 36 31 24 42 12 31Z M10 14H19L24 30 29 14H38 M13 14 24 37 35 14 M24 8V23 M20 13H28"/></svg>VELENKA</div><div id="motto"></div><span id="topActions"><a id="authBtn" href="/lobby?auth=1">登入 / 註冊</a><a id="adminBtn" href="/hub" aria-label="後臺" title="後臺"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></a></span></header>
 <div id="stage">
 <div class="story"><div id="kicker"></div><h1 id="place"></h1>
 <div class="speech"><button id="bill" onclick="$('billArt').src='receipt.webp';$('receipt').showModal()">查看收據 ↗</button><small></small><p></p></div>
@@ -81,7 +81,7 @@ dialog{overflow-wrap:anywhere}dialog input,textarea{color:#fff;background:#06141
 </dialog><dialog id=pass aria-label="公民證"><article id=card></article><div class=actions><button autofocus onclick="$('pass').close()">取消</button><button class=enter onclick="enterCitizen()">進入角色卡 →</button></div></dialog><dialog id=drop aria-label="刪除檔案"><h2>刪除檔案</h2><p id=dropWho>輸入密碼後才會刪除。刪了不能恢復。</p><input id=dropPw type=password inputmode=numeric autocomplete=off placeholder="密碼"><p id=dropErr></p><div class=actions><button onclick="$('drop').close()">取消</button><button class=enter onclick="confirmDelete()">確定刪除</button></div></dialog><dialog id=modal><h2 id=heading></h2><p id=desc></p><button class=enter onclick="this.parentElement.close()">返回大堂</button></dialog>
 <div id=build hidden><button onclick="closeBuild()">←　返回大堂</button><iframe title="人生序章"></iframe></div>
 <script>
-const $=x=>document.getElementById(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const $=x=>document.getElementById(x),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const cast=[
 ['學院秘書小姐','','啊，係你哋呀。','自己睇啦，我好多嘢忙。'],
 ['邊防軍中尉','薇拉・沃爾科娃','太好啦，今個月新兵','終於多過陣亡人數！'],
@@ -112,13 +112,7 @@ function staff(){
  restartDialogue()
  if(i===0&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!$("petCat").hasAttribute("src"))$("petCat").src="pet-cat.webp"
  document.body.classList.remove('presenting')
- if(i===3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const hand=$('offer'),coat=new Image()
-  coat.src='coat.webp';hand.src='hand.webp'
-  Promise.all([coat.decode(),hand.decode()]).then(()=>{
-   if(scene===3){$('npc').src=coat.src;document.body.classList.add('presenting')}
-  }).catch(()=>{})
- }
+ /* Scene 3: keep the sharp 3.webp as the main image (no coat swap, no blurred bleed showing through). */
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){if(i===1)$("shot").src="shot.webp";if(i===4)$("sip").src="sip.webp"}
  if(i===2&&!$("turn").hasAttribute("src")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)$("turn").src="turn.webp"
  const [role,who,a,b]=cast[i]
@@ -149,7 +143,7 @@ function visit(i){
  scene=i;history.replaceState(null,"","/"+worlds[i][0]);update()
 }
 function roster(){
- reset();$('roster').showModal();if(matchMedia('(pointer:fine)').matches)$('q').focus()
+ reset();$('roster').showModal();$('roster').classList.add('just-opened');setTimeout(()=>$('roster').classList.remove('just-opened'),650);if(matchMedia('(pointer:fine)').matches)$('q').focus()
 }
 function closeRoster(){$('roster').close()}
 $('roster').onclick=e=>{if(e.target===$('roster'))closeRoster()}
@@ -168,10 +162,14 @@ function lobby(){
  $('scenes').innerHTML=[0,2,3,1,4].map((i,k)=>`<button aria-pressed="${scene===i}" onclick="visit(${i})" style="--art:url(t${i}.webp)"><b>${['學院','邊防軍','靈探','執法專員','貴族'][i]}</b></button>`).join('')
  renderFiles()
 }
+function faceFallback(el,n){
+ el.outerHTML='<span aria-hidden="true" class="photo" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></span>'
+}
 function face(r){
- if(r.portrait) return '<img class="photo" alt="" src="'+esc(r.portrait)+'" decoding="async">'
  const idx=['Alex','Amy','Bobby','Don','Eva','FF','Gary'].indexOf(r.id)
- const n=Number.isInteger(r.face)&&r.face>=0&&r.face<9?r.face:idx>=0?idx:(Number(String(r.id).replace(/\D/g,''))||0)%9
+ const seed=[...String(r.id||r.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)
+ const n=Number.isInteger(r.face)&&r.face>=0&&r.face<9?r.face:idx>=0?idx:seed%9
+ if(r.portrait) return '<img class="photo" alt="" src="'+esc(r.portrait)+'" decoding="async" onerror="faceFallback(this,'+n+')">'
  return '<span aria-hidden="true" class="photo" style="background-position:'+n%3*50+'% '+Math.floor(n/3)*50+'%"></span>'
 }
 let lastRail='',hold=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -249,7 +247,7 @@ function byPlayer(a,b){
 }
 function entryHtml(r){
  const i=rows.indexOf(r)
- return `<div class="entry" data-number="${String(i+1).padStart(3,'0')}"><button type="button" class="pick" onclick="identify(${i})">${face(r)}<span><strong>${esc(r.name)}</strong><small>${esc(shownId(r.id))}</small></span><span class="category ${r.cat==="未分類"?"plain":""}">${r.cat==="未分類"?"待歸檔":esc(r.cat)}</span><span class="arrow">›</span></button><button type="button" class="drop" onclick="pending=rows[${i}];askDelete()">刪除</button></div>`
+ return `<div class="entry" data-cat="${esc(r.cat)}" data-number="V·${String(i+1).padStart(3,'0')}"><button type="button" class="pick" onclick="identify(${i})">${face(r)}<span class="who"><strong>${esc(r.name)}</strong><small>${esc(shownId(r.id))}${r.line?' · '+esc(r.line):''}</small><em>HP ${esc(r.stats?.[0]||'—')} · 壓力 ${esc(r.stats?.[1]||'—')} · 能量 ${esc(r.stats?.[2]||'—')}</em></span><span class="category ${r.cat==="未分類"?"plain":""}">${r.cat==="未分類"?"待歸檔":esc(r.cat)}</span><span class="arrow">›</span></button><button type="button" class="drop" aria-label="刪除 ${esc(r.name)}" onclick="pending=rows[${i}];askDelete()">刪除</button></div>`
 }
 function update(){
  const size=20
@@ -277,7 +275,7 @@ function update(){
   $('list').innerHTML=groups.map(g=>{
    const key=g.key.toLowerCase()
    const open=term||kept.has(key)?' open':''
-   return `<details class="player" data-player="${esc(key)}"${open}><summary><b>${esc(accountName(g.key))}</b><sup>${g.rows.length}</sup></summary><div class="player-chars">${g.rows.map(entryHtml).join('')}</div></details>`
+   return `<details class="player" data-cat="${esc(g.rows[0]?.cat||'')}" data-player="${esc(key)}"${open}><summary><span class="faces" aria-hidden="true">${g.rows.slice(0,3).map(face).join('')}</span><span class="who"><b>${esc(accountName(g.key))}</b><small>${g.rows.map(r=>esc(r.name)).join(' · ')}</small></span><sup>${g.rows.length} 份卷宗</sup></summary><div class="player-chars">${g.rows.map(entryHtml).join('')}</div></details>`
   }).join('')
   $('pager').textContent='共 '+groups.length+' 位玩家　·　'+all.length+' 份卷宗　·　點選姓名查驗公民證'
   return
@@ -354,7 +352,16 @@ function openFile(){
  $('write').onclick=commit
 }
 const frame=document.querySelector('iframe')
-function create(){location.href='/builder.html?v=67'}
+async function create(){
+ const code=prompt('請輸入開卡密碼（向 GM 索取）');
+ if(!code)return;
+ try{
+  const r=await fetch('/api/create-code',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:code.trim().toUpperCase()})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok){alert(d.error||'開卡密碼不正確');return}
+  location.href='/builder.html?v=67';
+ }catch{alert('驗證不到，請再試')}
+}
 function closeBuild(){$('build').hidden=true}
 function addLocal(j){
  let cat=cats.slice(1).find(c=>j.series.includes(c))||(j.series.includes('學院')?'學生':j.series.includes('執法')?'執法隊':'未分類')
@@ -380,30 +387,16 @@ fetch('/api/lobby-cast').then(r=>r.json()).then(data=>{
  })))
  active=rows[0]
  const who=data.account&&(data.account.display||data.account.handle)
- const line=document.querySelector('header .line')
- if(line){
-  const span=document.createElement('a')
-  span.href=who?'/lobby?auth=1':'/lobby?auth=1'
-  span.textContent=who||'登入'
-  span.style.cssText='margin-left:16px;font:12px Georgia;letter-spacing:2px;color:var(--g);text-decoration:none'
-  line.appendChild(span)
- }
+ const authBtn=$('authBtn')
+ if(authBtn&&who){authBtn.textContent=who+' · 帳號';authBtn.setAttribute('aria-label','帳號 '+who)}
  lastRail=''
  update()
 }).catch(()=>{})
 {
  const lobby=document.querySelector('main'),stage=document.querySelector('#stage')
+ document.body.appendChild(document.querySelector('#topActions'))
  function fitLobby(){
-   lobby.style.zoom=''
-   lobby.style.height=''
-   document.body.classList.remove('tight')
-   const height=lobby.clientHeight
-   if(lobby.scrollHeight>height+1) document.body.classList.add('tight')
-   for(let i=0;i<4 && lobby.scrollHeight>lobby.clientHeight+1;i++){
-     const scale=(Number(lobby.style.zoom)||1)*(lobby.clientHeight-3)/lobby.scrollHeight
-     lobby.style.zoom=scale
-     lobby.style.height=height/scale+'px'
-   }
+   document.body.classList.toggle('tight',lobby.scrollHeight>lobby.clientHeight+1)
    document.body.style.setProperty('--art-height',Math.max(0,stage.getBoundingClientRect().top-4)+'px')
  }
  let pending

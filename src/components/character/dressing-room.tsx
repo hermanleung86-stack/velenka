@@ -131,7 +131,7 @@ export function DressingRoom({ id, onClose }: { id: string; onClose: () => void 
               {DRESS_PARTS.map((part) => (
                 <section key={part.id} id={`dress-row-${part.id}`}>
                   <h2 className="kicker">{part.label}</h2>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
+                  <div className="mt-2 grid grid-cols-4 gap-2 lg:grid-cols-10">
                     {DRESS_OPTIONS[part.id].map((name) => {
                       const on = pick[part.id] === name;
                       const none = isDressNone(name);

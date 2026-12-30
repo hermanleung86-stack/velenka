@@ -40,7 +40,7 @@ function CardEditButton({ tabId }: { tabId: string }) {
       aria-label="編輯角色卡"
       title="編輯角色卡"
       onClick={() => window.dispatchEvent(new Event("velenka-edit-character"))}
-      className="ml-2 flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-xs)] text-fg hover:bg-elevated"
+      className="ml-2 flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-xs)] text-fg hover:bg-elevated"
     >
       <Pencil className="size-4" />
     </button>

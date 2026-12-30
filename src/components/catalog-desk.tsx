@@ -78,7 +78,7 @@ function ItemRow({
               />
             </label>
             <label className="col-span-2 text-[11px] text-subtle">
-              配方（普通物品可留空）
+              配方
               <input
                 value={draft.recipe}
                 onChange={(event) => setDraft({ ...draft, recipe: event.target.value })}
@@ -163,11 +163,6 @@ export function CatalogDesk({ kind }: { kind: "craft" | "shop" }) {
 
   return (
     <FoldSection title={kind === "craft" ? "Crafting" : "Shopping"} className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        {kind === "craft"
-          ? "材料費大約是店裡同類價錢的一半。普通物品不用配方，其他要知識，也可以要求配方。"
-          : "店裡的價錢是銀幣，分成食物、飲品、日用、裝備、票券。100 銀幣 = 1 金幣。"}
-      </p>
       {kind === "craft" && surgery ? (
         <label className="panel flex items-end gap-2 p-3 text-xs text-subtle">
           整容銀幣
@@ -207,7 +202,7 @@ export function CatalogDesk({ kind }: { kind: "craft" | "shop" }) {
           新增
         </button>
       </form>
-      <ul className="space-y-2">
+      <ul className="grid items-start gap-2 lg:grid-cols-2 xl:grid-cols-3">
         {rows.map((row) => (
           <ItemRow
             key={row.id}

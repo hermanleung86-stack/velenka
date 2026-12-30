@@ -27,7 +27,7 @@ export function PackPicker({ remaining, cash, onAdd }: {
     try {
       await onAdd({ purchaseId: selected.id, name: selected.item.name, payment });
       setSelected(null);
-      toast.success("已加入背包");
+      toast.success(payment === "paid" && selected.item.slots > remaining ? "背包放唔落，已放入 Storage" : "已加入背包");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "加入道具失敗");
     } finally {
@@ -56,8 +56,8 @@ export function PackPicker({ remaining, cash, onAdd }: {
         <div className="mt-3 rounded-[var(--radius-sm)] bg-elevated p-3" aria-live="polite">
           <p className="text-sm">{selected.item.name} · {selected.item.slots} 格</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" disabled={busy || selected.item.price === 0 || selected.item.price > cash || selected.item.slots > remaining} onClick={() => void add("paid")} className="min-h-11 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-50">付費 {selected.item.price || "—"}</button>
-            <button type="button" disabled={busy || selected.item.slots > remaining} onClick={() => void add("free")} className="min-h-11 rounded-[var(--radius-sm)] border border-border px-3 text-sm disabled:opacity-50">免費加入</button>
+            <button type="button" disabled={busy || selected.item.price === 0 || selected.item.price > cash} onClick={() => void add("paid")} className="min-h-11 rounded-[var(--radius-sm)] bg-fg px-3 text-sm text-bg disabled:opacity-50">付費 {selected.item.price || "—"}</button>
+            <button type="button" disabled={busy || selected.item.slots > remaining} onClick={() => void add("free")} className="min-h-11 rounded-[var(--radius-sm)] border border-border px-3 text-sm disabled:opacity-50">臨時加入</button>
             <button type="button" disabled={busy} onClick={() => setSelected(null)} className="min-h-11 px-2 text-sm text-muted">取消</button>
           </div>
           {selected.item.price > cash && <p className="mt-2 text-xs text-muted">現金不足</p>}
@@ -66,11 +66,11 @@ export function PackPicker({ remaining, cash, onAdd }: {
       <ul className="mt-2 max-h-72 divide-y divide-border overflow-y-auto">
         {results.map((item) => (
           <li key={item.name}>
-            <button type="button" disabled={busy || item.slots > remaining} onClick={() => setSelected({ item, id: crypto.randomUUID() })} aria-label={`加入 ${item.name}`} className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left text-sm disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => setSelected({ item, id: crypto.randomUUID() })} aria-label={`加入 ${item.name}`} className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left text-sm disabled:opacity-60">
               <span>{item.name}</span>
               <span className="shrink-0 text-xs text-muted">
                 {item.slots} 格 · {item.price > 0 ? `標價 ${item.price}` : "無標價"}
-                {item.slots > remaining ? " · 空間不足" : ""}
+                {item.slots > remaining ? " · 背包放唔落，買咗入 Storage" : ""}
               </span>
             </button>
           </li>

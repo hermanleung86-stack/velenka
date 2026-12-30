@@ -32,10 +32,11 @@ import { PortraitPick } from "@/components/portrait-upload";
 import { StickyPortrait } from "@/components/sticky-portrait";
 import { ADMIN_PIN, isAdminUnlocked } from "@/lib/admin-gate";
 import { useRankTheme } from "@/lib/rank-theme";
-import { sceneSrc } from "@/lib/scenes";
+import { DISTRICT_SCENES, defaultBackgroundFor, isSeriesBaseSrc, isPresetSceneSrc, sceneSrc } from "@/lib/scenes";
 import { stablePortraitUrl } from "@/lib/sheet/portrait-url";
 import { cn } from "@/lib/utils";
 import { getAccountFn } from "@/lib/sheet/account";
+import { getBgUnlocksFn, getForcedLookFn } from "@/lib/sheet/admin-desks";
 import { listWardrobeFn, unlockKind, wardrobePath } from "@/lib/sheet/wardrobe";
 import { armorPenalty, formatPenalty } from "@/lib/sheet/catalog";
 import { baseBodyValue, partMaxFromBody } from "@/lib/sheet/hp-rules";
@@ -87,10 +88,13 @@ import type { PartKey } from "@/lib/sheet/hp-rules";
 import { ChipEditor, EditableArea, EditableNumber, EditableText } from "./editable";
 import { cashBalance } from "@/lib/sheet/cash";
 import { GearTab } from "./gear-tab";
+import { GachaTab } from "./gacha-tab";
 import { IntelTab } from "./intel-tab";
 import { closeupStyle, LookBoard } from "./look-board";
 import { ResourceMeter } from "./resource-meter";
 import { StressBreakChooser, StressBreakPanel, StatusBoard, StressSnapBanner, firePartySnap, usePartyIds } from "./stress-break-panel";
+import { BreakScareWatch } from "@/components/jump-scare";
+import { getBreakScareFn } from "@/lib/sheet/scare";
 
 const preloadedBodies = new Set();
 function preloadBody(src) {
@@ -133,6 +137,10 @@ var TABS = [{
   id: "journal",
   label: "經歷",
   icon: BookOpen
+}, {
+  id: "other",
+  label: "其他",
+  icon: Sparkles
 }];
 var FACT_FIELDS = [["職業", "occupation"], ["所屬", "affiliation"], ["年齡", "age"], ["性別", "gender"], ["體格", "physique"], ["身高", "height"]];
 var IDENTITY_FIELDS = [["出身", "origin"], ["傾向", "alignment"], ["立場", "legality"], ["資產", "wealth"]];
@@ -327,16 +335,29 @@ export function CharacterView({
   const [askRest, setAskRest] = useState(false);
   const bodySrc = character.wornBody || character.bodyPortrait || "";
   if (bodySrc) preloadBody(bodySrc);
+  const breakScare = useQuery({
+    queryKey: ["break-scare"],
+    queryFn: () => getBreakScareFn(),
+    refetchInterval: 15_000,
+  });
+  const breakScareOn = Boolean(breakScare.data?.enabled && breakScare.data?.hasImage);
   const prevStressMax = useRef(null);
+  const pendingShock = useRef(false);
   useEffect(() => {
     const next = character.stress.max;
     const prev = prevStressMax.current;
     prevStressMax.current = next;
     if (prev == null || next >= prev) return;
+    pendingShock.current = true;
+  }, [character.stress.max]);
+  useEffect(() => {
+    if (!pendingShock.current || !breakScare.data) return;
+    pendingShock.current = false;
+    if (breakScareOn) return;
     setShock(true);
     const timer = window.setTimeout(() => setShock(false), 420);
     return () => window.clearTimeout(timer);
-  }, [character.stress.max]);
+  }, [breakScare.data, breakScareOn, character.stress.max]);
   function jumpTo(id) {
     const go = () => {
       document.getElementById(id)?.scrollIntoView({
@@ -354,11 +375,11 @@ export function CharacterView({
   return <div className={cn("char-page flex min-h-full min-w-0 flex-col", wide && "h-[calc(100dvh-var(--desk-rail-h))] min-h-0", shock && "is-shock")} data-strain={strain || undefined} data-bleed={bleed || undefined} data-hurt={hurt} data-wear={worn} style={{
     "--strain": strain,
     "--bleed": bleed
-  }}><div className="chrome-bar sticky z-20 w-full min-w-0 bg-bg/88 backdrop-blur-md"><header className="flex items-center gap-2 px-3 py-2.5">{editing ? <button type="button" aria-label="取消編輯" onClick={onCancel} className="flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-fg transition-colors hover:bg-elevated"><X className="size-5" /></button> : <Link to="/roster" aria-label="返回" className="flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-fg transition-colors hover:bg-elevated"><ArrowLeft className="size-5" /></Link>}<MiniFace character={character} onOpen={openLook} /><MiniVitals character={character} onJump={jumpTo} /><Link to="/card-sketch" className="shrink-0 text-xs text-accent underline">示意圖</Link>{editing ? <button type="button" onClick={onSave} disabled={saving} className="flex h-11 items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-3 text-sm text-accent-fg disabled:opacity-50"><Check className="size-4" />儲存</button> : <>{gmEdit ? <button type="button" onClick={onEdit} className="flex h-11 items-center rounded-[var(--radius-sm)] border border-border px-3 text-sm">改</button> : null}<IdCardExport character={character} /><PartyPhotoExport current={character} /></>}</header>{footer}</div><div className={cn("flex min-h-0 flex-1 flex-col", wide && "grid grid-cols-3")}>{wide ? <aside className="min-w-0 overflow-y-auto border-r border-border pb-8"><OverviewTab character={sheet} facts={facts} editing={editing} onPatch={onPatch} onPortrait={onPortrait} onBody={onBody} replacePortrait={gmEdit} setResource={setResource} restBaseline={rest} onRest={restNow} vitalsLocked={vitalsLocked} onPlayPatch={onPlayPatch} breakPick={breakPick} clerk={clerk} onBreakPick={commitBreak} onBreakCancel={() => setBreakPick(false)} onOpenLook={openLook} /></aside> : null}{wide ? <aside className="min-w-0 overflow-y-auto border-r border-border pb-8"><StatsTab character={character} editing={editing} onPatch={onPatch} /></aside> : null}<div className="flex min-h-0 min-w-0 flex-1 flex-col">{wide ? <div className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2">{TABS.filter(item => item.id !== "overview" && item.id !== "stats").map(item => {
+  }}><BreakScareWatch tabId={character.tabId} breakEvent={(() => { const ev = latestStressBreak(character); return ev ? { id: ev.id, at: ev.at } : null; })()} /><div className="chrome-bar sticky z-20 w-full min-w-0 bg-bg/88 backdrop-blur-md"><header className="flex items-center gap-2 px-3 py-2.5">{editing ? <button type="button" aria-label="取消編輯" onClick={onCancel} className="flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-fg transition-colors hover:bg-elevated"><X className="size-5" /></button> : <Link to="/roster" aria-label="返回" className="flex size-11 items-center justify-center rounded-[var(--radius-sm)] text-fg transition-colors hover:bg-elevated"><ArrowLeft className="size-5" /></Link>}<MiniFace character={character} onOpen={openLook} /><MiniVitals character={character} onJump={jumpTo} /><Link to="/card-sketch" className="shrink-0 text-xs text-accent underline">示意圖</Link>{editing ? <button type="button" onClick={onSave} disabled={saving} className="flex h-11 items-center gap-1.5 rounded-[var(--radius-sm)] bg-accent px-3 text-sm text-accent-fg disabled:opacity-50"><Check className="size-4" />儲存</button> : <>{gmEdit ? <button type="button" onClick={onEdit} className="flex h-11 items-center rounded-[var(--radius-sm)] border border-border px-3 text-sm">改</button> : null}<IdCardExport character={character} /><PartyPhotoExport current={character} /></>}</header>{footer}</div><div className={cn("flex min-h-0 flex-1 flex-col", wide && "grid grid-cols-3")}>{wide ? <aside className="min-w-0 overflow-y-auto border-r border-border pb-8"><OverviewTab character={sheet} facts={facts} editing={editing} onPatch={onPatch} onPortrait={onPortrait} onBody={onBody} replacePortrait={gmEdit} setResource={setResource} restBaseline={rest} onRest={restNow} vitalsLocked={vitalsLocked} onPlayPatch={onPlayPatch} breakPick={breakPick} clerk={clerk} onBreakPick={commitBreak} onBreakCancel={() => setBreakPick(false)} onOpenLook={openLook} /></aside> : null}{wide ? <aside className="min-w-0 overflow-y-auto border-r border-border pb-8"><StatsTab character={character} editing={editing} onPatch={onPatch} /></aside> : null}<div className="flex min-h-0 min-w-0 flex-1 flex-col">{wide ? <div className="flex gap-1 overflow-x-auto border-b border-border px-3 py-2">{TABS.filter(item => item.id !== "overview" && item.id !== "stats").map(item => {
             const active = sideTab === item.id;
             const Icon = item.icon;
             return <button key={item.id} type="button" onClick={() => setTab(item.id)} className={cn("flex h-10 shrink-0 items-center gap-1.5 rounded-[var(--radius-xs)] px-3 text-sm", active ? "bg-elevated text-fg" : "text-muted")}><Icon className="size-4" />{item.label}</button>;
-          })}</div> : null}<div className={cn("min-h-0 flex-1 overflow-y-auto", wide ? "pb-8" : "pb-28")}><FolderInsert kind={INSERT_KIND[wide ? sideTab : tab]} en={INSERT_KIND[wide ? sideTab : tab] === "dossier" ? character.citizenId ? `公民號碼 - ${character.citizenId.toUpperCase()}` : "公民號碼" : undefined} zh={INSERT_KIND[wide ? sideTab : tab] === "dossier" ? "" : undefined}>{!sheetConnected ? <article className="slip mx-4 mt-4"><p className="slip-index">SYNC-00</p><p className="font-serif text-lg">尚未接通寫回 Sheet</p><p className="mt-1 text-sm leading-relaxed text-muted">管理員接通一次就好，之後所有裝置都會自動寫回。手機不會彈窗。</p><Link to="/hub" className="mt-3 flex h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg">去 GM 房間接通</Link></article> : null}{!wide && tab === "overview" && <OverviewTab character={sheet} facts={facts} editing={editing} onPatch={onPatch} onPortrait={onPortrait} onBody={onBody} replacePortrait={gmEdit} setResource={setResource} restBaseline={rest} onRest={restNow} vitalsLocked={vitalsLocked} onPlayPatch={onPlayPatch} breakPick={breakPick} clerk={clerk} onBreakPick={commitBreak} onBreakCancel={() => setBreakPick(false)} onOpenLook={openLook} />}{!wide && tab === "stats" && <StatsTab character={character} editing={editing} onPatch={onPatch} />}{(wide ? sideTab : tab) === "gear" && <GearTab character={sheet} editing={editing} locked={vitalsLocked} onPatch={onPatch} onGear={onGear} onPackAdd={onPackAdd} />}{(wide ? sideTab : tab) === "magic" && <MagicTab character={character} editing={editing} onPatch={onPatch} setResource={setResource} vitalsLocked={vitalsLocked} />}{(wide ? sideTab : tab) === "traits" && <TraitsTab character={character} editing={editing} onPatch={onPatch} />}{(wide ? sideTab : tab) === "bonds" && <BondsTab character={character} editing={editing} onPatch={onPatch} clerk={clerk || editing} />}{(wide ? sideTab : tab) === "journal" && <JournalTab character={character} editing={editing} locked={vitalsLocked} onPlayPatch={onPlayPatch} />}</FolderInsert></div></div></div>{!wide ? <nav className="folder-tabstrip chrome-bar-top fixed bottom-0 left-1/2 z-20 w-full max-w-lg -translate-x-1/2 bg-bg/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"><ul className="flex">{TABS.map(item => {
+          })}</div> : null}<div className={cn("min-h-0 flex-1 overflow-y-auto", wide ? "pb-8" : "pb-28")}><FolderInsert kind={INSERT_KIND[wide ? sideTab : tab]} en={INSERT_KIND[wide ? sideTab : tab] === "dossier" ? character.citizenId ? `公民號碼 - ${character.citizenId.toUpperCase()}` : "公民號碼" : undefined} zh={INSERT_KIND[wide ? sideTab : tab] === "dossier" ? "" : undefined}>{!sheetConnected ? <article className="slip mx-4 mt-4"><p className="slip-index">SYNC-00</p><p className="font-serif text-lg">尚未接通寫回 Sheet</p><p className="mt-1 text-sm leading-relaxed text-muted">管理員接通一次就好，之後所有裝置都會自動寫回。手機不會彈窗。</p><Link to="/hub" className="mt-3 flex h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg">去 GM 房間接通</Link></article> : null}{!wide && tab === "overview" && <OverviewTab character={sheet} facts={facts} editing={editing} onPatch={onPatch} onPortrait={onPortrait} onBody={onBody} replacePortrait={gmEdit} setResource={setResource} restBaseline={rest} onRest={restNow} vitalsLocked={vitalsLocked} onPlayPatch={onPlayPatch} breakPick={breakPick} clerk={clerk} onBreakPick={commitBreak} onBreakCancel={() => setBreakPick(false)} onOpenLook={openLook} />}{!wide && tab === "stats" && <StatsTab character={character} editing={editing} onPatch={onPatch} />}{(wide ? sideTab : tab) === "gear" && <GearTab character={sheet} editing={editing} locked={vitalsLocked} onPatch={onPatch} onGear={onGear} onPackAdd={onPackAdd} />}{(wide ? sideTab : tab) === "magic" && <MagicTab character={character} editing={editing} onPatch={onPatch} setResource={setResource} vitalsLocked={vitalsLocked} />}{(wide ? sideTab : tab) === "traits" && <TraitsTab character={character} editing={editing} onPatch={onPatch} />}{(wide ? sideTab : tab) === "bonds" && <BondsTab character={character} editing={editing} onPatch={onPatch} clerk={clerk || editing} />}{(wide ? sideTab : tab) === "journal" && <JournalTab character={character} editing={editing} locked={vitalsLocked} onPlayPatch={onPlayPatch} />}{(wide ? sideTab : tab) === "other" && <GachaTab character={character} />}</FolderInsert></div></div></div>{!wide ? <nav className="folder-tabstrip chrome-bar-top fixed bottom-0 left-1/2 z-20 w-full max-w-lg -translate-x-1/2 bg-bg/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"><ul className="flex">{TABS.map(item => {
           const active = tab === item.id;
           const Icon = item.icon;
           return <li key={item.id}><button type="button" onClick={() => setTab(item.id)} className={cn("relative flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[10px] tracking-wide transition-colors", active ? "is-active text-fg" : "text-subtle")}><Icon className="size-4" strokeWidth={active ? 2.2 : 1.8} />{item.label}</button></li>;
@@ -436,6 +457,8 @@ function OverviewTab({
   onOpenLook
 }) {
   const [sceneOpen, setSceneOpen] = useState(false);
+  const [bgZoom, setBgZoom] = useState(false);
+  const [bioOpen, setBioOpen] = useState(() => { try { return window.localStorage.getItem("velenka-card-bio-open") !== "0"; } catch { return true; } });
   const shield = character.gear?.shield;
   const shieldDurability = shield
     ? `${shieldSizeLabel(shield.size)}耐久 ${shield.durability}/${SHIELDS[shield.size].durability}${shield.equipped ? "" : " · 已卸下"}`
@@ -461,7 +484,21 @@ function OverviewTab({
     enabled: sceneOpen
   });
   const scene = character.downtime?.look?.scene || "";
-  const sceneShown = sceneSrc(scene);
+  const forcedLook = useQuery({
+    queryKey: ["forced-look", character.tabId],
+    queryFn: () => getForcedLookFn({ data: { tabId: character.tabId } }),
+    refetchInterval: 15000,
+  });
+  const gmScene = forcedLook.data ?? null;
+  const defaultBg = defaultBackgroundFor(character);
+  const bgUnlocks = useQuery({
+    queryKey: ["bg-unlocks", character.tabId],
+    queryFn: () => getBgUnlocksFn({ data: { tabId: character.tabId } }),
+    refetchInterval: 15000,
+  });
+  const visitedSrcs = new Set((bgUnlocks.data ?? []).map((row) => row.src));
+  const sceneShown = gmScene?.bgSrc ? sceneSrc(gmScene.bgSrc) : scene === "none" ? "" : sceneSrc(scene) || defaultBg?.src || "";
+  const fxShown = gmScene?.fx ? gmScene.fx : character.downtime?.look?.fx;
   const framedFace = Boolean(character.wornZoom || character.zoomPortrait);
   const framedBody = Boolean(character.wornBody || character.bodyPortrait);
   const place = 50;
@@ -480,11 +517,24 @@ function OverviewTab({
   const heldLooks = character.downtime?.look?.unlocked ?? [];
   const openScenes = (wardrobe.data ?? []).filter(row => {
     if (row.kind !== "背景") return false;
+    if (isSeriesBaseSrc(row.src)) return false;
+    if (row.src && row.src === scene) return true;
+    if (isPresetSceneSrc(row.src)) return false;
     if ((character.downtime?.look?.blocked ?? []).includes(row.id) || (account.data?.ledger.blockedLooks ?? []).includes(row.id)) return false;
-    if (unlockKind(row.unlock) === "basic") return true;
+    if (row.src && visitedSrcs.has(row.src)) return true;
     if ((account.data?.ledger.looks ?? []).includes(row.id)) return true;
     return heldLooks.includes(row.id);
   });
+  // 預設地點＋去過嘅地點（地區圖／GM 圖）唔喺更衣室清單入面，補入 picker；未去過只出暗影。
+  const wardrobeSrcs = new Set(openScenes.map((row) => row.src).filter(Boolean));
+  const extraScenes = [
+    ...(bgUnlocks.data ?? [])
+      .filter((row) => !isSeriesBaseSrc(row.src) && !wardrobeSrcs.has(row.src))
+      .map((row) => ({ id: `visited-${row.src}`, name: DISTRICT_SCENES.find((item) => item.src === row.src)?.label || row.label || "去過的地點", src: row.src })),
+  ];
+  const lockedScenes = DISTRICT_SCENES.filter(
+    (item) => !isSeriesBaseSrc(item.src) && !visitedSrcs.has(item.src) && item.src !== scene,
+  );
   const openFigures = new Set(account.data?.ledger.figures ?? []);
   const stratumFig = figureForGroup("stratum", character.origin || "");
   const bySeries = rules.data?.hpBySeries !== false;
@@ -510,20 +560,25 @@ function OverviewTab({
   const jumpShown = cardJump(character, wounds.jump, wounds.jumpZero);
   const initShown = cardInitiative(character, penalty, wounds.initiative);
   const energyBoost = restBaseline && (character.energy?.max ?? 0) > restBaseline.energyMax ? (character.energy?.max ?? 0) - restBaseline.energyMax : 0;
-  return <section className="stagger-in px-4 pt-4"><div id="char-portrait" className="char-anchor"><FileFrame tone="photo" className="char-photo overflow-hidden rounded-[var(--radius-xl)] bg-elevated shadow-[var(--shadow-card)]"><div className="char-photo-plate"><span className="char-tear-rim" aria-hidden /><button type="button" onClick={onOpenLook} className="char-photo-face grid aspect-square w-full grid-cols-2"><span className="relative block h-full overflow-hidden"><img src={sceneShown} alt="" className="absolute inset-0 size-full object-cover object-center" />{character.wornBody || character.bodyPortrait || character.portrait ? <span className={edgeClass}><StickyPortrait priority="high" id={character.tabId} src={character.wornBody || character.bodyPortrait || character.portrait} alt="" fallback={character.name} className="absolute inset-0 size-full origin-center object-contain object-center" style={{
+  return <section className="stagger-in px-4 pt-4">{bgZoom && sceneShown ? <button type="button" aria-label="關閉背景大圖" onClick={() => setBgZoom(false)} className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-3"><img src={sceneShown} alt="" className="max-h-full max-w-full object-contain" /></button> : null}<div id="char-portrait" className="char-anchor"><FileFrame tone="photo" className="char-photo overflow-hidden rounded-[var(--radius-xl)] bg-elevated shadow-[var(--shadow-card)]"><div className="char-photo-plate"><span className="char-tear-rim" aria-hidden /><button type="button" onClick={onOpenLook} className="char-photo-face grid aspect-square w-full grid-cols-2"><span className="relative block h-full overflow-hidden">{sceneShown ? <img src={sceneShown} alt="" className="absolute inset-0 size-full object-cover object-center" /> : null}{character.wornBody || character.bodyPortrait || character.portrait ? <span className={edgeClass}><StickyPortrait priority="high" id={character.tabId} src={character.wornBody || character.bodyPortrait || character.portrait} alt="" fallback={character.name} className="absolute inset-0 size-full origin-center object-contain object-center" style={{
                   transform: `translate(${(place - 50) * .7}%, ${bodyY - 50}%) scale(${bodyScale})`
-                }} /></span> : <span className="flex h-full items-center justify-center font-serif text-4xl text-subtle">{character.name.slice(0, 1)}</span>}<DressFx id={character.downtime?.look?.fx} /></span><span className="relative block h-full overflow-hidden border-l border-white/20"><img src={sceneShown} alt="" className="absolute inset-0 size-full object-cover object-center" />{character.wornZoom || character.zoomPortrait || character.portrait ? <span className={edgeClass}><StickyPortrait id={`${character.tabId}:zoom`} src={character.wornZoom || character.zoomPortrait || character.portrait} alt={character.name} fallback={character.name} className="absolute inset-0 size-full origin-center object-cover object-center" style={closeupStyle(zoom, zoomX, zoomY)} /></span> : <span className="flex h-full items-center justify-center text-xs text-subtle">沒有特寫</span>}<DressFx id={character.downtime?.look?.fx} /></span></button><span className="char-tear is-1" aria-hidden /><span className="char-tear is-2" aria-hidden /><span className="char-tear is-3" aria-hidden /><span className="char-tear is-4" aria-hidden /></div><span className="char-talk is-pain" aria-hidden><b>好痛</b><b>好痛啊</b><b>痛…</b></span><span className="char-talk is-dying" aria-hidden><b>快不行了</b><b>撐不住了</b><b>救我</b></span><span className="char-hallucination" aria-hidden><i>他在看你</i><i>醒來</i><i>不是這裡</i><i>聽</i><i>別回頭</i><i>出去</i><i>檔案是假的</i><i>你還記得嗎</i><i>開門</i><i>誰</i><i>冷</i><i>名字</i></span><div className="portrait-shade pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-5 pt-16" style={{
+                }} /></span> : <span className="flex h-full items-center justify-center font-serif text-4xl text-subtle">{character.name.slice(0, 1)}</span>}<DressFx id={fxShown} /></span><span className="relative block h-full overflow-hidden border-l border-white/20">{sceneShown ? <img src={sceneShown} alt="" className="absolute inset-0 size-full object-cover object-center" /> : null}{character.wornZoom || character.zoomPortrait || character.portrait ? <span className={edgeClass}><StickyPortrait id={`${character.tabId}:zoom`} src={character.wornZoom || character.zoomPortrait || character.portrait} alt={character.name} fallback={character.name} className="absolute inset-0 size-full origin-center object-cover object-center" style={closeupStyle(zoom, zoomX, zoomY)} /></span> : <span className="flex h-full items-center justify-center text-xs text-subtle">沒有特寫</span>}<DressFx id={fxShown} /></span></button><span className="char-tear is-1" aria-hidden /><span className="char-tear is-2" aria-hidden /><span className="char-tear is-3" aria-hidden /><span className="char-tear is-4" aria-hidden /></div><span className="char-talk is-pain" aria-hidden><b>好痛</b><b>好痛啊</b><b>痛…</b></span><span className="char-talk is-dying" aria-hidden><b>快不行了</b><b>撐不住了</b><b>救我</b></span><span className="char-hallucination" aria-hidden><i>他在看你</i><i>醒來</i><i>不是這裡</i><i>聽</i><i>別回頭</i><i>出去</i><i>檔案是假的</i><i>你還記得嗎</i><i>開門</i><i>誰</i><i>冷</i><i>名字</i></span><div className="portrait-shade pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-5 pt-16" style={{
           ["--photo-ink"]: ink || undefined,
           ["--photo-font"]: font || undefined
-        }}><h1 className={cn("photo-ink font-serif text-4xl leading-none tracking-tight", character.nameBlood && "name-blood")}>{character.name}</h1>{!editing && (character.occupation || character.affiliation) ? <p className="photo-ink mt-2 text-sm leading-snug">{[character.occupation, character.affiliation].filter(Boolean).join(" · ")}</p> : null}{!editing && (character.age || character.gender || character.height || character.physique) ? <p className="photo-ink mt-0.5 text-sm leading-snug">{[character.age ? `${character.age}歲` : "", character.gender, character.height, character.physique].filter(Boolean).join(" · ")}</p> : null}</div><button type="button" onClick={() => setSceneOpen(open => !open)} className="absolute right-3 top-3 z-20 rounded-[var(--radius-sm)] bg-bg/75 px-2 py-1 text-[11px]">背景</button>{clerk && onPortrait ? <PortraitPick onPick={onPortrait} className="left-3 right-auto top-3" /> : null}</FileFrame>{sceneOpen ? <div className="mt-2"><p className="mb-1 text-[11px] text-muted">已解鎖的背景</p>{openScenes.length === 0 ? <p className="text-xs text-muted">還沒有解鎖的背景。</p> : null}<div className="grid grid-cols-4 gap-2"><button type="button" onClick={() => onPlayPatch(current => wearLook(current, {
-              scene: ""
+        }}><h1 className={cn("photo-ink font-serif text-4xl leading-none tracking-tight", character.nameBlood && "name-blood")}>{character.name}</h1>{!editing && (character.occupation || character.affiliation) ? <p className="photo-ink mt-2 text-sm leading-snug">{[character.occupation, character.affiliation].filter(Boolean).join(" · ")}</p> : null}{!editing && (character.age || character.gender || character.height || character.physique) ? <p className="photo-ink mt-0.5 text-sm leading-snug">{[character.age ? `${character.age}歲` : "", character.gender, character.height, character.physique].filter(Boolean).join(" · ")}</p> : null}</div>{sceneShown ? <button type="button" aria-label="放大背景" onClick={() => setBgZoom(true)} className="absolute right-[4.5rem] top-3 z-20 rounded-[var(--radius-sm)] bg-bg/75 px-2 py-1 text-[11px]">⛶</button> : null}<button type="button" onClick={() => setSceneOpen(open => !open)} className="absolute right-3 top-3 z-20 rounded-[var(--radius-sm)] bg-bg/75 px-2 py-1 text-[11px]">{gmScene ? "GM 場景中" : "背景"}</button>{clerk && onPortrait ? <PortraitPick onPick={onPortrait} className="left-3 right-auto top-3" /> : null}</FileFrame>{sceneOpen ? <div className="mt-2">{gmScene ? <p className="mb-1 rounded-[var(--radius-sm)] bg-elevated px-2 py-1.5 text-[11px] text-muted">GM 場景中{gmScene.bgLabel ? `：${gmScene.bgLabel}` : ""}，暫時取代你嘅背景／特效；你自己嘅設定冇改，GM 停咗就還原。</p> : null}<p className="mb-1 text-[11px] text-muted">已解鎖的背景</p>{openScenes.length === 0 && extraScenes.length === 0 ? <p className="text-xs text-muted">還沒有解鎖的背景，去過的地點會在這裏出現。</p> : null}<div className="grid grid-cols-4 gap-2"><button type="button" onClick={() => onPlayPatch(current => wearLook(current, {
+              scene: "none"
             }))} className="h-14 rounded-[var(--radius-sm)] border border-border text-[11px] text-muted">無</button>{openScenes.map(item => {
               const src = item.src || wardrobePath(item.id, false, item.updatedAt);
               const on = scene === src || sceneShown === src;
               return <button key={item.id} type="button" onClick={() => onPlayPatch(current => wearLook(current, {
                 scene: src
               }))} className={on ? "overflow-hidden rounded-[var(--radius-sm)] border-2 border-fg" : "overflow-hidden rounded-[var(--radius-sm)] border border-border"}><img src={src} alt="" className="h-10 w-full object-cover" /><span className="block truncate px-1 py-0.5 text-center text-[10px]">{item.name}</span></button>;
-            })}</div></div> : null}</div>{editing && <div className="mt-4"><label className="kicker">姓名</label><EditableText editing value={character.name} aria-label="姓名" onChange={name => onPatch(c => ({
+            })}{extraScenes.map(item => {
+              const on = scene === item.src || (!scene && sceneShown === item.src);
+              return <button key={item.id} type="button" onClick={() => onPlayPatch(current => wearLook(current, {
+                scene: item.src
+              }))} className={on ? "overflow-hidden rounded-[var(--radius-sm)] border-2 border-fg" : "overflow-hidden rounded-[var(--radius-sm)] border border-border"}><img src={item.src} alt="" className="h-10 w-full object-cover" /><span className="block truncate px-1 py-0.5 text-center text-[10px]">{item.name}</span></button>;
+            })}{lockedScenes.map(item => <div key={item.id} aria-disabled="true" className="overflow-hidden rounded-[var(--radius-sm)] border border-border opacity-70"><img src={item.src} alt="" className="h-10 w-full object-cover brightness-[0.12] saturate-0" /><span className="block truncate px-1 py-0.5 text-center text-[10px] text-muted">{item.label} · 未解鎖</span></div>)}</div></div> : null}</div>{editing && <div className="mt-4"><label className="kicker">姓名</label><EditableText editing value={character.name} aria-label="姓名" onChange={name => onPatch(c => ({
         ...c,
         name
       }))} className="mt-1 font-serif text-xl" /><div className="mt-3 grid grid-cols-2 gap-2">{FACT_FIELDS.map(([label, key]) => <label key={key} className="block text-xs text-subtle">{label}<EditableText editing value={character[key]} onChange={v => onPatch(c => ({
@@ -558,7 +613,7 @@ function OverviewTab({
         }))} displayClassName="text-fg" /></label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.jump" fallback="跳躍" />{!editing && !newSkills && (wounds.jumpZero || wounds.jump !== 0) ? <span className="mt-0.5 block text-xs text-weak-fg">{wounds.jumpZero ? "雙腳重傷" : `部位 ${formatPenalty(wounds.jump)}`}</span> : null}</span><EditableNumber editing={editing} value={editing ? character.jump : jumpShown} onChange={jump => onPatch(c => ({
           ...c,
           jump
-        }))} displayClassName="text-fg" /></label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.lead" fallback="領導" /></span>{editing ? <span className="flex items-center gap-1 text-fg"><EditableNumber editing value={character.leadership.current} aria-label="現在領導" onChange={current => onPatch(c => applyResource(c, "leadership", {
+        }))} displayClassName="text-fg" /></label><label className="slip col-span-2 flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm">Morale 士氣</span>{editing ? <EditableNumber editing value={Math.max(0, Math.min(99, Math.round(Number(character.morale) || 0)))} aria-label="Morale 士氣" onChange={morale => onPatch(c => ({ ...c, morale: Math.max(0, Math.min(99, Math.round(Number(morale) || 0))) }))} className="w-14" displayClassName="text-fg" /> : <span className="font-serif text-base tabular-nums text-fg">{Math.max(0, Math.min(99, Math.round(Number(character.morale) || 0)))}</span>}</label><label className="slip flex items-center justify-between px-3 py-2.5"><span className="whitespace-nowrap text-sm"><GmLine id="stat.lead" fallback="領導" /></span>{editing ? <span className="flex items-center gap-1 text-fg"><EditableNumber editing value={character.leadership.current} aria-label="現在領導" onChange={current => onPatch(c => applyResource(c, "leadership", {
             current
           }))} className="w-14" displayClassName="text-fg" /><span className="text-subtle">/</span><EditableNumber editing value={character.leadership.max} aria-label="最大領導" onChange={max => onPatch(c => applyResource(c, "leadership", {
             max
@@ -568,10 +623,10 @@ function OverviewTab({
         }))} displayClassName="text-fg" /> : <span className="font-serif text-base tabular-nums text-fg">{initShown.value}{initShown.source !== "dodge" && (penalty !== 0 || wounds.initiative !== 0) ? <span className="ml-1 text-xs text-subtle">{character.initiative}{penalty !== 0 ? formatPenalty(penalty) : ""}{wounds.initiative !== 0 ? formatPenalty(wounds.initiative) : ""}</span> : null}</span>}</label></div>{(character.traits.length > 0 || editing) && <div id="identity-traits" className="mt-5"><SectionLabel>性格</SectionLabel>{!editing && character.traits.length > 0 && <div className="mt-2 grid grid-cols-2 gap-2">{character.traits.map((t, i) => <article key={t} className={cn("slip", character.traits.length === 1 && "col-span-2")}><p className="font-serif text-base leading-snug text-fg">{t}</p></article>)}</div>}<ChipEditor items={character.traits} editing={editing} placeholder="新增性格" onChange={traits => onPatch(c => ({
         ...c,
         traits
-      }))} /></div>}{(character.bio || editing) && <div id="identity-bio" className="mt-5"><SectionLabel>背景</SectionLabel><article className="slip mt-2"><div className="border-l border-border-strong pl-3"><EditableArea editing={editing} value={character.bio} aria-label="背景" displayClassName="font-serif text-base text-fg" onChange={bio => onPatch(c => ({
+      }))} /></div>}{(character.bio || editing) && <div id="identity-bio" className="mt-5"><button type="button" aria-expanded={bioOpen} onClick={() => { const next = !bioOpen; setBioOpen(next); try { window.localStorage.setItem("velenka-card-bio-open", next ? "1" : "0"); } catch {} }} className="flex h-9 w-full items-center justify-between text-left"><SectionLabel>背景</SectionLabel><span aria-hidden="true">{bioOpen ? "⌃" : "⌄"}</span></button>{bioOpen ? <article className="slip mt-2"><div className="border-l border-border-strong pl-3"><EditableArea editing={editing} value={character.bio} aria-label="背景" displayClassName="font-serif text-base text-fg" onChange={bio => onPatch(c => ({
             ...c,
             bio
-          }))} /></div></article></div>}<div className="mt-5 grid grid-cols-2 gap-2 text-sm">{IDENTITY_FIELDS.filter(([, key]) => editing || character[key]).map(([k, key]) => <article key={k} className="slip"><GmLine id={"field." + k} fallback={k} className="kicker" /><p className="mt-1 text-fg"><EditableText editing={editing} value={character[key]} onChange={v => onPatch(c => ({
+          }))} /></div></article> : null}</div>}<div className="mt-5 grid grid-cols-2 gap-2 text-sm">{IDENTITY_FIELDS.filter(([, key]) => editing || character[key]).map(([k, key]) => <article key={k} className="slip"><GmLine id={"field." + k} fallback={k} className="kicker" /><p className="mt-1 text-fg"><EditableText editing={editing} value={character[key]} onChange={v => onPatch(c => ({
             ...c,
             [key]: v
           }))} /></p></article>)}<article className="slip"><p className="kicker">現金</p><p className="mt-1 tabular-nums">{cashBalance(character)}</p></article></div><div className="mt-5"><SectionLabel>專長／強項 · +3</SectionLabel><div className="mt-2 flex flex-wrap gap-1.5">{character.specialties.map(s => <SkillChip key={s.label + s.value} label={skillLabel(s.value)} tone="strong" />)}{character.specialties.length === 0 && <p className="text-sm text-subtle">無</p>}</div>{editing && <ChipEditor items={character.specialties.map(s => s.value)} editing placeholder="新增專長" onChange={values => onPatch(c => ({

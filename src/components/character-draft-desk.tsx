@@ -119,7 +119,7 @@ export function CharacterDraftDesk() {
         toast("已送出，正在等新分頁…");
         const found = await waitForSheet(sheet);
         if (!found) {
-          toast.error("新分頁還沒出現。請確認腳本已新增部署，存取對象是「任何人」。");
+          toast.error("新分頁還沒出現");
           return;
         }
         const written = await pushFromBrowser(readWebhook(), sheet, updates);
@@ -139,7 +139,7 @@ export function CharacterDraftDesk() {
         queryClient.setQueryData(["hub"], hub);
         void queryClient.invalidateQueries({ queryKey: ["roster"] });
       } catch {
-        toast.error("分頁已建立。請再到角色庫按灌入資料。");
+        toast.error("分頁已建立");
       }
       if (portrait) {
         try {
@@ -150,7 +150,7 @@ export function CharacterDraftDesk() {
         } catch {
           const pushed = await pushImageFromBrowser(readWebhook(), sheet, portrait, { box: "I6:N16" });
           if (pushed.ok) toast.success("頭像已寫進 Sheet");
-          else toast.error("角色已建立，頭像還沒放上。可再到角色卡換頭像。");
+          else toast.error("角色已建立，頭像還沒放上");
         }
       }
     } finally {
@@ -161,9 +161,6 @@ export function CharacterDraftDesk() {
   return (
     <FoldSection title="角色創作" className="mt-8">
       <p className="kicker">template-01</p>
-      <p className="max-w-xl text-sm leading-relaxed text-muted">
-        貼上決定。先預覽，確定後會複製 template-01，建成新分頁。三個屬性是 5、4、3，兩個是 4、3。
-      </p>
       <textarea
         value={raw}
         onChange={(event) => setRaw(event.target.value)}
@@ -298,7 +295,6 @@ export function CharacterDraftDesk() {
           </label>
           <p className="sm:col-span-2 text-xs leading-relaxed text-subtle">
             {rankHint(draft.attributes)}
-            沒寫的屬性是 2。沒寫職業或隸屬時，會自動填上 template-01 的職業和隸屬。
           </p>
           <Button type="button" disabled={busy || !draft.sheetName || !draft.name} onClick={() => void create()}>
             {busy ? "生成中…" : `確定，建立 ${draft.sheetName}`}
@@ -312,7 +308,7 @@ export function CharacterDraftDesk() {
 
 function rankHint(attributes: string[]) {
   const ranked = rankedAttributes(attributes);
-  if (ranked.length === 0) return "可以選第一高、第二高、第三高。三個是 5、4、3；兩個是 4、3。";
+  if (ranked.length === 0) return "";
   const text = ranked
     .map((name, index) => `${name} ${attributeScore(ranked.length, index)}`)
     .join("、");

@@ -42,9 +42,6 @@ export function AdminLock({
         <h2 id="admin-lock-title" className="font-serif text-xl leading-tight">
           {title}
         </h2>
-        <p className="text-sm leading-relaxed text-muted">
-          輸入一次後，這部裝置不用再問。
-        </p>
         <label className="block">
           <span className="kicker">密碼</span>
           <input

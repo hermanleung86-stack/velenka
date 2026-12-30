@@ -2,7 +2,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { ARMOR_TABLE, LEGALITIES, SHIELDS, WEAPONS, WEAPON_CATEGORIES, allocationOk, armorAttributeTemp, armorGroupCap, gearPenaltyLabel, handsUsed, qualityMaxDurability, weaponById, weaponCategory, weaponMatchesLegality, type ArmorGroups } from "@/lib/sheet/gear";
-import { applySheetAction, packLine, shieldSizeLabel, type SheetAction } from "@/lib/sheet/sheet-play";
+import { applySheetAction, packLine, shieldSizeLabel, isGearUnlocked, type GearPayment, type SheetAction } from "@/lib/sheet/sheet-play";
 import type { Character } from "@/lib/sheet/types";
 import { cn } from "@/lib/utils";
 import { cashBalance } from "@/lib/sheet/cash";
@@ -47,6 +47,9 @@ export function PlayGear({
   const [weaponLawFilter, setWeaponLawFilter] = useState("");
   const [weaponSearch, setWeaponSearch] = useState("");
   const [equipping, setEquipping] = useState(false);
+  const [pendingGear, setPendingGear] = useState<{ label: string; action: SheetAction } | null>(null);
+  const [payMode, setPayMode] = useState<"paid" | "free">("free");
+  const [payPrice, setPayPrice] = useState("");
   if (!gear) return null;
   const shown = groups ?? gear.armor?.groups ?? { head: 0, torso: 0, hands: 0, feet: 0 };
   const slots = packLine(gear);
@@ -63,6 +66,10 @@ export function PlayGear({
   const chosenArmor = ARMOR_TABLE.find((row) => row.ap === armorChoice);
   const armorName = (ap: number) => ARMOR_TIERS.find((row) => ap >= row.min && ap <= row.max)?.name ?? "護甲";
 
+  function queueGear(label: string, action: SheetAction, unlockKey: string) {
+    if (isGearUnlocked(character, unlockKey)) { void run(action); return; }
+    setPayMode("free"); setPayPrice(""); setPendingGear({ label, action }); setEquipping(false);
+  }
   async function run(action: SheetAction) {
     if (locked) {
       toast.error("只有這個角色的主人或 GM 能改");
@@ -177,7 +184,7 @@ export function PlayGear({
                         const full = occupiedHands + row.hands > 2;
                         return (
                           <li key={row.id} className="border-t border-border">
-                            <button type="button" disabled={held || full} aria-label={`加上${row.name}`} onClick={() => { void run({ kind: "hold", id: newId("hold"), templateId: row.id }); setEquipping(false); }} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm disabled:opacity-50">
+                            <button type="button" disabled={held || full} aria-label={`加上${row.name}`} onClick={() => queueGear(row.name, { kind: "hold", id: newId("hold"), templateId: row.id }, `weapon:${row.id}`)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm disabled:opacity-50">
                               <span>{row.name}</span>
                               <span className="shrink-0 text-xs text-muted">{row.legality} · 傷害 {row.damage} · 破甲 {row.pierce} · {row.hands} 手{held ? " · 已裝備" : full ? " · 手滿" : ""}</span>
                             </button>
@@ -212,7 +219,7 @@ export function PlayGear({
           <div className="rounded-[var(--radius-sm)] bg-elevated p-3">
             <p className="text-sm">{armorName(chosenArmor.ap)} · {gearPenaltyLabel(chosenArmor.temp)}</p>
             <p className="mt-1 text-xs text-muted">每組最多分配 {chosenArmor.cap} AP。{armor ? "更換會重設目前的 AP 分配。" : ""}</p>
-            <button type="button" onClick={() => void run({ kind: "armor", id: newId("armor"), ap: chosenArmor.ap })} className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg text-sm text-bg">{armor ? "確認更換護甲" : "確認穿上護甲"}</button>
+            <button type="button" onClick={() => queueGear(`${armorName(chosenArmor.ap)} AP${chosenArmor.ap}`, { kind: "armor", id: newId("armor"), ap: chosenArmor.ap }, `armor:${chosenArmor.ap}`)} className="mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg text-sm text-bg">{armor ? "確認更換護甲" : "確認穿上護甲"}</button>
           </div>
         )}
         {armor ? (
@@ -273,7 +280,7 @@ export function PlayGear({
         </article>
       ) : (
         <label className="block text-xs text-muted">盾牌
-          <select aria-label="選擇盾牌" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") void run({ kind: "shield", id: newId("shield"), size }); }}>
+          <select aria-label="選擇盾牌" disabled={locked} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-sm" value="" onChange={(event) => { const size = event.target.value; if (size === "small" || size === "medium" || size === "large") queueGear(shieldSizeLabel(size), { kind: "shield", id: newId("shield"), size }, `shield:${size}`); }}>
             <option value="">未持盾</option>
             {(["small", "medium", "large"] as const).map((size) => (
               <option key={size} value={size} disabled={occupiedHands + SHIELDS[size].hands > 2}>{shieldSizeLabel(size)} · {gearPenaltyLabel(SHIELDS[size].temp)}</option>
@@ -290,8 +297,8 @@ export function PlayGear({
         <ul className="mt-1 space-y-1 text-sm">
           {gear.pack.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-2">
-              <span>{item.name} · {item.slots == null ? "待確認" : `${item.slots} 格`} · {item.ownership === "issued" ? "組織配發" : "私人"}</span>
-              {!locked && <button type="button" aria-label={`移除 ${item.name}`} className="h-8 shrink-0 text-muted" onClick={() => void run({ kind: "pack-remove", id: newId("remove"), itemId: item.id })}>移除</button>}
+              <span>{item.name} · {item.slots == null ? "待確認" : `${item.slots} 格`} · {item.temporary || item.ownership === "issued" ? "臨時" : "私人"}</span>
+              {!locked && <button type="button" aria-label={item.temporary || item.ownership === "issued" ? `移除 ${item.name}` : `放入 Storage ${item.name}`} className="h-11 shrink-0 px-2 text-muted" onClick={() => void run({ kind: "pack-to-storage", id: newId("to-storage"), itemId: item.id })}>{item.temporary || item.ownership === "issued" ? "移除" : "入 Storage"}</button>}
             </li>
           ))}
         </ul>
@@ -299,6 +306,47 @@ export function PlayGear({
           <PackPicker remaining={slots.max - slots.used} cash={cashBalance(character)} onAdd={onPackAdd} />
         )}
       </article>
+      <h2 className="text-sm tracking-wide text-subtle">Storage</h2>
+      <article className="slip">
+        {(gear.storage ?? []).length === 0 ? <p className="text-sm text-muted">空</p> : (
+          <ul className="space-y-1 text-sm">
+            {(gear.storage ?? []).map((item) => (
+              <li key={item.id} className="flex items-center justify-between gap-2">
+                <span>{item.name} · {item.slots == null ? "待確認" : `${item.slots} 格`}</span>
+                {!locked && (
+                  <span className="flex shrink-0 gap-1">
+                    <button type="button" aria-label={`搬入背包 ${item.name}`} disabled={item.slots == null || item.slots > slots.max - slots.used} className="h-11 px-2 disabled:opacity-40" onClick={() => void run({ kind: "storage-to-pack", id: newId("to-pack"), itemId: item.id })}>入背包</button>
+                    <button type="button" aria-label={`丟棄 ${item.name}`} className="h-11 px-2 text-muted" onClick={() => { if (window.confirm(`丟棄${item.name}？`)) void run({ kind: "storage-remove", id: newId("storage-remove"), itemId: item.id }); }}>丟棄</button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+
+      {pendingGear && (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-bg/70 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="付費或臨時">
+          <div className="w-full max-w-sm rounded-t-[var(--radius-2xl)] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:rounded-[var(--radius-2xl)]">
+            <h2 className="font-serif text-xl">加入{pendingGear.label}</h2>
+            <p className="mt-1 text-sm text-muted">現金 {cashBalance(character)}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" aria-pressed={payMode === "free"} onClick={() => setPayMode("free")} className={cn("h-11 rounded-[var(--radius-sm)] text-sm", payMode === "free" ? "bg-fg text-bg" : "bg-elevated text-fg")}>臨時</button>
+              <button type="button" aria-pressed={payMode === "paid"} onClick={() => setPayMode("paid")} className={cn("h-11 rounded-[var(--radius-sm)] text-sm", payMode === "paid" ? "bg-fg text-bg" : "bg-elevated text-fg")}>付費</button>
+            </div>
+            {payMode === "paid" && (
+              <label className="mt-3 block text-xs text-muted">價錢
+                <input type="number" min={1} inputMode="numeric" value={payPrice} onChange={(e) => setPayPrice(e.target.value)} placeholder="填價錢" className="mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-base text-fg outline-none" />
+              </label>
+            )}
+            {payMode === "paid" && Number(payPrice) > cashBalance(character) && <p className="mt-2 text-sm text-weak-fg">現金不足</p>}
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setPendingGear(null)} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-elevated text-sm text-fg">取消</button>
+              <button type="button" disabled={payMode === "paid" && (!(Number(payPrice) > 0) || Number(payPrice) > cashBalance(character))} onClick={() => { const payment: GearPayment = payMode === "paid" ? { mode: "paid", price: Math.round(Number(payPrice)) } : { mode: "free" }; const action = { ...pendingGear.action, payment } as SheetAction; setPendingGear(null); void run(action); }} className="h-11 flex-1 rounded-[var(--radius-sm)] bg-accent text-sm text-accent-fg disabled:opacity-40">確認加入</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

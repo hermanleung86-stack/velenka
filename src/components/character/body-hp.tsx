@@ -1890,8 +1890,7 @@ export function BodyHp({
     if (row.kind !== "髮型" && row.kind !== "帽子") return false;
     if (row.listed === false) return false;
     if (blocked.has(row.id)) return false;
-    if (unlockKind(row.unlock) === "basic") return true;
-    return owned.has(row.id);
+    return owned.has(row.id); // 預設冇 item，解鎖先見到
   });
   const hairRows = wearRows.filter((row) => row.kind === "髮型");
   const hatRows = wearRows.filter((row) => row.kind === "帽子");

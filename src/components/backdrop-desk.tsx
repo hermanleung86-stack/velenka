@@ -8,6 +8,10 @@ import {
   uploadPartyBackdropFn,
 } from "@/lib/sheet/backdrop";
 import { FoldSection } from "@/components/fold-section";
+import { useSceneLibrary } from "@/components/scene-picker";
+import { ADMIN_PIN } from "@/lib/admin-gate";
+import { folderPathName, uploadSceneKey } from "@/lib/scene-folders";
+import { assignSceneFolderFn } from "@/lib/sheet/scene-folders";
 import { cn } from "@/lib/utils";
 
 function compressBackdrop(file: File): Promise<string> {
@@ -48,12 +52,39 @@ export function BackdropDesk() {
     queryKey: ["party-backdrops"],
     queryFn: () => listPartyBackdropsFn(),
   });
+  const sceneLibrary = useSceneLibrary();
+  const [pendingFolder, setPendingFolder] = useState<Record<number, string>>({});
+  const folderOfSlot = (slot: number) => {
+    if (pendingFolder[slot]) return pendingFolder[slot];
+    // 空格預揀嘅資料夾已存 server，離開再返嚟都要顯示返。
+    const assigned = sceneLibrary.assignments[uploadSceneKey(slot)];
+    if (assigned && sceneLibrary.folders.some((row) => row.id === assigned)) return assigned;
+    return (
+      sceneLibrary.items.find((item) => item.key === uploadSceneKey(slot))?.folderId ?? "main"
+    );
+  };
+  const assign = useMutation({
+    mutationFn: (input: { slot: number; folderId: string }) =>
+      assignSceneFolderFn({
+        data: { clerkPin: ADMIN_PIN, sceneKey: uploadSceneKey(input.slot), folderId: input.folderId },
+      }),
+    onSuccess: (_result, input) => {
+      setPendingFolder((prev) => {
+        const next = { ...prev };
+        delete next[input.slot];
+        return next;
+      });
+      void queryClient.invalidateQueries({ queryKey: ["scene-library"] });
+    },
+    onError: () => toast.error("搬不到資料夾"),
+  });
 
   const upload = useMutation({
     mutationFn: (payload: { slot: number; dataUrl: string }) =>
       uploadPartyBackdropFn({ data: payload }),
-    onSuccess: () => {
+    onSuccess: (_result, payload) => {
       void queryClient.invalidateQueries({ queryKey: ["party-backdrops"] });
+      assign.mutate({ slot: payload.slot, folderId: folderOfSlot(payload.slot) });
       toast.success("背景已上載");
     },
     onError: () => toast.error("上載失敗"),
@@ -76,9 +107,6 @@ export function BackdropDesk() {
 
   return (
     <FoldSection title="背景" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">
-        最多 8 張合照背景。上載後，角色卡按合照就能選這些圖。
-      </p>
       <input
         ref={fileRef}
         type="file"
@@ -96,7 +124,7 @@ export function BackdropDesk() {
             .finally(() => setBusy(null));
         }}
       />
-      <ul className="mt-5 grid grid-cols-2 gap-3">
+      <ul className="mt-2 grid grid-cols-3 gap-2 lg:grid-cols-6">
         {slots.map((row) => (
           <li key={row.slot}>
             <button
@@ -120,6 +148,33 @@ export function BackdropDesk() {
                 </span>
               )}
             </button>
+            <select
+              aria-label={`背景 ${row.slot} 嘅資料夾`}
+              className="mt-1.5 h-9 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-1.5 text-xs text-fg"
+              value={folderOfSlot(row.slot)}
+              onChange={(event) => {
+                setPendingFolder((prev) => ({ ...prev, [row.slot]: event.target.value }));
+                assign.mutate({ slot: row.slot, folderId: event.target.value });
+              }}
+            >
+              {sceneLibrary.folders
+                .filter((folder) => !folder.parentId)
+                .map((top) => (
+                  <optgroup key={top.id} label={top.name}>
+                    <option value={top.id}>{top.name}（頂層）</option>
+                    {sceneLibrary.folders
+                      .filter((folder) => folder.parentId === top.id)
+                      .map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+            </select>
+            <p className="mt-1 truncate text-center text-[11px] text-muted">
+              {folderPathName(sceneLibrary.folders, folderOfSlot(row.slot))}
+            </p>
             {row.url ? (
               <button
                 type="button"

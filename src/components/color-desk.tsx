@@ -28,9 +28,8 @@ export function ColorDesk() {
 
   return (
     <FoldSection title="顏色" className="mt-6">
-      <p className="text-sm leading-relaxed text-muted">十種顏色、十種字形。角色卡的自訂裡各自挑選，這裡只改這一組。</p>
-      <FoldSection title="顏色" id="color-swatches" compact defaultOpen={false}>
-      <div className="grid grid-cols-2 gap-2">
+      <FoldSection title="顏色" id="color-swatches" compact >
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         {colors.map((color, index) => (
           <label key={`c-${index}`} className="flex items-center gap-2 text-xs text-muted">
             <input

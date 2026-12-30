@@ -17,10 +17,49 @@ import { stripLookColor } from "@/lib/sheet/look-color";
 import { deleteCharacterLookFn, deleteCutoutFn, listCharacterLooksFn, saveCharacterLookFn } from "@/lib/sheet/cutout";
 import { cropBustFromBody, cutoutFromSrc, preloadCutout } from "@/lib/portrait-cutout";
 import { wearLook } from "@/lib/sheet/upgrade";
-import { sceneSrc } from "@/lib/scenes";
+import { DISTRICT_SCENES, defaultBackgroundFor, isSeriesBaseSrc, isPresetSceneSrc, sceneSrc } from "@/lib/scenes";
 import { useViewAs } from "@/lib/view-as";
 import { parseOutfit } from "@/lib/sheet/look-catalog";
 import { DRESS_FX, DressFx } from "@/components/dress-fx";
+import { getBgUnlocksFn, getForcedLookFn } from "@/lib/sheet/admin-desks";
+import {
+  SEED_SCENE_FOLDERS,
+  cardBackgroundDefaultFolder,
+  folderPathName,
+  wardrobeSceneKey,
+} from "@/lib/scene-folders";
+import { listSceneFoldersPublicFn } from "@/lib/sheet/scene-folders";
+import { starterSuitId } from "@/lib/starter-suit";
+import { weaponById } from "@/lib/sheet/gear";
+
+
+// 擁有裝備／物品即解鎖更衣室對應項目：同名或名稱互相包含；持武器→持械；持盾→盾類；穿護甲→護甲類。
+function ownedGearNames(character: Character) {
+  const names = [
+    ...(character.weapons ?? []).map((w) => w.name),
+    ...(character.armors ?? []).map((a) => a.name),
+    ...(character.items ?? []),
+    ...(character.gear?.hands ?? []).map((h) => weaponById(h.templateId)?.name ?? ""),
+    ...(character.gear?.pack ?? []).map((i) => i.name),
+    ...(character.gear?.storage ?? []).map((i) => i.name),
+  ].map((n) => (n ?? "").replace(/\s+/g, "")).filter(Boolean);
+  return {
+    names,
+    hasWeapon: names.length > 0 && ((character.weapons ?? []).some((w) => w.name && !/拳[脚腳]/.test(w.name)) || (character.gear?.hands ?? []).some((h) => weaponById(h.templateId)?.kind !== "unarmed")),
+    hasShield: Boolean(character.gear?.shield) || (character.armors ?? []).some((a) => a.slot === "shield" && a.name),
+    hasArmor: Boolean(character.gear?.armor) || (character.armors ?? []).some((a) => a.slot !== "shield" && a.name),
+  };
+}
+function ownsWardrobeCounterpart(character: Character, row: WardrobeCard) {
+  if (row.kind === "背景") return false;
+  const owned = ownedGearNames(character);
+  const name = row.name.replace(/\s+/g, "");
+  if (owned.names.some((n) => n === name || (n.length >= 2 && name.includes(n)) || (name.length >= 2 && n.includes(name)))) return true;
+  if (owned.hasWeapon && row.name === "持械") return true;
+  if (owned.hasShield && name.includes("盾")) return true;
+  if (owned.hasArmor && (name.includes("護甲") || name.includes("盔甲"))) return true;
+  return false;
+}
 
 export function lookLabel(look?: CharacterLook) {
   const clothes = look?.clothes && !look.clothes.startsWith("w-") ? look.clothes : "";
@@ -208,6 +247,12 @@ export function LookBoard({
   onClose: () => void;
 }) {
   const raw = character.downtime?.look;
+  const forcedLook = useQuery({
+    queryKey: ["forced-look", character.tabId],
+    queryFn: () => getForcedLookFn({ data: { tabId: character.tabId } }),
+    refetchInterval: 15000,
+  });
+  const gmScene = forcedLook.data ?? null;
   const look = {
     build: raw?.build === "瘦" || raw?.build === "壯" ? raw.build : "",
     face: raw?.face ?? "",
@@ -237,6 +282,13 @@ export function LookBoard({
     rendered: raw?.rendered ?? "",
   };
   const designs = useQuery({ queryKey: ["wardrobe"], queryFn: () => listWardrobeFn() });
+  const sceneFolders = useQuery({
+    queryKey: ["scene-folders-public"],
+    queryFn: () => listSceneFoldersPublicFn(),
+  });
+  const [sceneFolderFilter, setSceneFolderFilter] = useState<string>("全部");
+  const [wardrobeTab, setWardrobeTab] = useState<string>("全部");
+  const [sceneBgOpen, setSceneBgOpen] = useState(() => { try { return window.localStorage.getItem("velenka-card-bg-open") !== "0"; } catch { return true; } });
   const [pick, setPick] = useState({
     clothes: look.clothes,
     hair: look.hair,
@@ -312,12 +364,19 @@ export function LookBoard({
   });
   const ledgerLooks = viewAs === "owner" ? (ownerBag.data?.looks ?? []) : viewAs === "guest" ? [] : (account.data?.ledger.looks ?? []);
   const ledgerBlocked = viewAs === "owner" ? (ownerBag.data?.blockedLooks ?? []) : viewAs === "guest" ? [] : (account.data?.ledger.blockedLooks ?? []);
+  const ownStarterId = starterSuitId(character.origin || "", character.gender || "");
   const rows = (designs.data ?? []).filter((row) => {
     const worn = [pick.clothes, pick.hair, pick.expression, pick.hat, pick.pose, pick.shoes, pick.accessory, pick.coat, pick.motion, pick.scene].some(
       (id) => id && (id === row.id || id === row.name || (row.src && id === row.src)),
     );
-    if (row.listed === false && !worn) return false;
-    if (!granting && gender && row.gender !== gender && row.gender !== "通用" && !worn) return false;
+    const rowUnlocked = look.unlocked.includes(row.id) || ledgerLooks.includes(row.id) || ownsWardrobeCounterpart(character, row);
+    if (row.listed === false && !worn && !rowUnlocked) return false;
+    if (!granting && gender && row.gender !== gender && row.gender !== "通用" && !worn && !rowUnlocked) return false;
+    // 更衣室預設全部未有、睇唔到 item：只顯示已解鎖、著緊、同自己階層 N 套裝（背景另有到訪解鎖規則）。
+    if (!granting && row.kind !== "背景" && !worn && !rowUnlocked && row.id !== ownStarterId) {
+      const kind = unlockKind(row.unlock);
+      if (!((kind === "mission" || kind === "text") && allowed(row))) return false;
+    }
     return true;
   });
   const expressions = rows.filter((row) => row.kind === "表情");
@@ -329,7 +388,69 @@ export function LookBoard({
   const poses = rows.filter((row) => row.kind === "動作");
   const shoes = rows.filter((row) => row.kind === "鞋子");
   const accessories = rows.filter((row) => row.kind === "飾物");
-  const scenes = rows.filter((row) => row.kind === "背景");
+  const defaultBg = defaultBackgroundFor(character);
+  const bgUnlocks = useQuery({
+    queryKey: ["bg-unlocks", character.tabId],
+    queryFn: () => getBgUnlocksFn({ data: { tabId: character.tabId } }),
+    refetchInterval: 15000,
+  });
+  const visitedSrcs = new Set((bgUnlocks.data ?? []).map((row) => row.src));
+  // 背景去過先解鎖：未去過唔入 picker（GM 管理模式除外），預設地點同而家用緊嘅保留。
+  const scenes = rows.filter((row) => row.kind === "背景" && !isSeriesBaseSrc(row.src) && (!isPresetSceneSrc(row.src) || row.src === pick.scene)
+    && (granting || !row.src || row.src === pick.scene || row.src === defaultBg?.src || visitedSrcs.has(row.src) || ledgerLooks.includes(row.id) || look.unlocked.includes(row.id) || (allowed(row) && unlockKind(row.unlock) !== "basic")));
+  const sceneRows: WardrobeCard[] = [
+    ...scenes,
+    ...DISTRICT_SCENES.filter((item) => !isSeriesBaseSrc(item.src) && !scenes.some((row) => row.src === item.src)).map((item) => ({
+      id: item.src === defaultBg?.src ? defaultBg.id : `district-${item.id}`,
+      name: item.src === defaultBg?.src ? defaultBg.label : item.label,
+      gender: "通用" as const, kind: "背景" as const, note: "", unlock: "去過先解鎖",
+      src: item.src, listed: true, ready: true, updatedAt: 0,
+    })),
+    ...(bgUnlocks.data ?? [])
+      .filter((row) => !isSeriesBaseSrc(row.src) && !scenes.some((item) => item.src === row.src) && !DISTRICT_SCENES.some((item) => item.src === row.src))
+      .map((row) => ({
+        id: `visited-${row.src}`, name: row.label || "去過的地點",
+        gender: "通用" as const, kind: "背景" as const, note: "", unlock: "",
+        src: row.src, listed: true, ready: true, updatedAt: 0,
+      })),
+  ];
+  const sceneAllowed = (row: WardrobeCard) =>
+    Boolean(row.src && (row.src === pick.scene || row.src === defaultBg?.src || visitedSrcs.has(row.src)))
+    || ledgerLooks.includes(row.id) || look.unlocked.includes(row.id)
+    || (allowed(row) && unlockKind(row.unlock) !== "basic");
+  // 角色卡背景按地區資料夾分組（主城區九區／舊城區／學院／城郊），同後臺同一套。
+  const bgFolders = sceneFolders.data?.folders?.length
+    ? sceneFolders.data.folders
+    : SEED_SCENE_FOLDERS;
+  const bgAssignments = sceneFolders.data?.assignments ?? {};
+  const bgFolderOf = (row: WardrobeCard) => {
+    const district = DISTRICT_SCENES.find((item) => item.src === row.src);
+    if (district && bgFolders.some((folder) => folder.id === district.folderId)) return district.folderId;
+    const assigned = bgAssignments[wardrobeSceneKey(row.id)];
+    if (assigned && bgFolders.some((folder) => folder.id === assigned)) return assigned;
+    const fallback = cardBackgroundDefaultFolder(row.name);
+    if (bgFolders.some((folder) => folder.id === fallback)) return fallback;
+    const top = fallback.split("-")[0];
+    return bgFolders.some((folder) => folder.id === top) ? top : "main";
+  };
+  const bgTopOf = (folderId: string) =>
+    bgFolders.find((folder) => folder.id === folderId)?.parentId || folderId;
+  const sceneGroups = bgFolders
+    .filter((folder) => sceneRows.some((row) => bgFolderOf(row) === folder.id))
+    .map((folder) => ({
+      folder,
+      rows: sceneRows.filter((row) => bgFolderOf(row) === folder.id),
+    }))
+    .filter(
+      (group) =>
+        sceneFolderFilter === "全部" || bgTopOf(group.folder.id) === sceneFolderFilter,
+    );
+  const wardrobeCats: Array<[string, number]> = [
+    ["全部", outfits.length + expressions.length + hairs.length + hats.length + clothes.length + coats.length + shoes.length + accessories.length + DRESS_FX.length + sceneRows.length + poses.length],
+    ["套裝", outfits.length], ["表情", expressions.length], ["髮型", hairs.length], ["帽子", hats.length],
+    ["衣服", clothes.length], ["外套", coats.length], ["鞋子", shoes.length], ["飾物", accessories.length],
+    ["特效", DRESS_FX.length], ["背景", sceneRows.length], ["動作", poses.length],
+  ];
   const wornOutfit =
     outfits.find((row) => {
       const recipe = parseOutfit(row.note);
@@ -364,11 +485,13 @@ export function LookBoard({
 
   function accountOwns(row: WardrobeCard) {
     if (look.blocked.includes(row.id) || ledgerBlocked.includes(row.id)) return false;
-    if (viewAs === "guest") return unlockKind(row.unlock) === "basic";
+    if (viewAs === "guest") return row.id === ownStarterId;
+    if (row.id === ownStarterId) return true;
     const kind = unlockKind(row.unlock);
-    if (kind === "basic") return true;
+    if (kind === "basic") return row.id === ownStarterId; // 基礎款唔再全開，只保留自己階層 N 套
     if (ledgerLooks.includes(row.id)) return true;
     if (look.unlocked.includes(row.id)) return true;
+    if (ownsWardrobeCounterpart(character, row)) return true;
     if (kind === "mission") {
       const id = missionUnlockId(row.unlock);
       return (missions.data ?? []).some((mission) => mission.id === id && mission.done.includes(character.tabId));
@@ -736,7 +859,7 @@ export function LookBoard({
               commitFrame();
             }}
           >
-            <img src={sceneSrc(pick.scene)} alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-center" />
+            {(gmScene?.bgSrc ? sceneSrc(gmScene.bgSrc) : pick.scene === "none" ? "" : sceneSrc(pick.scene) || defaultBg?.src) ? <img src={gmScene?.bgSrc ? sceneSrc(gmScene.bgSrc) : pick.scene === "none" ? "" : sceneSrc(pick.scene) || defaultBg?.src || ""} alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-center" /> : null}
             <img
               src={shownFigure}
               alt=""
@@ -748,7 +871,7 @@ export function LookBoard({
                 transform: `translate(${(place - 50) * 0.7}%, ${(bodyY - 50)}%) scale(${bodyScale})`,
               }}
             />
-            <DressFx id={pick.fx} />
+            <DressFx id={gmScene?.fx || pick.fx} />
           </div>
           <div
             className="relative aspect-[3/4] w-full touch-none overflow-hidden rounded-[var(--radius-sm)] bg-elevated"
@@ -771,16 +894,17 @@ export function LookBoard({
               commitFrame();
             }}
           >
-            <img src={sceneSrc(pick.scene)} alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-center" />
+            {(gmScene?.bgSrc ? sceneSrc(gmScene.bgSrc) : pick.scene === "none" ? "" : sceneSrc(pick.scene) || defaultBg?.src) ? <img src={gmScene?.bgSrc ? sceneSrc(gmScene.bgSrc) : pick.scene === "none" ? "" : sceneSrc(pick.scene) || defaultBg?.src || ""} alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-center" /> : null}
             <img
               src={zoomShown}
               alt=""
               className={`pointer-events-none absolute inset-0 size-full origin-center object-cover object-center${edgeClass(edge)}`}
               style={closeupStyle(zoom, zoomX, zoomY)}
             />
-            <DressFx id={pick.fx} />
+            <DressFx id={gmScene?.fx || pick.fx} />
           </div>
         </div>
+        {gmScene ? <p className="mt-2 rounded-[var(--radius-sm)] bg-elevated px-2 py-1.5 text-[11px] text-muted">GM 場景中{gmScene.bgLabel ? `：${gmScene.bgLabel}` : ""}，預覽顯示緊 GM 嘅背景同特效；你揀嘅會照存，GM 停咗先生效。</p> : null}
         <div className="mt-2 flex justify-end gap-1">
           <button
             type="button"
@@ -811,6 +935,15 @@ export function LookBoard({
           <img src={baseSrc} alt="" className="mx-auto mt-2 h-16 w-16 rounded-[var(--radius-sm)] bg-elevated object-contain" />
         ) : null}
         <div className="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto">
+          <div className="sticky top-0 z-10 -mx-1 flex gap-1.5 overflow-x-auto bg-bg px-1 py-1" role="tablist" aria-label="更衣室分類">
+            {wardrobeCats.map(([label, count]) => (
+              <button key={label} type="button" role="tab" aria-selected={wardrobeTab === label}
+                onClick={() => { setWardrobeTab(label); if (label !== "全部") document.getElementById(`wardrobe-${label}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                className={wardrobeTab === label ? "h-9 shrink-0 rounded-full bg-fg px-3 text-xs text-bg" : "h-9 shrink-0 rounded-full bg-elevated px-3 text-xs text-muted"}>
+                {label} {count}
+              </button>
+            ))}
+          </div>
           {baseSrc ? (
             <div className="min-w-0">
               <p className="kicker">已存外觀</p>
@@ -960,8 +1093,8 @@ export function LookBoard({
             onPick={(id) => choose({ accessory: accessories.find((row) => row.id === id)?.name || "" })}
             empty="不換飾物"
           />
-          <div>
-            <p className="kicker">特效</p>
+          <div id="wardrobe-特效" className="scroll-mt-12">
+            <p className="kicker">特效 · {DRESS_FX.length}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -970,49 +1103,92 @@ export function LookBoard({
               >
                 不要
               </button>
-              {DRESS_FX.map((item) => (
+              {DRESS_FX.map((item) => {
+                const fxOpen = granting || pick.fx === item.id || ((ledgerLooks.includes(`fx:${item.id}`) || look.unlocked.includes(`fx:${item.id}`)) && !look.blocked.includes(`fx:${item.id}`) && !ledgerBlocked.includes(`fx:${item.id}`));
+                return (
                 <button
                   key={item.id}
                   type="button"
+                  disabled={!fxOpen}
+                  aria-label={fxOpen ? item.label : `${item.label}（未解鎖）`}
                   onClick={() => choose({ fx: pick.fx === item.id ? "" : item.id })}
                   className={
                     pick.fx === item.id
                       ? "h-9 rounded-[var(--radius-sm)] bg-fg px-2 text-xs text-bg"
-                      : "h-9 rounded-[var(--radius-sm)] bg-elevated px-2 text-xs"
+                      : fxOpen
+                        ? "h-9 rounded-[var(--radius-sm)] bg-elevated px-2 text-xs"
+                        : "h-9 rounded-[var(--radius-sm)] bg-elevated px-2 text-xs opacity-40"
                   }
                 >
-                  {item.label}
+                  {item.label}{fxOpen ? "" : " 🔒"}
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
-          <ItemGrid
-            manage={manage}
-            clerk={granting}
-            readonly={readonly}
-            onGrant={(row, on) => void grantLook(row, on)}
-            title="場景"
-            rows={scenes}
-            current={
-              scenes.find(
-                (row) =>
-                  row.src === pick.scene ||
-                  wardrobePath(row.id, false, row.updatedAt) === pick.scene,
-              )?.id || pick.scene
-            }
-            held={held}
-            allowed={allowed}
-            onHold={setHeld}
-            onPick={(id) => {
-              const row = scenes.find((item) => item.id === id);
-              const scene = row?.src || (row ? wardrobePath(row.id, false, row.updatedAt) : "");
-              const next = { ...pickRef.current, scene };
-              pickRef.current = next;
-              setPick(next);
-              commitFrame();
-            }}
-            empty="不要場景"
-          />
+          <div id="wardrobe-背景" className="scroll-mt-12">
+            <button type="button" aria-expanded={sceneBgOpen} onClick={() => { const next = !sceneBgOpen; setSceneBgOpen(next); try { window.localStorage.setItem("velenka-card-bg-open", next ? "1" : "0"); } catch {} }} className="flex h-9 w-full items-center justify-between text-left"><span className="kicker">場景背景（按地區）· {sceneRows.length}</span><span aria-hidden="true">{sceneBgOpen ? "⌃" : "⌄"}</span></button>
+            {sceneBgOpen ? <>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {["全部", ...bgFolders.filter((folder) => !folder.parentId).map((folder) => folder.id)].map(
+                (topId) => (
+                  <button
+                    key={topId}
+                    type="button"
+                    aria-pressed={sceneFolderFilter === topId}
+                    onClick={() => setSceneFolderFilter(topId)}
+                    className={
+                      sceneFolderFilter === topId
+                        ? "h-9 rounded-full bg-fg px-3 text-xs text-bg"
+                        : "h-9 rounded-full bg-elevated px-3 text-xs text-muted"
+                    }
+                  >
+                    {topId === "全部"
+                      ? "全部地區"
+                      : (bgFolders.find((folder) => folder.id === topId)?.name ?? topId)}
+                  </button>
+                ),
+              )}
+            </div>
+            {sceneGroups.length === 0 ? (
+              <p className="mt-2 text-xs text-muted">未有上載背景。GM 上載之後呢度先有得揀；而家用緊嘅背景唔受影響。</p>
+            ) : (
+              sceneGroups.map((group, groupIndex) => (
+                <ItemGrid
+                  key={group.folder.id}
+                  manage={manage}
+                  clerk={granting}
+                  readonly={readonly}
+                  onGrant={(row, on) => void grantLook(row, on)}
+                  title={folderPathName(bgFolders, group.folder.id)}
+                  rows={group.rows}
+                  current={
+                    pick.scene === "none"
+                      ? ""
+                      : sceneRows.find(
+                          (row) =>
+                            row.src === pick.scene ||
+                            wardrobePath(row.id, false, row.updatedAt) === pick.scene,
+                        )?.id || pick.scene || "series-base"
+                  }
+                  held={held}
+                  allowed={sceneAllowed}
+                  onHold={setHeld}
+                  onPick={(id) => {
+                    const row = sceneRows.find((item) => item.id === id);
+                    const scene = id === "" ? "none" : row?.src || (row ? wardrobePath(row.id, false, row.updatedAt) : "");
+                    const next = { ...pickRef.current, scene };
+                    pickRef.current = next;
+                    setPick(next);
+                    commitFrame();
+                  }}
+                  empty="不要場景"
+                  hideEmpty={groupIndex > 0}
+                />
+              ))
+            )}
+            </> : null}
+          </div>
           <ItemGrid
             manage={manage}
             clerk={granting}
@@ -1085,6 +1261,7 @@ function ItemGrid({
   onHold,
   onPick,
   empty,
+  hideEmpty = false,
 }: {
   title: string;
   rows: WardrobeCard[];
@@ -1099,23 +1276,24 @@ function ItemGrid({
   onHold: (id: string) => void;
   onPick: (id: string) => void;
   empty: string;
+  hideEmpty?: boolean;
 }) {
   const queryClient = useQueryClient();
   const missions = useQuery({ queryKey: ["missions"], queryFn: () => listMissionsFn() });
   const [peek, setPeek] = useState<WardrobeCard | null>(null);
   const peekOpen = peek ? allowed(peek) : false;
   return (
-    <div>
-      <p className="kicker"><GmLine id={`look.sec.${title}`} fallback={title} /></p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        <button
+    <div id={`wardrobe-${title}`} className="scroll-mt-12">
+      <p className="kicker"><GmLine id={`look.sec.${title}`} fallback={title} /> · {rows.length}</p>
+      <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-6 lg:grid-cols-10">
+        {!hideEmpty ? <button
           type="button"
           disabled={locked}
           onClick={() => onPick("")}
-          className={!current ? "w-14 rounded-[var(--radius-sm)] bg-fg text-[10px] leading-tight text-bg disabled:opacity-40" : "w-14 rounded-[var(--radius-sm)] bg-elevated text-[10px] leading-tight disabled:opacity-40"}
+          className={!current ? "w-full rounded-[var(--radius-sm)] bg-fg text-[10px] leading-tight text-bg disabled:opacity-40" : "w-full rounded-[var(--radius-sm)] bg-elevated text-[10px] leading-tight disabled:opacity-40"}
         >
-          <span className="flex size-14 items-center justify-center px-1 text-center">{empty}</span>
-        </button>
+          <span className="flex aspect-square w-full items-center justify-center px-1 text-center">{empty}</span>
+        </button> : null}
         {rows.map((row) => {
           const open = allowed(row);
           const hidden = !open && !manage && !clerk;
@@ -1129,16 +1307,16 @@ function ItemGrid({
               onPointerUp={() => onHold("")}
               onPointerLeave={() => onHold("")}
               onClick={() => (clerk && onGrant ? onGrant(row, !open) : setPeek(row))}
-              className={on ? "w-16 overflow-hidden rounded-[var(--radius-sm)] ring-2 ring-fg" : "w-16 overflow-hidden rounded-[var(--radius-sm)]"}
+              className={on ? "w-full min-w-0 overflow-hidden rounded-[var(--radius-sm)] ring-2 ring-fg" : "w-full min-w-0 overflow-hidden rounded-[var(--radius-sm)]"}
             >
               {hidden ? (
-                <span className="flex size-14 items-center justify-center bg-neutral-950 shadow-[inset_0_0_12px_rgba(0,0,0,0.85)]">
+                <span className="flex aspect-square w-full items-center justify-center bg-neutral-950 shadow-[inset_0_0_12px_rgba(0,0,0,0.85)]">
                   <span className="font-serif text-2xl text-white/80">?</span>
                 </span>
               ) : row.src || row.ready ? (
-                <img src={row.src || wardrobePath(row.id, true, row.updatedAt)} alt="" className="size-14 object-cover" />
+                <img src={row.src || wardrobePath(row.id, true, row.updatedAt)} alt="" className="aspect-square w-full object-cover" />
               ) : (
-                <span className="flex size-14 items-center justify-center bg-elevated px-1 text-center text-[10px] leading-tight text-fg">{row.name}</span>
+                <span className="flex aspect-square w-full items-center justify-center bg-elevated px-1 text-center text-[10px] leading-tight text-fg">{row.name}</span>
               )}
               <span className="block truncate px-0.5 py-0.5 text-center text-[10px] leading-tight">{row.name}</span>
               {hidden ? (
