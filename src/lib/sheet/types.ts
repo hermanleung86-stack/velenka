@@ -269,6 +269,9 @@ export type BodyPartId = "head" | "torso" | "lhand" | "rhand" | "lfoot" | "rfoot
 
 export type BodyParts = Record<BodyPartId, number>;
 
+/** Morale 四軸：守法／自由／善良／邪惡。 */
+export type MoraleAxes = { lawful: number; free: number; good: number; evil: number };
+
 export type Character = {
   tabId: string;
   title: string;
@@ -298,6 +301,8 @@ export type Character = {
   knowledge: Resource;
   /** Morale 士氣。唔喺 Sheet 入面，預設 0，clamp 0..99，冇 max；舊卡缺省當 0。 */
   morale?: number;
+  /** Morale 四軸（守法／自由／善良／邪惡）：各預設 0，clamp 0..99，冇 max；舊卡缺省當全 0。 */
+  moraleAxes?: MoraleAxes;
   /** GM 手動標記 5 格（隊伍頁背包下面 checkbox），逐角色存，預設全空。 */
   gmChecks?: boolean[];
   /** 買過／擁有過嘅裝備永久解鎖 key，之後裝備唔再問付費免費。 */

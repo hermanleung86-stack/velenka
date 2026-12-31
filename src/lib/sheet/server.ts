@@ -31,6 +31,7 @@ import {
   applyRest,
   applyStat,
   clampMorale,
+  normalizeMoraleAxes,
   normalizeGmChecks,
   clampResource,
   sheetRestBaseline,
@@ -954,7 +955,9 @@ export const gmEditCharacterFn = createServerFn({ method: "POST" })
     return { character: { ...next, playUpdatedAt: at } };
   });
 
-const GM_STAT_LABEL = { hp: "生命", stress: "壓力", energy: "能量", leadership: "Tactic（領導）", morale: "Morale" } as const;
+const GM_STAT_LABEL = { hp: "生命", stress: "壓力", energy: "能量", leadership: "Tactic（領導）", morale: "Morale", moraleLawful: "Morale 守法", moraleFree: "Morale 自由", moraleGood: "Morale 善良", moraleEvil: "Morale 邪惡" } as const;
+/** Morale 四軸欄位 → moraleAxes key。 */
+const MORALE_AXIS_KEY = { moraleLawful: "lawful", moraleFree: "free", moraleGood: "good", moraleEvil: "evil" } as const;
 
 /** GM 喺隊伍頁直接調單一數值：同玩家卡同一條儲存路徑，clamp 0..max，寫操作紀錄。 */
 export const gmAdjustStatFn = createServerFn({ method: "POST" })
@@ -962,7 +965,7 @@ export const gmAdjustStatFn = createServerFn({ method: "POST" })
     z.object({
       clerkPin: z.string().max(12),
       id: z.string().min(1).max(80),
-      field: z.enum(["hp", "stress", "energy", "leadership", "morale"]),
+      field: z.enum(["hp", "stress", "energy", "leadership", "morale", "moraleLawful", "moraleFree", "moraleGood", "moraleEvil"]),
       value: z.number().int().min(0).max(999),
     }),
   )
@@ -971,6 +974,25 @@ export const gmAdjustStatFn = createServerFn({ method: "POST" })
     return enqueuePlay(data.id, async () => {
       await ensureHubLoaded();
       const live = await resolveCharacter(data.id.trim());
+      if (data.field in MORALE_AXIS_KEY) {
+        // Morale 四軸同單值 Morale 一樣唔喺 Sheet：寫 hub + play snapshot，保留其他三軸同單值。
+        const axis = MORALE_AXIS_KEY[data.field as keyof typeof MORALE_AXIS_KEY];
+        const beforeAxes = normalizeMoraleAxes(live.moraleAxes);
+        const value = clampMorale(data.value);
+        if (value === beforeAxes[axis]) {
+          return { tabId: live.tabId, field: data.field, value, resource: { current: value, max: 99, label: GM_STAT_LABEL[data.field] } };
+        }
+        const moraleAxes = { ...beforeAxes, [axis]: value };
+        const nextAxes: Character = { ...live, moraleAxes };
+        const atAxes = Date.now();
+        writeHubCharacter(nextAxes, "play", atAxes);
+        await savePlaySnapshot(nextAxes, atAxes);
+        const fullAxes = fullMap().get(live.tabId);
+        if (fullAxes) fullMap().set(live.tabId, { character: { ...fullAxes.character, moraleAxes }, base: fullAxes.base });
+        rememberParsed({ ...live, moraleAxes });
+        await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL[data.field]} ${beforeAxes[axis]} → ${value}`);
+        return { tabId: live.tabId, field: data.field, value, resource: { current: value, max: 99, label: GM_STAT_LABEL[data.field] } };
+      }
       if (data.field === "morale") {
         // Morale 唔喺 Sheet 入面：冇 STAT_CELLS overlay，淨係寫 hub + play snapshot。
         const beforeMorale = clampMorale(live.morale);
@@ -988,25 +1010,27 @@ export const gmAdjustStatFn = createServerFn({ method: "POST" })
         await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL.morale} ${beforeMorale} → ${morale}`);
         return { tabId: live.tabId, field: data.field, value: morale, resource: { current: morale, max: 99, label: "Morale" } };
       }
-      const before = live[data.field];
-      const next = applyStat(live, data.field, data.value);
-      const resource = next[data.field];
+      // Morale／四軸上面已 return，剩低一定係 Sheet 數值欄。
+      const statField = data.field as "hp" | "stress" | "energy" | "leadership";
+      const before = live[statField];
+      const next = applyStat(live, statField, data.value);
+      const resource = next[statField];
       if (resource.current === before.current) {
         return { tabId: live.tabId, field: data.field, value: resource.current, resource };
       }
-      const cell = STAT_CELLS[data.field].current;
+      const cell = STAT_CELLS[statField].current;
       overlayMap().set(memKey(live.tabId, cell), {
         cell,
         value: String(resource.current),
-        lastSeen: liveStat(live, data.field),
+        lastSeen: liveStat(live, statField),
       });
       const at = Date.now();
       writeHubCharacter(next, "play", at);
       await savePlaySnapshot(next, at);
       const full = fullMap().get(live.tabId);
-      if (full) fullMap().set(live.tabId, { character: applyStat(full.character, data.field, resource.current), base: full.base });
-      rememberParsed({ ...live, [data.field]: resource });
-      await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL[data.field]} ${before.current}/${before.max} → ${resource.current}/${resource.max}`);
+      if (full) fullMap().set(live.tabId, { character: applyStat(full.character, statField, resource.current), base: full.base });
+      rememberParsed({ ...live, [statField]: resource });
+      await logAdmin("GM 調數值", `${live.name}（${live.tabId}）${GM_STAT_LABEL[statField]} ${before.current}/${before.max} → ${resource.current}/${resource.max}`);
       return { tabId: live.tabId, field: data.field, value: resource.current, resource };
     });
   });

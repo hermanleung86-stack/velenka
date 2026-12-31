@@ -7,7 +7,7 @@ import { StickyPortrait } from "@/components/sticky-portrait";
 import type { HubCard } from "@/lib/sheet/hub";
 import { gmAdjustStatFn, gmSetChecksFn } from "@/lib/sheet/server";
 import { DRESS_FX } from "@/components/dress-fx";
-import { GachaAnimationPicker, GachaStage, gachaRevealDelay, pickGachaAnim, characterSeriesText, seriesGachaAnim, type GachaAnimId, type GachaAnimMode } from "@/components/gacha-animation";
+import { GACHA_ANIMS, GachaAnimationPicker, GachaStage, SERIES_GACHA_ANIMS, gachaRevealDelay, pickGachaAnim, characterSeriesText, seriesGachaAnim, type GachaAnimId, type GachaAnimMode } from "@/components/gacha-animation";
 import { THEMES } from "@/lib/theme";
 import { listWardrobeFn, wardrobePath } from "@/lib/sheet/wardrobe";
 import { SceneFolderPicker, touchSceneRecent } from "@/components/scene-picker";
@@ -30,6 +30,7 @@ import {
   unlockTeamItemsFn,
   drawTeamGachaFn,
   grantTeamRewardsFn,
+  getTeamRewardsFn,
   type GachaPrize,
   applyTeamForcedLookFn,
   clearTeamForcedLookFn,
@@ -403,14 +404,6 @@ export function TeamForcedLookPanel() {
             </button>
             <button type="button" className={slimGhost} disabled={clearLook.isPending}
               onClick={() => clearLook.mutate("fx")}>清除特效</button>
-            <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
-              onClick={() => { setGrantTarget(""); setGrantGrowth(6); setGrantDraws(1); setGrantPin(""); setGrantOpen(true); }}>
-              派獎
-            </button>
-            <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
-              onClick={() => { setGachaPool("all"); setGachaTarget(""); setGachaPrize(null); setGachaPhase("idle"); setGachaOpen(true); }}>
-              抽獎
-            </button>
             <button type="button" className={`${slimGhost} text-hp`} disabled={clearLook.isPending}
               onClick={() => clearLook.mutate("all")}>全部還原</button>
           </div>
@@ -420,6 +413,8 @@ export function TeamForcedLookPanel() {
     </div>
   );
 }
+
+type TeamStatField = "hp" | "stress" | "energy" | "leadership" | "morale" | "moraleLawful" | "moraleFree" | "moraleGood" | "moraleEvil";
 
 // 隊伍頁 header 只做揀隊（號碼查看／隊伍 chips／開新隊／改隊員／刪隊伍）。
 // 模組開始／結束唔再喺隊伍頁；後端 startTeamMissionFn／endTeamMissionFn 保留。
@@ -465,9 +460,13 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
   const [grantTarget, setGrantTarget] = useState("");
   const [grantGrowth, setGrantGrowth] = useState(6);
   const [grantDraws, setGrantDraws] = useState(1);
+  const [grantCoupons, setGrantCoupons] = useState(0);
+  // 示範／試播：只播動畫，唔派獎、唔扣次數。
+  const [demoPhase, setDemoPhase] = useState<"idle" | "shaking" | "revealed">("idle");
+  const [demoLabel, setDemoLabel] = useState("");
   const [grantPin, setGrantPin] = useState("");
   const grantRewards = useMutation({
-    mutationFn: () => grantTeamRewardsFn({ data: { clerkPin: grantPin, code: viewed!.code, tabId: grantTarget || undefined, growth: grantGrowth, draws: grantDraws } }),
+    mutationFn: () => grantTeamRewardsFn({ data: { clerkPin: grantPin, code: viewed!.code, tabId: grantTarget || undefined, growth: grantGrowth, draws: grantDraws, coupons: grantCoupons } }),
     onSuccess: (result) => {
       const ok = result.results.filter((r) => r.ok).length;
       refresh();
@@ -490,7 +489,12 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
     onError: (error) => { setGachaPhase("idle"); toast.error(errText(error, "抽不到")); },
   });
   const startGacha = () => { setGachaAnim((prev) => pickGachaAnim(gachaAnimMode, prev, characterSeriesText(cardOf(gachaTarget || viewed?.memberTabIds[0] || "")))); setGachaPrize(null); setGachaPhase("shaking"); drawGacha.mutate(); };
-  const wardrobeRows = useQuery({ queryKey: ["wardrobe"], queryFn: () => listWardrobeFn(), enabled: unlockOpen });
+  const wardrobeRows = useQuery({ queryKey: ["wardrobe"], queryFn: () => listWardrobeFn(), enabled: unlockOpen || Boolean(viewed) });
+  const teamRewards = useQuery({
+    queryKey: ["team-rewards", viewed?.code],
+    queryFn: () => getTeamRewardsFn({ data: { clerkPin: ADMIN_PIN, code: viewed!.code } }),
+    enabled: Boolean(viewed),
+  });
   const unlockTeam = useMutation({
     mutationFn: () => unlockTeamItemsFn({ data: { clerkPin: ADMIN_PIN, code: viewed!.code, ids: Object.keys(unlockPicked), labels: Object.values(unlockPicked) } }),
     onSuccess: (result) => {
@@ -520,7 +524,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
     setChecks.mutate({ tabId, checks: next });
   };
   const adjustStat = useMutation({
-    mutationFn: (input: { tabId: string; field: "hp" | "stress" | "energy" | "leadership" | "morale"; value: number }) =>
+    mutationFn: (input: { tabId: string; field: TeamStatField; value: number }) =>
       gmAdjustStatFn({ data: { clerkPin: ADMIN_PIN, id: input.tabId, field: input.field, value: input.value } }),
     onSuccess: (result) => {
       // 樂觀值已顯示；唔再寫 override，免得 props 追上後又黏住遮住之後嘅變化。
@@ -537,7 +541,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
       setStatPending((prev) => ({ ...prev, [`${input.tabId}:${input.field}`]: false }));
     },
   });
-  const setStat = (tabId: string, field: "hp" | "stress" | "energy" | "leadership" | "morale", value: number, max: number) => {
+  const setStat = (tabId: string, field: TeamStatField, value: number, max: number) => {
     const clamped = Math.max(0, Math.min(max, Math.round(value) || 0));
     setStatOverride((prev) => ({ ...prev, [`${tabId}:${field}`]: clamped }));
     setStatPending((prev) => ({ ...prev, [`${tabId}:${field}`]: true }));
@@ -547,9 +551,14 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
   useEffect(() => {
     setStatOverride((prev) => {
       const next = { ...prev }; let changed = false;
-      for (const card of cards) for (const f of ["hp","stress","energy","leadership","morale"] as const) {
+      for (const card of cards) for (const f of ["hp","stress","energy","leadership","morale","moraleLawful","moraleFree","moraleGood","moraleEvil"] as const) {
         const k = `${card.tabId}:${f}`;
-        const live = f === "morale" ? (card.morale ?? 0) : (card[f]?.current ?? 0);
+        const live = f === "morale" ? (card.morale ?? 0)
+          : f === "moraleLawful" ? (card.moraleAxes?.lawful ?? 0)
+          : f === "moraleFree" ? (card.moraleAxes?.free ?? 0)
+          : f === "moraleGood" ? (card.moraleAxes?.good ?? 0)
+          : f === "moraleEvil" ? (card.moraleAxes?.evil ?? 0)
+          : (card[f]?.current ?? 0);
         if (k in next && next[k] === live) { delete next[k]; changed = true; }
       }
       return changed ? next : prev;
@@ -572,6 +581,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
     void queryClient.invalidateQueries({ queryKey: ["hub"] });
     void queryClient.invalidateQueries({ queryKey: ["character"] });
     void queryClient.invalidateQueries({ queryKey: ["party-live"] });
+    void queryClient.invalidateQueries({ queryKey: ["team-rewards"] });
   };
   const cardOf = (tabId: string) => cards.find((card) => card.tabId === tabId);
 
@@ -745,6 +755,26 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
     else toast.success("全隊標記已清");
   };
 
+  // 真餘額（getTeamRewardsFn）：抽獎／成長逐角色，優惠券賬號銀包＋角色舊餘額。
+  const rewardOf = (tabId: string) => teamRewards.data?.members.find((row) => row.tabId === tabId);
+  const rewardRows = (viewed?.memberTabIds ?? []).map((tabId) => rewardOf(tabId)).filter(Boolean);
+  const teamDrawsLeft = rewardRows.length ? Math.min(...rewardRows.map((row) => row!.gachaDraws)) : null;
+  const perMemberText = (values: number[], unit: string) => {
+    if (!values.length) return "…";
+    const lo = Math.min(...values); const hi = Math.max(...values);
+    return lo === hi ? `${lo}${unit}` : `${lo}–${hi}${unit}`;
+  };
+  // 更衣室真數：抽獎池同後端 drawTeamGachaFn 同一 filter；目錄總數另計，唔寫死。
+  const wardrobeAll = wardrobeRows.data ?? [];
+  const wardrobePool = wardrobeAll.filter((row) => row.listed && row.ready && row.kind !== "背景" && row.unlock === "扭蛋");
+  const wardrobeStarter = wardrobeAll.filter((row) => row.unlock === "新手").length;
+  const openGrant = () => { setGrantTarget(""); setGrantGrowth(6); setGrantDraws(1); setGrantCoupons(0); setGrantPin(""); setGrantOpen(true); };
+  const openGacha = () => { setGachaPool("all"); setGachaTarget(""); setGachaPrize(null); setGachaPhase("idle"); setGachaOpen(true); };
+  const startDemo = (anim: GachaAnimId, label: string) => {
+    setGachaAnimMode(anim); setGachaAnim(anim); setDemoLabel(label); setDemoPhase("shaking");
+    window.setTimeout(() => setDemoPhase("revealed"), 1500);
+  };
+
   const slimBtn = "team-compact h-7 shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] bg-fg px-3 text-[13px] text-bg transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none disabled:opacity-40";
   const slimGhost = "team-compact h-7 shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] bg-elevated px-2.5 text-[13px] transition-colors hover:bg-border/60 focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none disabled:opacity-40";
 
@@ -818,6 +848,14 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
               onClick={() => { setUnlockPicked({}); setUnlockFind(""); setUnlockKind("全部"); setUnlockOpenKinds({}); setUnlockTab("wardrobe"); setUnlockOpen(true); }}>
               全隊解鎖
             </button>
+            <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+              onClick={openGrant}>
+              派獎
+            </button>
+            <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+              onClick={openGacha}>
+              抽獎
+            </button>
             <button type="button" className={`${slimGhost} text-hp`} disabled={remove.isPending}
               onClick={() => { if (window.confirm(`刪除隊伍 ${viewed.code}？`)) remove.mutate(viewed.code); }}>
               刪隊伍
@@ -829,8 +867,8 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
       {viewed ? (
         <div>
           {/* 隊員 3 列 × 2 行卡格全闊（6 人一屏全見）；強制背景/特效喺場景頁。 */}
-          <section className="flex min-w-0 flex-col rounded-[var(--radius-sm)] border border-border p-2 lg:h-[calc(100dvh-150px)] lg:min-h-[580px]">
-            <ul className="visible-scroll grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-cols-3 lg:[grid-auto-rows:minmax(252px,calc((100dvh-285px)/2))] lg:overflow-y-auto">
+          <section className="flex min-w-0 flex-col rounded-[var(--radius-sm)] border border-border p-2">
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3 lg:[grid-auto-rows:minmax(336px,auto)]">
               {viewed.memberTabIds.length === 0 ? (
                 <li className="flex items-center justify-center rounded-[var(--radius-sm)] border border-dashed border-border p-4 text-xs text-muted sm:col-span-2 lg:col-span-3">呢隊未有隊員。</li>
               ) : null}
@@ -843,6 +881,11 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                   { field: "leadership" as const, label: "Tactic", res: card.leadership ?? { current: 0, max: 0, label: "領導" }, bar: "bg-fg/60" as string | null, showMax: true },
                   // Morale 冇 max：99 只係 clamp 上限，唔顯示 /99，唔畫 bar。
                   { field: "morale" as const, label: "Morale", res: { current: card.morale ?? 0, max: 99, label: "Morale" }, bar: null, showMax: false },
+                  // Morale 四軸：守法／自由／善良／邪惡，各自加減，預設 0。
+                  { field: "moraleLawful" as const, label: "守法", res: { current: card.moraleAxes?.lawful ?? 0, max: 99, label: "守法" }, bar: null, showMax: false },
+                  { field: "moraleFree" as const, label: "自由", res: { current: card.moraleAxes?.free ?? 0, max: 99, label: "自由" }, bar: null, showMax: false },
+                  { field: "moraleGood" as const, label: "善良", res: { current: card.moraleAxes?.good ?? 0, max: 99, label: "善良" }, bar: null, showMax: false },
+                  { field: "moraleEvil" as const, label: "邪惡", res: { current: card.moraleAxes?.evil ?? 0, max: 99, label: "邪惡" }, bar: null, showMax: false },
                 ]) : [];
                 return (
                   <li key={tabId} className="team-card flex min-h-0 flex-col justify-start gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border border-border p-2">
@@ -861,7 +904,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                       <button type="button" aria-haspopup="dialog" aria-label={`打開 ${card.name} 背包`}
                         className="team-compact h-8 shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] bg-elevated px-2.5 text-[13px] transition-colors hover:bg-border/60 focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none"
                         onClick={() => setBagTabId(tabId)}>
-                        背包
+                        背包 {(card.inventory?.items.length ?? 0) + (card.inventory?.weapons.length ?? 0) + (card.inventory?.armors.length ?? 0)} 件
                       </button>
                     ) : null}
                     </span>
@@ -886,8 +929,8 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                       const busy = Boolean(statPending[key]);
                       const pct = res.max > 0 ? Math.max(0, Math.min(100, (current / res.max) * 100)) : 0;
                       return (
-                        <span key={field} data-field={field} className={`team-stat flex min-w-0 flex-col justify-center gap-1 ${showMax ? "" : "col-span-2"}`} aria-label={`${card?.name ?? "角色"} ${label}`}>
-                          <span className={`grid min-w-0 items-center gap-0.5 min-[1440px]:gap-1 ${showMax ? "grid-cols-[1.875rem_1.125rem_minmax(1.5rem,1fr)_auto_1.125rem] min-[1440px]:grid-cols-[2.25rem_1.75rem_minmax(0,1fr)_auto_1.75rem]" : "grid-cols-[2.75rem_1.25rem_minmax(0,1fr)_auto_1.25rem] min-[1440px]:grid-cols-[2.75rem_1.75rem_minmax(0,1fr)_auto_1.75rem]"}`}>
+                        <span key={field} data-field={field} className={`team-stat flex min-w-0 flex-col justify-center gap-1 ${field === "morale" ? "col-span-2" : ""}`} aria-label={`${card?.name ?? "角色"} ${label}`}>
+                          <span className={`grid min-w-0 items-center gap-0.5 min-[1440px]:gap-1 ${showMax ? "grid-cols-[1.875rem_1.125rem_minmax(1.5rem,1fr)_auto_1.125rem] min-[1440px]:grid-cols-[2.25rem_1.75rem_minmax(0,1fr)_auto_1.75rem]" : field === "morale" ? "grid-cols-[2.75rem_1.25rem_minmax(0,1fr)_auto_1.25rem] min-[1440px]:grid-cols-[2.75rem_1.75rem_minmax(0,1fr)_auto_1.75rem]" : "grid-cols-[1.875rem_1.125rem_minmax(1.5rem,1fr)_auto_1.125rem] min-[1440px]:grid-cols-[2.25rem_1.75rem_minmax(0,1fr)_auto_1.75rem]"}`}>
                             <span className="min-w-0 truncate text-[11px] text-muted">{label}</span>
                             <button type="button" aria-label={`${card?.name ?? "角色"} ${label}減一`} disabled={busy || current <= 0}
                               className="team-compact team-stat-control h-8 w-full min-w-0 rounded-[var(--radius-sm)] border border-border text-sm leading-none transition-colors hover:border-fg/50 hover:bg-elevated disabled:opacity-30"
@@ -932,6 +975,133 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                 </span>
               ))}
             </div>
+          </section>
+
+          {/* 全隊解鎖區（隊伍頁展開，唔只對話框）：示範／全隊抽獎／五系列／動畫選擇／派獎餘額／更衣室組件 */}
+          <section className="mt-1.5 rounded-[var(--radius-sm)] border border-border p-2" aria-label="全隊解鎖區">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="font-serif text-base leading-none">全隊解鎖</h3>
+              <span className="text-xs text-muted">{viewed.code} · {viewed.memberTabIds.length} 人</span>
+              <span className="min-w-0 flex-1" />
+              <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0 || demoPhase === "shaking"}
+                onClick={() => startDemo(gachaAnim, `示範抽獎 · ${GACHA_ANIMS.find((row) => row.id === gachaAnim)?.label ?? ""}`)}>
+                示範抽獎
+              </button>
+              <button type="button" className={slimBtn} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+                onClick={openGacha}>
+                全隊抽獎（剩 {teamRewards.isLoading ? "…" : teamRewards.isError ? "?" : teamDrawsLeft ?? 0} 次）
+              </button>
+              <button type="button" className={slimGhost} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+                onClick={() => { setUnlockPicked({}); setUnlockFind(""); setUnlockKind("全部"); setUnlockOpenKinds({}); setUnlockTab("wardrobe"); setUnlockOpen(true); }}>
+                揀物品解鎖
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] text-muted">剩餘次數以全隊最少一位嘅抽獎次數計；示範／試播只播動畫，唔派獎、唔扣次數。</p>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="五系列抽獎">
+              {["學生", "靈探", "快速應變", "邊防軍", "貴族"].map((label) => {
+                const row = SERIES_GACHA_ANIMS.find((item) => item.label === label)!;
+                const animLabel = GACHA_ANIMS.find((item) => item.id === row.anim)?.label;
+                return (
+                  <button key={row.label} type="button" aria-pressed={gachaAnimMode === row.anim}
+                    className={`team-compact h-8 shrink-0 rounded-full px-3 text-[13px] ${gachaAnimMode === row.anim ? "bg-fg text-bg" : "bg-elevated"}`}
+                    onClick={() => { setGachaAnimMode(row.anim); setGachaAnim(row.anim); }}>
+                    {row.label}{row.no}·{animLabel}
+                  </button>
+                );
+              })}
+              <button type="button" className={slimGhost} disabled={demoPhase === "shaking"}
+                onClick={() => startDemo("portal", "學生系列·探險試播")}>
+                學生系列·探險試播
+              </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="動畫選擇">
+              <span className="text-xs text-muted">動畫選擇</span>
+              {GACHA_ANIMS.map((row) => (
+                <button key={row.id} type="button" aria-pressed={gachaAnimMode === row.id}
+                  className={`team-compact h-8 shrink-0 rounded-full px-3 text-[13px] ${gachaAnimMode === row.id ? "bg-fg text-bg" : "bg-elevated"}`}
+                  onClick={() => { setGachaAnimMode(row.id); setGachaAnim(row.id); }}>
+                  {"①②③④⑤"[row.no - 1]}{row.label}
+                </button>
+              ))}
+            </div>
+
+            {demoPhase !== "idle" ? (
+              <div className="mt-2 max-w-md">
+                <GachaStage variant={gachaAnim} phase={demoPhase} rarity="SR">
+                  <span className="gacha-rays" aria-hidden />
+                  <span className="gacha-rarity">示範</span>
+                  <span className="gacha-fx-mark">✦</span>
+                  <strong>{demoLabel}</strong>
+                </GachaStage>
+                <button type="button" className={`${slimGhost} mt-1.5`} disabled={demoPhase === "shaking"}
+                  onClick={() => setDemoPhase("idle")}>
+                  收起試播
+                </button>
+              </div>
+            ) : null}
+
+            <details className="mt-2 rounded-[var(--radius-sm)] border border-border">
+              <summary className="team-compact flex min-h-10 cursor-pointer flex-wrap items-center gap-1.5 px-2.5 text-[13px]">
+                <span className="font-serif text-sm">派次數／券／成長點</span>
+                <span className="text-xs text-muted">
+                  {teamRewards.isLoading ? "讀取餘額…" : teamRewards.isError ? "餘額載入失敗" :
+                    `抽獎每人 ${perMemberText(rewardRows.map((row) => row!.gachaDraws), " 次")} · 優惠券每人 $${perMemberText(rewardRows.map((row) => row!.couponBalance), "")} · 成長點每人 ${perMemberText(rewardRows.map((row) => row!.growthPoints), "")}`}
+                </span>
+                <span className="min-w-0 flex-1" />
+                <span aria-hidden className="text-xs text-muted">展開 ⌄</span>
+              </summary>
+              <div className="border-t border-border p-2">
+                <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {viewed.memberTabIds.map((tabId) => {
+                    const row = rewardOf(tabId);
+                    return (
+                      <li key={tabId} className="flex flex-wrap items-baseline gap-x-2 rounded-[var(--radius-sm)] bg-elevated px-2.5 py-2 text-[13px]">
+                        <span className="min-w-0 flex-1 truncate font-serif">{cardOf(tabId)?.name ?? tabId}</span>
+                        <span className="tabular-nums text-xs text-muted">
+                          抽獎 {row ? `${row.gachaDraws} 次` : "…"} · 優惠券 {row ? `$${row.couponBalance}` : "…"} · 成長點 {row ? row.growthPoints : "…"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button type="button" className={`${slimBtn} mt-2`} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+                  onClick={openGrant}>
+                  派獎（次數／優惠券／成長點）
+                </button>
+              </div>
+            </details>
+
+            <details className="mt-1.5 rounded-[var(--radius-sm)] border border-border">
+              <summary className="team-compact flex min-h-10 cursor-pointer flex-wrap items-center gap-1.5 px-2.5 text-[13px]">
+                <span className="font-serif text-sm">更衣室組件 {wardrobeRows.isLoading ? "…" : wardrobePool.length} 件</span>
+                <span className="text-xs text-muted">抽獎池（已上架扭蛋件）</span>
+                <span className="min-w-0 flex-1" />
+                <span aria-hidden className="text-xs text-muted">展開 ⌄</span>
+              </summary>
+              <div className="border-t border-border p-2 text-[13px]">
+                {wardrobeRows.isLoading ? <p className="text-muted">讀取更衣室…</p> : wardrobeRows.isError ? <p className="text-hp">更衣室載入失敗。</p> : (
+                  <>
+                    <p className="text-xs text-muted">
+                      目錄共 {wardrobeAll.length} 件；抽獎池 {wardrobePool.length} 件；新手件 {wardrobeStarter} 件唔入池
+                      {wardrobeAll.length - wardrobePool.length - wardrobeStarter > 0 ? `；其餘 ${wardrobeAll.length - wardrobePool.length - wardrobeStarter} 件未上架／未就緒／背景唔入池` : ""}。
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {[...new Set(wardrobePool.map((row) => row.kind))].map((kind) => (
+                        <span key={kind} className="rounded-full bg-elevated px-2.5 py-1 text-xs">
+                          {kind} {wardrobePool.filter((row) => row.kind === kind).length} 件
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <button type="button" className={`${slimBtn} mt-2`} disabled={viewed.memberTabIds.length === 0} aria-haspopup="dialog"
+                  onClick={() => { setUnlockPicked({}); setUnlockFind(""); setUnlockKind("全部"); setUnlockOpenKinds({}); setUnlockTab("wardrobe"); setUnlockOpen(true); }}>
+                  全隊解鎖更衣室組件
+                </button>
+              </div>
+            </details>
           </section>
 
         </div>
@@ -1009,7 +1179,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                 <option key={tabId} value={tabId}>{cardOf(tabId)?.name ?? tabId}</option>
               ))}
             </select>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-3 gap-2">
               <label className="text-[13px]">通關成長點
                 <input type="number" min={-99} max={99} value={grantGrowth} aria-label="通關成長點"
                   className="team-compact mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-center text-base outline-none focus-visible:border-fg"
@@ -1020,11 +1190,16 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                   className="team-compact mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-center text-base outline-none focus-visible:border-fg"
                   onChange={(event) => setGrantDraws(Math.max(-99, Math.min(99, Math.round(Number(event.target.value) || 0))))} />
               </label>
+              <label className="text-[13px]">優惠券（$）
+                <input type="number" min={-999} max={999} value={grantCoupons} aria-label="優惠券金額"
+                  className="team-compact mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-center text-base outline-none focus-visible:border-fg"
+                  onChange={(event) => setGrantCoupons(Math.max(-999, Math.min(999, Math.round(Number(event.target.value) || 0))))} />
+              </label>
             </div>
             <input type="password" inputMode="numeric" autoComplete="off" value={grantPin} aria-label="GM 密碼" placeholder="GM 密碼"
               className="team-compact mt-2 h-10 w-full rounded-[var(--radius-sm)] border border-border bg-bg px-2 text-center text-base tracking-[0.3em] outline-none focus-visible:border-fg"
               onChange={(event) => setGrantPin(event.target.value)} />
-            <button type="button" disabled={grantRewards.isPending || !grantPin || (grantGrowth === 0 && grantDraws === 0)}
+            <button type="button" disabled={grantRewards.isPending || !grantPin || (grantGrowth === 0 && grantDraws === 0 && grantCoupons === 0)}
               className="team-compact mt-2 h-11 w-full rounded-[var(--radius-sm)] bg-fg font-serif text-base text-bg disabled:opacity-40"
               onClick={() => grantRewards.mutate()}>
               {grantRewards.isPending ? "派緊…" : "確認派獎"}

@@ -687,17 +687,48 @@ export const unlockTeamItemsFn = createServerFn({ method: "POST" })
 export type GachaPrize = { id: string; label: string; category: "wardrobe" | "theme" | "fx"; rarity: "N" | "R" | "SR" | "SSR"; src: string; swatch: string[] };
 
 
-/** GM 派獎：通關成長點＋抽獎次數，俾全隊或指定隊員。抽獎次數同時入玩家賬號抽獎幣，玩家自己抽。 */
+/** 隊伍真餘額：逐隊員成長點／抽獎次數（角色）／優惠券（賬號銀包＋角色舊餘額）。隊伍頁展開區顯示用。 */
+export const getTeamRewardsFn = createServerFn({ method: "POST" })
+  .validator(Pin.extend({ code: z.string().min(1).max(12) }))
+  .handler(async ({ data }) => {
+    requireGm(data.clerkPin);
+    await ensureAdminDeskTables();
+    const existing = await findTeamRow(data.code);
+    if (!existing) throw new Error("找不到這隊");
+    const team = toTeam(existing);
+    const { ensureHubLoaded, findHubCharacter } = await import("./hub.ts");
+    const { ensureCharacter } = await import("./parse.ts");
+    const { downtimeOf } = await import("./upgrade.ts");
+    const { ownerCouponBalance } = await import("./account.ts");
+    await ensureHubLoaded();
+    const members: { tabId: string; growthPoints: number; gachaDraws: number; couponBalance: number }[] = [];
+    for (const tabId of team.memberTabIds) {
+      const found = findHubCharacter(tabId);
+      const downtime = found ? downtimeOf(ensureCharacter(found)) : null;
+      const legacy = downtime?.couponBalance ?? 0;
+      const account = await ownerCouponBalance(tabId).catch(() => null);
+      members.push({
+        tabId,
+        growthPoints: downtime?.growthPoints ?? 0,
+        gachaDraws: downtime?.gachaDraws ?? 0,
+        couponBalance: (account ?? 0) + legacy,
+      });
+    }
+    return { code: team.code, members };
+  });
+
+/** GM 派獎：通關成長點＋抽獎次數＋優惠券，俾全隊或指定隊員。抽獎次數同時入玩家賬號抽獎幣，玩家自己抽；優惠券入賬號銀包（同賬號只入一次），無賬號留角色。 */
 export const grantTeamRewardsFn = createServerFn({ method: "POST" })
   .validator(Pin.extend({
     code: z.string().min(1).max(12),
     tabId: z.string().max(80).optional(),
     growth: z.number().int().min(-99).max(99).default(0),
     draws: z.number().int().min(-99).max(99).default(0),
+    coupons: z.number().int().min(-999).max(999).default(0),
   }))
   .handler(async ({ data }) => {
     requireGm(data.clerkPin);
-    if (data.growth === 0 && data.draws === 0) throw new Error("未填成長點或抽獎次數");
+    if (data.growth === 0 && data.draws === 0 && data.coupons === 0) throw new Error("未填成長點、抽獎次數或優惠券");
     await ensureAdminDeskTables();
     const existing = await findTeamRow(data.code);
     if (!existing) throw new Error("找不到這隊");
@@ -708,9 +739,10 @@ export const grantTeamRewardsFn = createServerFn({ method: "POST" })
     const { ensureCharacter } = await import("./parse.ts");
     const { downtimeOf } = await import("./upgrade.ts");
     const { savePlaySnapshot } = await import("./play-db.ts");
-    const { creditOwnerTokens } = await import("./account.ts");
+    const { creditOwnerTokens, creditOwnerCoupons, ownerHandleForTab } = await import("./account.ts");
     await ensureHubLoaded();
-    const results: { tabId: string; ok: boolean; growthPoints?: number; gachaDraws?: number; error?: string }[] = [];
+    const results: { tabId: string; ok: boolean; growthPoints?: number; gachaDraws?: number; couponBalance?: number; error?: string }[] = [];
+    const couponCredited = new Set<string>();
     for (const tabId of targets) {
       try {
         const found = findHubCharacter(tabId);
@@ -719,19 +751,32 @@ export const grantTeamRewardsFn = createServerFn({ method: "POST" })
         const downtime = downtimeOf(character);
         const growthPoints = Math.max(0, (downtime.growthPoints ?? 0) + data.growth);
         const gachaDraws = Math.max(0, (downtime.gachaDraws ?? 0) + data.draws);
+        // 優惠券：入賬號銀包（角色舊餘額一併併入、同賬號只入一次）；無賬號先留角色。
+        let couponBalance = downtime.couponBalance ?? 0;
+        if (data.coupons !== 0) {
+          const legacy = downtime.couponBalance ?? 0;
+          const handle = await ownerHandleForTab(tabId).catch(() => "");
+          if (handle && couponCredited.has(handle)) {
+            couponBalance = legacy;
+          } else {
+            const accountBalance = await creditOwnerCoupons(tabId, legacy + data.coupons).catch(() => null);
+            if (handle) couponCredited.add(handle);
+            couponBalance = accountBalance === null ? Math.max(0, legacy + data.coupons) : 0;
+          }
+        }
         const at = Date.now();
         const stored = writeHubCharacter(
-          { ...character, downtime: { ...downtime, growthPoints, gachaDraws } },
+          { ...character, downtime: { ...downtime, growthPoints, gachaDraws, couponBalance } },
           "play", at, { replaceCard: true },
         );
         await savePlaySnapshot(stored, at);
         if (data.draws !== 0) await creditOwnerTokens(character.tabId, data.draws);
-        results.push({ tabId, ok: true, growthPoints, gachaDraws });
+        results.push({ tabId, ok: true, growthPoints, gachaDraws, couponBalance });
       } catch (error) {
         results.push({ tabId, ok: false, error: error instanceof Error ? error.message : "派不到" });
       }
     }
-    await logAdmin("派獎", `${team.code}；成長 ${data.growth >= 0 ? "+" : ""}${data.growth}、抽獎 ${data.draws >= 0 ? "+" : ""}${data.draws}；${results.filter((r) => r.ok).length}/${results.length} 人`);
+    await logAdmin("派獎", `${team.code}；成長 ${data.growth >= 0 ? "+" : ""}${data.growth}、抽獎 ${data.draws >= 0 ? "+" : ""}${data.draws}、優惠券 ${data.coupons >= 0 ? "+" : ""}$${data.coupons}；${results.filter((r) => r.ok).length}/${results.length} 人`);
     return { results };
   });
 

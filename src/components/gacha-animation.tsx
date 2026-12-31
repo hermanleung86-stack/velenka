@@ -4,21 +4,25 @@ export type GachaAnimId = "capsule" | "envelope" | "portal" | "slots" | "chest";
 export type GachaAnimMode = "series" | "random" | GachaAnimId;
 export type GachaPhase = "idle" | "shaking" | "revealed";
 
-export const GACHA_ANIMS: { id: GachaAnimId; label: string }[] = [
-  { id: "capsule", label: "扭蛋" },
-  { id: "envelope", label: "信封" },
-  { id: "portal", label: "術式門" },
-  { id: "slots", label: "老虎機" },
-  { id: "chest", label: "寶箱" },
+/**
+ * 動畫選擇跟預覽編號：①卷宗抽取 ②術式圓陣 ③市民扭蛋 ④檔案老虎機 ⑤封印信封。
+ * 五款場景沿用現有演出（chest 抽卷宗／portal 圓陣／capsule 扭蛋／slots 老虎機／envelope 信封）。
+ */
+export const GACHA_ANIMS: { id: GachaAnimId; no: number; label: string }[] = [
+  { id: "chest", no: 1, label: "卷宗抽取" },
+  { id: "portal", no: 2, label: "術式圓陣" },
+  { id: "capsule", no: 3, label: "市民扭蛋" },
+  { id: "slots", no: 4, label: "檔案老虎機" },
+  { id: "envelope", no: 5, label: "封印信封" },
 ];
 
-/** 系列動畫：學生扭蛋／靈探術式門／快速應變老虎機／邊防寶箱／貴族信封。 */
-export const SERIES_GACHA_ANIMS: { label: string; anim: GachaAnimId; test: RegExp }[] = [
-  { label: "靈探", anim: "portal", test: /靈探|偵探|黑貓/ },
-  { label: "快速應變", anim: "slots", test: /快速應變|執法|特殊部隊/ },
-  { label: "邊防軍", anim: "chest", test: /邊防/ },
-  { label: "學生", anim: "capsule", test: /學生|學院|術士/ },
-  { label: "貴族", anim: "envelope", test: /貴族/ },
+/** 五系列跟預覽：靈探1·卷宗抽取／學生2·術式圓陣／邊防軍3·市民扭蛋／快速應變4·檔案老虎機／貴族5·封印信封。 */
+export const SERIES_GACHA_ANIMS: { label: string; no: number; anim: GachaAnimId; test: RegExp }[] = [
+  { label: "靈探", no: 1, anim: "chest", test: /靈探|偵探|黑貓/ },
+  { label: "學生", no: 2, anim: "portal", test: /學生|學院|術士/ },
+  { label: "邊防軍", no: 3, anim: "capsule", test: /邊防/ },
+  { label: "快速應變", no: 4, anim: "slots", test: /快速應變|執法|特殊部隊/ },
+  { label: "貴族", no: 5, anim: "envelope", test: /貴族/ },
 ];
 export function seriesGachaAnim(text?: string | null): { label: string; anim: GachaAnimId } | null {
   const hit = SERIES_GACHA_ANIMS.find((row) => row.test.test(text ?? ""));
@@ -55,7 +59,11 @@ export function GachaAnimationPicker({ mode, onChange, disabled, seriesText }: {
 }) {
   const series = seriesGachaAnim(seriesText);
   const seriesLabel = series ? `系列·${series.label}·${GACHA_ANIMS.find((a) => a.id === series.anim)?.label}` : "系列";
-  const options: { id: GachaAnimMode; label: string }[] = [{ id: "series", label: seriesLabel }, { id: "random", label: "隨機" }, ...GACHA_ANIMS];
+  const options: { id: GachaAnimMode; label: string }[] = [
+    { id: "series", label: seriesLabel },
+    { id: "random", label: "隨機" },
+    ...GACHA_ANIMS.map((anim) => ({ id: anim.id as GachaAnimMode, label: `${"①②③④⑤"[anim.no - 1]}${anim.label}` })),
+  ];
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="抽獎動畫">
       <span className="text-xs opacity-70">動畫</span>

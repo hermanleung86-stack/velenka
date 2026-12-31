@@ -3067,3 +3067,5 @@ input,textarea {
 .gm-admin .team-stat[data-field="hp"]{background:#d9f0dd}.gm-admin .team-stat[data-field="stress"]{background:#f8d7d7}
 .gm-admin .team-stat[data-field="energy"]{background:#d7e6f8}.gm-admin .team-stat[data-field="leadership"]{background:#f3e3bd}
 .gm-admin .team-stat[data-field="morale"]{background:transparent}
+.gm-admin .team-stat[data-field="moraleLawful"]{background:#e3ecd9}.gm-admin .team-stat[data-field="moraleFree"]{background:#f3e8cf}
+.gm-admin .team-stat[data-field="moraleGood"]{background:#f7ecd2}.gm-admin .team-stat[data-field="moraleEvil"]{background:#e8d9d9}

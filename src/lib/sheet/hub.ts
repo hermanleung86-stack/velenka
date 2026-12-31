@@ -1,7 +1,7 @@
 // Recovered from the last production bundle after an accidental overwrite.
 // @ts-nocheck
 import { canonicalCitizenId, makeCitizenId, validCitizenId } from "./citizen.ts";
-import { clampMorale, cleanDollTalk, normalizeGmChecks, realRelationships } from "./parse.ts";
+import { clampMorale, cleanDollTalk, normalizeGmChecks, normalizeMoraleAxes, realRelationships } from "./parse.ts";
 import { needsCoreRebuild } from "./core-rebuild.ts";
 import { applyFormulaVitals } from "./vitals.ts";
 import { FIGURE_MAX, cleanDollDance, cleanDollLook } from "./figures.ts";
@@ -34,6 +34,8 @@ export type HubCard = {
   leadership: Resource;
   /** Morale 士氣：預設 0，clamp 0..99，冇 max。 */
   morale: number;
+  /** Morale 四軸（守法／自由／善良／邪惡）：各預設 0，clamp 0..99。 */
+  moraleAxes: { lawful: number; free: number; good: number; evil: number };
   /** GM 手動標記 5 格，隊伍頁 checkbox 用。 */
   gmChecks: boolean[];
   /** 性格：character.personality + traits 合併去重，空就唔顯示。 */
@@ -208,6 +210,7 @@ function emptyResource(resource) {
 function playPatch(prev, incoming) {
 	const next = cloneCharacter(prev);
 	next.morale = clampMorale(incoming.morale ?? prev.morale);
+	next.moraleAxes = normalizeMoraleAxes(incoming.moraleAxes ?? prev.moraleAxes);
 	// GM 標記只准 gmSetChecksFn 改（writeHubCharacter opts.gmChecks）；play/sheet 一律保留舊值。
 	next.gmChecks = normalizeGmChecks(prev.gmChecks);
 	next.gearUnlocked = [...new Set([...(prev.gearUnlocked ?? []), ...(incoming.gearUnlocked ?? [])])];
@@ -269,6 +272,7 @@ function mergeCardEntries(prev, row) {
 		const other = latest === row ? prev : row;
 		const character = cloneCharacter(latest.character);
 		if (character.morale == null && other.character.morale != null) character.morale = clampMorale(other.character.morale);
+		if (character.moraleAxes == null && other.character.moraleAxes != null) character.moraleAxes = normalizeMoraleAxes(other.character.moraleAxes);
 		if (character.gmChecks == null && other.character.gmChecks != null) character.gmChecks = normalizeGmChecks(other.character.gmChecks);
 		character.gearUnlocked = [...new Set([...(character.gearUnlocked ?? []), ...(other.character.gearUnlocked ?? [])])];
 		return { ...latest, character };
@@ -426,6 +430,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		if (emptyResource(copy.leadership) && !emptyResource(prev.leadership)) copy.leadership = prev.leadership;
 		if (!(Number(copy.initiative) || 0) && (Number(prev.initiative) || 0)) copy.initiative = prev.initiative;
 		if (copy.morale == null && prev.morale != null) copy.morale = prev.morale;
+		if (copy.moraleAxes == null && prev.moraleAxes != null) copy.moraleAxes = normalizeMoraleAxes(prev.moraleAxes);
 		if (copy.gmChecks == null && prev.gmChecks != null) copy.gmChecks = normalizeGmChecks(prev.gmChecks);
 	}
 	copy.hp = {
@@ -454,6 +459,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 		label: copy.knowledge?.label || "知識點"
 	};
 	copy.morale = clampMorale(copy.morale ?? prev?.morale);
+	copy.moraleAxes = normalizeMoraleAxes(copy.moraleAxes ?? prev?.moraleAxes);
 	copy.gearUnlocked = [...new Set([...(prev?.gearUnlocked ?? []), ...(copy.gearUnlocked ?? [])])];
 	copy.gmChecks = opts?.gmChecks ? normalizeGmChecks(incomingGmChecks) : normalizeGmChecks(prev?.gmChecks);
 	copy.initiative = Math.max(0, Number(copy.initiative) || 0);
@@ -470,6 +476,7 @@ export function writeHubCharacter(character, source, now = Date.now(), opts: { r
 			copy.energy = prev.energy;
 			copy.stress = prev.stress;
 			copy.morale = clampMorale(prev.morale);
+			copy.moraleAxes = normalizeMoraleAxes(prev.moraleAxes);
 			copy.gmChecks = normalizeGmChecks(prev.gmChecks);
 			copy.nativeStressMax = prev.nativeStressMax;
 			copy.nativeEnergyMax = prev.nativeEnergyMax;
@@ -620,6 +627,7 @@ export function snapshotHub(): HubView {
 		stress: row.character.stress,
 		leadership: row.character.leadership ?? { current: 0, max: 0, label: "領導" },
 		morale: clampMorale(row.character.morale),
+		moraleAxes: normalizeMoraleAxes(row.character.moraleAxes),
 		gmChecks: normalizeGmChecks(row.character.gmChecks),
 		personality: [...new Set([...(row.character.personality ?? []), ...(row.character.traits ?? [])].map((v) => String(v ?? "").trim()).filter(Boolean))].slice(0, 6),
 		origin: String(row.character.origin ?? "").trim(),

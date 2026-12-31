@@ -411,6 +411,7 @@ export function parseCharacter(tabId, grid): Character {
 			};
 		})(),
 		morale: 0,
+		moraleAxes: { lawful: 0, free: 0, good: 0, evil: 0 },
 		gmChecks: [false, false, false, false, false],
 		armor: labeledNum(grid, /總護甲/, num(at(grid, h + 6, 16))),
 		jump: labeledNum(grid, /跳躍力|^跳躍$/, num(at(grid, h + 6, 20))),
@@ -456,6 +457,16 @@ export function clampResource(resource): Resource {
 /** Morale 士氣：單一數字，預設 0，clamp 0..99，冇 max（99 只係上限保護，唔係上限值）。 */
 export function clampMorale(value): number {
 	return Math.max(0, Math.min(99, Math.round(Number(value) || 0)));
+}
+/** Morale 四軸（守法／自由／善良／邪惡）：逐軸 clamp 0..99，缺省全 0。 */
+export function normalizeMoraleAxes(value): { lawful: number; free: number; good: number; evil: number } {
+	const row = value && typeof value === "object" ? value : {};
+	return {
+		lawful: clampMorale(row.lawful),
+		free: clampMorale(row.free),
+		good: clampMorale(row.good),
+		evil: clampMorale(row.evil),
+	};
 }
 /** GM 手動標記：永遠正規化成啱啱 5 個 boolean，舊卡缺省全空。 */
 export function normalizeGmChecks(value): boolean[] {
@@ -712,6 +723,7 @@ export function ensureCharacter(character): Character {
 			return clampResource({ ...base, max });
 		})(),
 		morale: clampMorale(c.morale),
+		moraleAxes: normalizeMoraleAxes(c.moraleAxes),
 		gmChecks: normalizeGmChecks(c.gmChecks),
 		gearUnlocked: Array.isArray(c.gearUnlocked) ? [...new Set(c.gearUnlocked.map((k) => String(k).trim()).filter(Boolean))].slice(0, 500) : [],
 		armor: Number(c.armor) || 0,
@@ -895,6 +907,7 @@ export function toRosterEntry(character): RosterEntry {
 		energy: character.energy,
 		stress: character.stress,
 		morale: clampMorale(character.morale),
+		moraleAxes: normalizeMoraleAxes(character.moraleAxes),
 		items: character.items,
 		weapons: character.weapons,
 		armors: character.armors,
@@ -908,7 +921,7 @@ export function threeWayMerge(sheet, local, base): Character {
   const next = { ...sheet };
   const keys = [
     "name", "bio", "tags", "occupation", "affiliation", "origin", "traits",
-    "hp", "energy", "stress", "leadership", "knowledge", "morale", "gmChecks", "armor", "jump", "initiative",
+    "hp", "energy", "stress", "leadership", "knowledge", "morale", "moraleAxes", "gmChecks", "armor", "jump", "initiative",
     "items", "weapons", "armors", "attributes", "specialties", "weakness",
     "parts", "partMarks", "hpFigure", "figureFace", "dollTalk", "dollDance", "dollLook", "downtime", "stressBreaks", "stressTemp",
     "nameBlood", "portrait", "pools",
