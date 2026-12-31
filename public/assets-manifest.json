@@ -1,0 +1,780 @@
+{
+ "generated_from": "velenka-grok-update-all-2026-12-31.zip",
+ "count": 129,
+ "files": [
+  {
+   "path": "public/music/academy-classroom.mp3",
+   "b64": "public/music/academy-classroom.mp3.b64",
+   "bytes": 241103,
+   "md5": "36fc04c7fb8331006bf2a2375ffdc425"
+  },
+  {
+   "path": "public/music/academy-greenhouse.mp3",
+   "b64": "public/music/academy-greenhouse.mp3.b64",
+   "bytes": 257716,
+   "md5": "cabf94fadf3104df6a735ff2050e7f47"
+  },
+  {
+   "path": "public/music/academy-library.mp3",
+   "b64": "public/music/academy-library.mp3.b64",
+   "bytes": 246431,
+   "md5": "e4cec12f4b0bc798c09c9c6f64e52801"
+  },
+  {
+   "path": "public/music/academy-night.mp3",
+   "b64": "public/music/academy-night.mp3.b64",
+   "bytes": 231071,
+   "md5": "488291edeb25a22da68bd9b555185068"
+  },
+  {
+   "path": "public/music/academy-training.mp3",
+   "b64": "public/music/academy-training.mp3.b64",
+   "bytes": 249253,
+   "md5": "174e0865ac3749fcb3938a2d4f2b0ae7"
+  },
+  {
+   "path": "public/music/academy.mp3",
+   "b64": "public/music/academy.mp3.b64",
+   "bytes": 379968,
+   "md5": "6264ff2e1921a353560cdcdb30e6925f"
+  },
+  {
+   "path": "public/music/archive-secret.mp3",
+   "b64": "public/music/archive-secret.mp3.b64",
+   "bytes": 252074,
+   "md5": "6007dc8fdfc46382877b85f663cf1a04"
+  },
+  {
+   "path": "public/music/battle-alley.mp3",
+   "b64": "public/music/battle-alley.mp3.b64",
+   "bytes": 174647,
+   "md5": "acc318eba56f4cbb68cc15a5e2837960"
+  },
+  {
+   "path": "public/music/battle-boss.mp3",
+   "b64": "public/music/battle-boss.mp3.b64",
+   "bytes": 171826,
+   "md5": "efabde80137468d341fc18984d68fa23"
+  },
+  {
+   "path": "public/music/battle-chase.mp3",
+   "b64": "public/music/battle-chase.mp3.b64",
+   "bytes": 170572,
+   "md5": "83c8032d8d3ee2e541fd149ddb7993ef"
+  },
+  {
+   "path": "public/music/battle-defense.mp3",
+   "b64": "public/music/battle-defense.mp3.b64",
+   "bytes": 179036,
+   "md5": "114df617c139293553dfb3979a2753eb"
+  },
+  {
+   "path": "public/music/battle-final.mp3",
+   "b64": "public/music/battle-final.mp3.b64",
+   "bytes": 168064,
+   "md5": "1e60c4f8b6394b7abf1c2295f65b276d"
+  },
+  {
+   "path": "public/music/battle.mp3",
+   "b64": "public/music/battle.mp3.b64",
+   "bytes": 219472,
+   "md5": "9e2a22d1809cd8437430fc3a4041e967"
+  },
+  {
+   "path": "public/music/cafe-corner.mp3",
+   "b64": "public/music/cafe-corner.mp3.b64",
+   "bytes": 217592,
+   "md5": "0ae5c9d7317991c0651d1cafc804d01c"
+  },
+  {
+   "path": "public/music/clue-room.mp3",
+   "b64": "public/music/clue-room.mp3.b64",
+   "bytes": 260851,
+   "md5": "63475a6a4998937bbe9d080d6d437b71"
+  },
+  {
+   "path": "public/music/festival-prep.mp3",
+   "b64": "public/music/festival-prep.mp3.b64",
+   "bytes": 221981,
+   "md5": "97b84398048fc8495d447d75be6e0397"
+  },
+  {
+   "path": "public/music/following.mp3",
+   "b64": "public/music/following.mp3.b64",
+   "bytes": 254895,
+   "md5": "1598cb527eb62c44b49ae54c5d492a92"
+  },
+  {
+   "path": "public/music/horror-abyss-choir.mp3",
+   "b64": "public/music/horror-abyss-choir.mp3.b64",
+   "bytes": 462725,
+   "md5": "361935c5434ed121b91c61655a78d548"
+  },
+  {
+   "path": "public/music/horror-basement.mp3",
+   "b64": "public/music/horror-basement.mp3.b64",
+   "bytes": 422601,
+   "md5": "31eef92db987c09dface5ceb648cca58"
+  },
+  {
+   "path": "public/music/horror-black-rain.mp3",
+   "b64": "public/music/horror-black-rain.mp3.b64",
+   "bytes": 462725,
+   "md5": "bf85f3409925f02cf8363db736f0d297"
+  },
+  {
+   "path": "public/music/horror-cathedral.mp3",
+   "b64": "public/music/horror-cathedral.mp3.b64",
+   "bytes": 480907,
+   "md5": "159ab601ed8d2ce08161ab73e822aeb4"
+  },
+  {
+   "path": "public/music/horror-crawling-strings.mp3",
+   "b64": "public/music/horror-crawling-strings.mp3.b64",
+   "bytes": 414765,
+   "md5": "c2345fff790dbe849f8a0ab388f2cf76"
+  },
+  {
+   "path": "public/music/horror-drowned-bell.mp3",
+   "b64": "public/music/horror-drowned-bell.mp3.b64",
+   "bytes": 462725,
+   "md5": "f7080bf3b0720cac1e9150c8add7af56"
+  },
+  {
+   "path": "public/music/horror-empty-ward.mp3",
+   "b64": "public/music/horror-empty-ward.mp3.b64",
+   "bytes": 414765,
+   "md5": "e147fe37c7485c1473dfb34a3a9799da"
+  },
+  {
+   "path": "public/music/horror-eye.mp3",
+   "b64": "public/music/horror-eye.mp3.b64",
+   "bytes": 361788,
+   "md5": "403a76fbba7abb67fde99e600ba0d8ec"
+  },
+  {
+   "path": "public/music/horror-final-door.mp3",
+   "b64": "public/music/horror-final-door.mp3.b64",
+   "bytes": 414765,
+   "md5": "d6a5a1a74bd9123426bdcb8eb9aba7a7"
+  },
+  {
+   "path": "public/music/horror-fogtown.mp3",
+   "b64": "public/music/horror-fogtown.mp3.b64",
+   "bytes": 432946,
+   "md5": "0c2960adcd42e03378e04d8d1f5d2978"
+  },
+  {
+   "path": "public/music/horror-glass-corridor.mp3",
+   "b64": "public/music/horror-glass-corridor.mp3.b64",
+   "bytes": 414765,
+   "md5": "43e4c6814a7f2ccb62f55d45326e468a"
+  },
+  {
+   "path": "public/music/horror-gothic.mp3",
+   "b64": "public/music/horror-gothic.mp3.b64",
+   "bytes": 480907,
+   "md5": "2c450e5218af1edf708c3365b1446995"
+  },
+  {
+   "path": "public/music/horror-insect-hive.mp3",
+   "b64": "public/music/horror-insect-hive.mp3.b64",
+   "bytes": 366804,
+   "md5": "dec6ff3c401e6df912e1e6f6d5c52eb6"
+  },
+  {
+   "path": "public/music/horror-machine.mp3",
+   "b64": "public/music/horror-machine.mp3.b64",
+   "bytes": 384671,
+   "md5": "afe07dd6cd11e2a2bd3a12afc863fa25"
+  },
+  {
+   "path": "public/music/horror-mirror-room.mp3",
+   "b64": "public/music/horror-mirror-room.mp3.b64",
+   "bytes": 414765,
+   "md5": "a8930a021fabe84eb6d397fba7752a16"
+  },
+  {
+   "path": "public/music/horror-oldhouse.mp3",
+   "b64": "public/music/horror-oldhouse.mp3.b64",
+   "bytes": 345174,
+   "md5": "ae69131257a58bd5bbc44b528f76bbd9"
+  },
+  {
+   "path": "public/music/horror-ritual-drum.mp3",
+   "b64": "public/music/horror-ritual-drum.mp3.b64",
+   "bytes": 414765,
+   "md5": "5752f266983c0b413bf87c149850702d"
+  },
+  {
+   "path": "public/music/horror-ritual.mp3",
+   "b64": "public/music/horror-ritual.mp3.b64",
+   "bytes": 386552,
+   "md5": "227e33ecc4f5fec41ff7644a4f2e448a"
+  },
+  {
+   "path": "public/music/horror-subsonic.mp3",
+   "b64": "public/music/horror-subsonic.mp3.b64",
+   "bytes": 480907,
+   "md5": "9a7b659a475a0e23390af538aa623079"
+  },
+  {
+   "path": "public/music/horror-whisper.mp3",
+   "b64": "public/music/horror-whisper.mp3.b64",
+   "bytes": 367744,
+   "md5": "acd61e0fcf60de6bb279ae630d1d28b8"
+  },
+  {
+   "path": "public/music/horror.mp3",
+   "b64": "public/music/horror.mp3.b64",
+   "bytes": 577245,
+   "md5": "8bd88982ace7fe391de15745c040d5c1"
+  },
+  {
+   "path": "public/music/interrogation.mp3",
+   "b64": "public/music/interrogation.mp3.b64",
+   "bytes": 257716,
+   "md5": "d0595a4d929b697fc37a932595cf8137"
+  },
+  {
+   "path": "public/music/invest-archive-dust.mp3",
+   "b64": "public/music/invest-archive-dust.mp3.b64",
+   "bytes": 414765,
+   "md5": "c17a49df08c155594da476871f76e124"
+  },
+  {
+   "path": "public/music/invest-case-file.mp3",
+   "b64": "public/music/invest-case-file.mp3.b64",
+   "bytes": 366804,
+   "md5": "c4542c3e4ea38f7771baa3d75d370c4a"
+  },
+  {
+   "path": "public/music/invest-clue-thread.mp3",
+   "b64": "public/music/invest-clue-thread.mp3.b64",
+   "bytes": 366804,
+   "md5": "fb2fc6cd2fe87414e56bb825898d6401"
+  },
+  {
+   "path": "public/music/invest-cold-trail.mp3",
+   "b64": "public/music/invest-cold-trail.mp3.b64",
+   "bytes": 462725,
+   "md5": "90ae4693333e10dfe6ed93b9c6c63c9d"
+  },
+  {
+   "path": "public/music/invest-deduction.mp3",
+   "b64": "public/music/invest-deduction.mp3.b64",
+   "bytes": 462725,
+   "md5": "2d73225cf82382d1ef47934f3bfcb413"
+  },
+  {
+   "path": "public/music/invest-evidence-lab.mp3",
+   "b64": "public/music/invest-evidence-lab.mp3.b64",
+   "bytes": 366804,
+   "md5": "93ba633ae079564536ef22d7e5a4e90b"
+  },
+  {
+   "path": "public/music/invest-interrogation-room.mp3",
+   "b64": "public/music/invest-interrogation-room.mp3.b64",
+   "bytes": 414765,
+   "md5": "691eed990d5ff722ffc727bb911d5a10"
+  },
+  {
+   "path": "public/music/invest-night-tail.mp3",
+   "b64": "public/music/invest-night-tail.mp3.b64",
+   "bytes": 366804,
+   "md5": "f479a22cc757709e452955c427b40041"
+  },
+  {
+   "path": "public/music/invest-noir-piano.mp3",
+   "b64": "public/music/invest-noir-piano.mp3.b64",
+   "bytes": 462725,
+   "md5": "431a15b6a8ed32f8a28c894d313a3afe"
+  },
+  {
+   "path": "public/music/invest-surveillance.mp3",
+   "b64": "public/music/invest-surveillance.mp3.b64",
+   "bytes": 366804,
+   "md5": "954030c01858f01192ff95af99678469"
+  },
+  {
+   "path": "public/music/investigation.mp3",
+   "b64": "public/music/investigation.mp3.b64",
+   "bytes": 465650,
+   "md5": "2911be48e6f848f6b7084215ef87b7cd"
+  },
+  {
+   "path": "public/music/market-morning.mp3",
+   "b64": "public/music/market-morning.mp3.b64",
+   "bytes": 224175,
+   "md5": "3eac8a42a52b6fb1c4b4878ea384e534"
+  },
+  {
+   "path": "public/music/midnight-tram.mp3",
+   "b64": "public/music/midnight-tram.mp3.b64",
+   "bytes": 320410,
+   "md5": "1b3bbff1ce43c945bfda43232e13d64f"
+  },
+  {
+   "path": "public/music/night-alley.mp3",
+   "b64": "public/music/night-alley.mp3.b64",
+   "bytes": 284048,
+   "md5": "30c68a7c5076497a49e7f6210ddb736a"
+  },
+  {
+   "path": "public/music/night-street.mp3",
+   "b64": "public/music/night-street.mp3.b64",
+   "bytes": 437647,
+   "md5": "8233b3502b45b94cce2c780440d4b46c"
+  },
+  {
+   "path": "public/music/noble-ball.mp3",
+   "b64": "public/music/noble-ball.mp3.b64",
+   "bytes": 321036,
+   "md5": "3a61bf7d2d7ddf1f311195aa8d584623"
+  },
+  {
+   "path": "public/music/noble-dinner.mp3",
+   "b64": "public/music/noble-dinner.mp3.b64",
+   "bytes": 246431,
+   "md5": "2906b9c1da9b98bb38709851ee5c49c6"
+  },
+  {
+   "path": "public/music/noble-garden.mp3",
+   "b64": "public/music/noble-garden.mp3.b64",
+   "bytes": 241103,
+   "md5": "a53d440c264987ff53df0b915b78c613"
+  },
+  {
+   "path": "public/music/noble-intrigue.mp3",
+   "b64": "public/music/noble-intrigue.mp3.b64",
+   "bytes": 238595,
+   "md5": "6b8936cf55eac2a483e9cfb747ce0cc0"
+  },
+  {
+   "path": "public/music/noble-morning.mp3",
+   "b64": "public/music/noble-morning.mp3.b64",
+   "bytes": 246431,
+   "md5": "ac05a375bcb7bcea43169404a2e4e5ac"
+  },
+  {
+   "path": "public/music/noble-waltz.mp3",
+   "b64": "public/music/noble-waltz.mp3.b64",
+   "bytes": 252074,
+   "md5": "8e6fa342febb73426842740f6f11bf28"
+  },
+  {
+   "path": "public/music/oldcity-rain.mp3",
+   "b64": "public/music/oldcity-rain.mp3.b64",
+   "bytes": 316022,
+   "md5": "a1b58240dcb67c0df30eb653c48f2019"
+  },
+  {
+   "path": "public/music/park-afternoon.mp3",
+   "b64": "public/music/park-afternoon.mp3.b64",
+   "bytes": 217592,
+   "md5": "34dfc05380fdd57324aeba7bf4bbbdb7"
+  },
+  {
+   "path": "public/music/rain-night.mp3",
+   "b64": "public/music/rain-night.mp3.b64",
+   "bytes": 481115,
+   "md5": "002100c7d6a387b85c04bd28ba9c09ce"
+  },
+  {
+   "path": "public/music/rain-rooftop.mp3",
+   "b64": "public/music/rain-rooftop.mp3.b64",
+   "bytes": 277151,
+   "md5": "cd57d5457e7badcde02966f40e28ee72"
+  },
+  {
+   "path": "public/music/tavern-backroom.mp3",
+   "b64": "public/music/tavern-backroom.mp3.b64",
+   "bytes": 211323,
+   "md5": "0286cc697bf65e79b5bf7fdf0c55d87b"
+  },
+  {
+   "path": "public/music/tavern-fiddle.mp3",
+   "b64": "public/music/tavern-fiddle.mp3.b64",
+   "bytes": 203486,
+   "md5": "dfcb8d74b4f0387b956c46ef5d70118c"
+  },
+  {
+   "path": "public/music/tavern-late.mp3",
+   "b64": "public/music/tavern-late.mp3.b64",
+   "bytes": 201605,
+   "md5": "511a31f52c410dd98ac5f4965ffdfc95"
+  },
+  {
+   "path": "public/music/tavern-rainy.mp3",
+   "b64": "public/music/tavern-rainy.mp3.b64",
+   "bytes": 200038,
+   "md5": "85ec2284f53a9007381f4683d8573623"
+  },
+  {
+   "path": "public/music/tavern-toast.mp3",
+   "b64": "public/music/tavern-toast.mp3.b64",
+   "bytes": 213517,
+   "md5": "284d2b282f1dc3dc8f8f3e034547eb1a"
+  },
+  {
+   "path": "public/music/tavern.mp3",
+   "b64": "public/music/tavern.mp3.b64",
+   "bytes": 300974,
+   "md5": "53fd046f4627e35fc7d170487b866cba"
+  },
+  {
+   "path": "public/music/tension.mp3",
+   "b64": "public/music/tension.mp3.b64",
+   "bytes": 497833,
+   "md5": "dde3f12ed2d04bff838a0eea02fbe141"
+  },
+  {
+   "path": "public/music/town-day.mp3",
+   "b64": "public/music/town-day.mp3.b64",
+   "bytes": 344024,
+   "md5": "02b61745fef2e225f69e6498a753d26d"
+  },
+  {
+   "path": "public/music/tram-street.mp3",
+   "b64": "public/music/tram-street.mp3.b64",
+   "bytes": 213517,
+   "md5": "0ee15a0460084e33c88b8907e1989bc1"
+  },
+  {
+   "path": "public/npc/sato.webp",
+   "b64": "public/npc/sato.webp.b64",
+   "bytes": 143328,
+   "md5": "750988ce18788ed1cba1b08a618ae33d"
+  },
+  {
+   "path": "public/scenes/districts/academy/01-academy-gate.webp",
+   "b64": "public/scenes/districts/academy/01-academy-gate.webp.b64",
+   "bytes": 334066,
+   "md5": "6277fc7c62b2571f10a85fc56ed17681"
+  },
+  {
+   "path": "public/scenes/districts/academy/02-main-hall-plaza.webp",
+   "b64": "public/scenes/districts/academy/02-main-hall-plaza.webp.b64",
+   "bytes": 351454,
+   "md5": "dd6bae62079726782ed2eecdb91faf52"
+  },
+  {
+   "path": "public/scenes/districts/academy/03-classroom.webp",
+   "b64": "public/scenes/districts/academy/03-classroom.webp.b64",
+   "bytes": 208712,
+   "md5": "4b196d2af6a5855ae537105154d4e52d"
+  },
+  {
+   "path": "public/scenes/districts/academy/04-library-tower.webp",
+   "b64": "public/scenes/districts/academy/04-library-tower.webp.b64",
+   "bytes": 307394,
+   "md5": "7a27693ab3e46326aefae6725c697999"
+  },
+  {
+   "path": "public/scenes/districts/academy/05-training-ground.webp",
+   "b64": "public/scenes/districts/academy/05-training-ground.webp.b64",
+   "bytes": 349842,
+   "md5": "72c7f36d837aae2119bb9c42f1bc695f"
+  },
+  {
+   "path": "public/scenes/districts/academy/06-dorm-corridor.webp",
+   "b64": "public/scenes/districts/academy/06-dorm-corridor.webp.b64",
+   "bytes": 228890,
+   "md5": "0773147c82901cae26d56a2cf2b1c906"
+  },
+  {
+   "path": "public/scenes/districts/academy/07-greenhouse.webp",
+   "b64": "public/scenes/districts/academy/07-greenhouse.webp.b64",
+   "bytes": 450170,
+   "md5": "f052cbfa9fa1d1e86ce33d5777553c9d"
+  },
+  {
+   "path": "public/scenes/districts/academy/08-canteen.webp",
+   "b64": "public/scenes/districts/academy/08-canteen.webp.b64",
+   "bytes": 327906,
+   "md5": "4fdd5b809c303542c3ec2ff12ee25d71"
+  },
+  {
+   "path": "public/scenes/districts/academy/09-academy-night.webp",
+   "b64": "public/scenes/districts/academy/09-academy-night.webp.b64",
+   "bytes": 281968,
+   "md5": "7247b5b9e9ff45e5cf3a45aa6bc170d4"
+  },
+  {
+   "path": "public/scenes/districts/academy/10-clocktower-roof.webp",
+   "b64": "public/scenes/districts/academy/10-clocktower-roof.webp.b64",
+   "bytes": 335474,
+   "md5": "9770889d2d7a8cb447db7877ab2eef73"
+  },
+  {
+   "path": "public/scenes/districts/main/01-central-starlight-plaza.webp",
+   "b64": "public/scenes/districts/main/01-central-starlight-plaza.webp.b64",
+   "bytes": 318140,
+   "md5": "c1bd4b130b250a43d7de296581effa09"
+  },
+  {
+   "path": "public/scenes/districts/main/02-guizu-manor-garden.webp",
+   "b64": "public/scenes/districts/main/02-guizu-manor-garden.webp.b64",
+   "bytes": 391232,
+   "md5": "18d0e743d97823846ba407a87e323424"
+  },
+  {
+   "path": "public/scenes/districts/main/03-xinghua-theatre-night.webp",
+   "b64": "public/scenes/districts/main/03-xinghua-theatre-night.webp.b64",
+   "bytes": 265376,
+   "md5": "dcdff04574da231d411c985528322e1a"
+  },
+  {
+   "path": "public/scenes/districts/main/04-xiqiao-station-bridge.webp",
+   "b64": "public/scenes/districts/main/04-xiqiao-station-bridge.webp.b64",
+   "bytes": 310462,
+   "md5": "4175b9a9af72ab820b2f15a43a1e59be"
+  },
+  {
+   "path": "public/scenes/districts/main/05-wenyuan-library.webp",
+   "b64": "public/scenes/districts/main/05-wenyuan-library.webp.b64",
+   "bytes": 325654,
+   "md5": "fbf15c673f5013f8796851cf7ca31be8"
+  },
+  {
+   "path": "public/scenes/districts/main/06-zhenglv-court-street.webp",
+   "b64": "public/scenes/districts/main/06-zhenglv-court-street.webp.b64",
+   "bytes": 346170,
+   "md5": "a8c3f8371aa5d99aac5fafaf154d5fb2"
+  },
+  {
+   "path": "public/scenes/districts/main/07-nancheng-market.webp",
+   "b64": "public/scenes/districts/main/07-nancheng-market.webp.b64",
+   "bytes": 278990,
+   "md5": "8129fc349190b74a7bee19d793eaca77"
+  },
+  {
+   "path": "public/scenes/districts/main/08-baiting-riverside-homes.webp",
+   "b64": "public/scenes/districts/main/08-baiting-riverside-homes.webp.b64",
+   "bytes": 386838,
+   "md5": "f319530b88313debad5f1e5f6679898e"
+  },
+  {
+   "path": "public/scenes/districts/main/09-jinwu-glass-towers.webp",
+   "b64": "public/scenes/districts/main/09-jinwu-glass-towers.webp.b64",
+   "bytes": 366074,
+   "md5": "be78d9cf9b3d52f54d80589936b5b562"
+  },
+  {
+   "path": "public/scenes/districts/main/10-central-tram-night.webp",
+   "b64": "public/scenes/districts/main/10-central-tram-night.webp.b64",
+   "bytes": 258810,
+   "md5": "053ce72123acd29318b38505f6b637d1"
+  },
+  {
+   "path": "public/scenes/districts/old/01-vacant-house.webp",
+   "b64": "public/scenes/districts/old/01-vacant-house.webp.b64",
+   "bytes": 233296,
+   "md5": "0de28a4e87e02e3cc25bee3197b86c7e"
+  },
+  {
+   "path": "public/scenes/districts/old/02-stone-shop-street.webp",
+   "b64": "public/scenes/districts/old/02-stone-shop-street.webp.b64",
+   "bytes": 229838,
+   "md5": "145b68b8eb203bf882af3d3fd849c5de"
+  },
+  {
+   "path": "public/scenes/districts/old/03-clocktower-plaza.webp",
+   "b64": "public/scenes/districts/old/03-clocktower-plaza.webp.b64",
+   "bytes": 233250,
+   "md5": "36f03c669a0ab49dc75a01b0c40560c7"
+  },
+  {
+   "path": "public/scenes/districts/old/04-chapel.webp",
+   "b64": "public/scenes/districts/old/04-chapel.webp.b64",
+   "bytes": 338654,
+   "md5": "85e66890eb06a5803b4dbcb0fee27f1e"
+  },
+  {
+   "path": "public/scenes/districts/old/05-old-bookshop.webp",
+   "b64": "public/scenes/districts/old/05-old-bookshop.webp.b64",
+   "bytes": 209970,
+   "md5": "b231e448d3ec6b86eb2f76cb49db456b"
+  },
+  {
+   "path": "public/scenes/districts/old/06-incense-teahouse.webp",
+   "b64": "public/scenes/districts/old/06-incense-teahouse.webp.b64",
+   "bytes": 133818,
+   "md5": "faf683b7ea0696113c2805a556f38e9d"
+  },
+  {
+   "path": "public/scenes/districts/old/07-alley-courtyard.webp",
+   "b64": "public/scenes/districts/old/07-alley-courtyard.webp.b64",
+   "bytes": 154896,
+   "md5": "257823d09c75a706125429b733b903c9"
+  },
+  {
+   "path": "public/scenes/districts/old/08-old-tram-platform.webp",
+   "b64": "public/scenes/districts/old/08-old-tram-platform.webp.b64",
+   "bytes": 182126,
+   "md5": "05ebb6388623f47ddebf574400d19384"
+  },
+  {
+   "path": "public/scenes/districts/old/09-riverside-old-bridge.webp",
+   "b64": "public/scenes/districts/old/09-riverside-old-bridge.webp.b64",
+   "bytes": 200192,
+   "md5": "af3bfd5960d3bf6c7c51dd4f1b0766ab"
+  },
+  {
+   "path": "public/scenes/districts/old/10-hillside-villas-night.webp",
+   "b64": "public/scenes/districts/old/10-hillside-villas-night.webp.b64",
+   "bytes": 251516,
+   "md5": "8ded1d8463e7c366276d964d0e001c30"
+  },
+  {
+   "path": "public/scenes/districts/suburb/01-suburb-road.webp",
+   "b64": "public/scenes/districts/suburb/01-suburb-road.webp.b64",
+   "bytes": 244336,
+   "md5": "d25e4938584dd7bb07885ed65c16beae"
+  },
+  {
+   "path": "public/scenes/districts/suburb/02-farm-village.webp",
+   "b64": "public/scenes/districts/suburb/02-farm-village.webp.b64",
+   "bytes": 290572,
+   "md5": "1369b3bd330d0ec98b56b9d856eccf30"
+  },
+  {
+   "path": "public/scenes/districts/suburb/03-forest-path.webp",
+   "b64": "public/scenes/districts/suburb/03-forest-path.webp.b64",
+   "bytes": 356338,
+   "md5": "de75366c14baf5d8ff6cc4e32f75cba3"
+  },
+  {
+   "path": "public/scenes/districts/suburb/04-ruined-factory.webp",
+   "b64": "public/scenes/districts/suburb/04-ruined-factory.webp.b64",
+   "bytes": 326754,
+   "md5": "14958337753cabe3482666cbb58b5feb"
+  },
+  {
+   "path": "public/scenes/districts/suburb/05-river-valley-bridge.webp",
+   "b64": "public/scenes/districts/suburb/05-river-valley-bridge.webp.b64",
+   "bytes": 309802,
+   "md5": "d3f7632ed46cc51e670fa85f359b42fa"
+  },
+  {
+   "path": "public/scenes/districts/suburb/06-border-outpost.webp",
+   "b64": "public/scenes/districts/suburb/06-border-outpost.webp.b64",
+   "bytes": 261742,
+   "md5": "a3084eb76450e1489acc4cb88729b684"
+  },
+  {
+   "path": "public/scenes/districts/suburb/07-lakeside-cabin.webp",
+   "b64": "public/scenes/districts/suburb/07-lakeside-cabin.webp.b64",
+   "bytes": 313510,
+   "md5": "46ffd51d35e983130e843b573d8ad29d"
+  },
+  {
+   "path": "public/scenes/districts/suburb/08-mine-entrance.webp",
+   "b64": "public/scenes/districts/suburb/08-mine-entrance.webp.b64",
+   "bytes": 278258,
+   "md5": "9b821fded3ca778e2df521ca2e391258"
+  },
+  {
+   "path": "public/scenes/districts/suburb/09-grassland-windmill.webp",
+   "b64": "public/scenes/districts/suburb/09-grassland-windmill.webp.b64",
+   "bytes": 239370,
+   "md5": "7236756c692f05638ad6dbb49260831b"
+  },
+  {
+   "path": "public/scenes/districts/suburb/10-suburb-stars-night.webp",
+   "b64": "public/scenes/districts/suburb/10-suburb-stars-night.webp.b64",
+   "bytes": 151096,
+   "md5": "5a2f79565397cd7928a63415ce28e11e"
+  },
+  {
+   "path": "public/sfx/academy-bell.mp3",
+   "b64": "public/sfx/academy-bell.mp3.b64",
+   "bytes": 97010,
+   "md5": "77deb24847938a2b1090b77121307523"
+  },
+  {
+   "path": "public/sfx/alarm.mp3",
+   "b64": "public/sfx/alarm.mp3.b64",
+   "bytes": 97010,
+   "md5": "33e1b619ef85d7532a035bd4519e2004"
+  },
+  {
+   "path": "public/sfx/bell.mp3",
+   "b64": "public/sfx/bell.mp3.b64",
+   "bytes": 81128,
+   "md5": "749d1c7281374a740983fe9271d1ef7d"
+  },
+  {
+   "path": "public/sfx/door.mp3",
+   "b64": "public/sfx/door.mp3.b64",
+   "bytes": 41004,
+   "md5": "358546bef39a4db9bb8d490751984c35"
+  },
+  {
+   "path": "public/sfx/fire.mp3",
+   "b64": "public/sfx/fire.mp3.b64",
+   "bytes": 448932,
+   "md5": "66c78f074320053c0eaf4f724349a1a2"
+  },
+  {
+   "path": "public/sfx/footsteps.mp3",
+   "b64": "public/sfx/footsteps.mp3.b64",
+   "bytes": 129193,
+   "md5": "b8e3998da7ee12de12218f27b70441ba"
+  },
+  {
+   "path": "public/sfx/glass.mp3",
+   "b64": "public/sfx/glass.mp3.b64",
+   "bytes": 33062,
+   "md5": "c559fbbd17650d09b0ab1d05b53b8380"
+  },
+  {
+   "path": "public/sfx/heartbeat.mp3",
+   "b64": "public/sfx/heartbeat.mp3.b64",
+   "bytes": 129193,
+   "md5": "2003940a6aab80cac831d0e690899cd0"
+  },
+  {
+   "path": "public/sfx/night-street.mp3",
+   "b64": "public/sfx/night-street.mp3.b64",
+   "bytes": 417167,
+   "md5": "9716056897f3c64d50a147cf6fa17747"
+  },
+  {
+   "path": "public/sfx/rain.mp3",
+   "b64": "public/sfx/rain.mp3.b64",
+   "bytes": 448932,
+   "md5": "eefcc0445723a10bdeef68a72d2f9bc1"
+  },
+  {
+   "path": "public/sfx/tavern.mp3",
+   "b64": "public/sfx/tavern.mp3.b64",
+   "bytes": 448932,
+   "md5": "49579a1ea83dc422a4eb9f9400d5bfc9"
+  },
+  {
+   "path": "public/sfx/thunder.mp3",
+   "b64": "public/sfx/thunder.mp3.b64",
+   "bytes": 97010,
+   "md5": "aa190ecb4c32c22572422653da67b5a2"
+  },
+  {
+   "path": "public/sfx/waves.mp3",
+   "b64": "public/sfx/waves.mp3.b64",
+   "bytes": 448932,
+   "md5": "080e9a5f38b1f5dcdd243cff35de1abb"
+  },
+  {
+   "path": "public/sfx/whisper.mp3",
+   "b64": "public/sfx/whisper.mp3.b64",
+   "bytes": 97010,
+   "md5": "f770d302dacb18ec61607e2c4990fbfa"
+  },
+  {
+   "path": "public/sfx/wind.mp3",
+   "b64": "public/sfx/wind.mp3.b64",
+   "bytes": 448932,
+   "md5": "dbb45a18a9edee76dba659c3b05c0eb3"
+  }
+ ]
+}
