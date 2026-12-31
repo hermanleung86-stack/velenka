@@ -385,7 +385,7 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
 
   return (
     <>
-    <FoldSection title="場景" compact className="mt-1">
+    <FoldSection title="場景" compact className="scene-gold mt-1">
       
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -429,7 +429,7 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
               ) : scene.background ? (
                 <img src={scene.background} alt="" className="absolute inset-0 size-full object-contain" />
               ) : (
-                <div className="absolute inset-0 bg-[#12100e]" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black text-2xl font-bold tracking-[0.2em] text-[#e8c87a]">電視未有畫面</div>
               )}
               <span className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1 text-xs text-white">
                 播緊：{currentLabel}{scene.backgroundKind === "video" ? " · 影片" : ""}

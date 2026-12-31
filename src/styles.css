@@ -3037,3 +3037,13 @@ input,textarea {
 .is-chest.is-revealed .ga-chest-light{opacity:1}
 @media (max-width:480px){.gacha-stage2{min-height:320px}.ga-scene{transform:translate(-50%,-50%) scale(.92)}}
 @media (prefers-reduced-motion:reduce){.gacha-stage2 *,.gacha-stage2::after{animation:none!important;transition:none!important}.ga-card{transform:none;opacity:1}.gacha-stage2.is-revealed .ga-scene{display:none}}
+
+/* 場景頁金綠版（跟預覽） */
+.scene-gold{--app-bg:#04150f;--app-surface:#07231a;--app-elevated:#0a2e21;--app-fg:#f3e5c3;--app-muted:#c9b489;--app-subtle:#a98f5f;--app-accent:#d4af37;background:linear-gradient(160deg,#06231a,#03120d);border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:14px;color:#f3e5c3;font-family:"Noto Serif TC","Songti TC",serif;box-shadow:inset 0 0 0 1px rgba(212,175,55,.15),0 10px 30px rgba(0,0,0,.45)}
+.scene-gold select,.scene-gold input[type="text"],.scene-gold input:not([type="range"]){background:#04150f!important;border-color:rgba(212,175,55,.6)!important;color:#f3e5c3!important;border-radius:10px}
+.scene-gold button{border-color:rgba(212,175,55,.45)}
+.scene-gold input[type="range"]{accent-color:#d4af37}
+.scene-gold .border-border{border-color:rgba(212,175,55,.45)!important}
+.scene-gold .bg-surface{background:linear-gradient(165deg,#0a2e21,#051a12)!important}
+.scene-gold .bg-elevated{background:#0d3526!important}
+.scene-gold .text-muted,.scene-gold .text-subtle{color:#c9b489!important}
