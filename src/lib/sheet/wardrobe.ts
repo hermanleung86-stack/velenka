@@ -1,10 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { PACK_CATALOG } from "./pack-catalog.ts";
 import { z } from "zod";
 import { getSql } from "../db.ts";
 import { EXTRA_LOOKS } from "./look-catalog.ts";
 import { LOOK_RENAMES } from "./look-color.ts";
-import { STARTER_ORIGINS, starterOriginLabel, starterSuitId } from "@/lib/starter-suit";
+import { WARDROBE_V3 } from "./wardrobe-v3.ts";
 
 export type WardrobeGender = "男" | "女" | "通用";
 
@@ -171,134 +170,25 @@ async function ensureTable() {
       [item.kind, item.name],
     );
   }
-  // A55 更衣室合併種子：十階層套裝（N 新手／R 扭蛋）＋武器 R（擁有物品解鎖）＋背包飾物。
-  // 圖喺 public/wardrobe/（suit-*.webp、weapon-*-R.webp、pack-*.webp）。
-  // 現有行一律補／換 src 去新圖，但 GM 自己上載咗圖（data 長度 >= 64）就唔郁 src。
-  const suitSlug: Record<string, string> = {
-    貴族: "noble", 菁英: "elite", 官戶: "official", 富人: "rich", 軍戶: "military",
-    法戶: "law", 平民: "common", 香戶: "incense", 山民: "mountain", 貧民: "poor",
-  };
-  type WardrobeSeed = {
-    id: string;
-    name: string;
-    gender: WardrobeGender;
-    note: string;
-    kind: WardrobeKind;
-    unlock: string;
-    src: string;
-  };
-  // Starter N：十階層 × 男／女，id 沿用 starterSuitId（富人內部 key 不變，官戶新 id 自動生成）。
-  const starterSeeds: WardrobeSeed[] = STARTER_ORIGINS.flatMap((origin) =>
-    (["男", "女"] as const).map((gender) => ({
-      id: starterSuitId(origin, gender),
-      name: `${starterOriginLabel(origin)} N 套裝`,
-      gender,
-      note: `新角色${starterOriginLabel(origin)}階層起始套裝`,
-      kind: "套裝" as const,
-      unlock: "新手",
-      src: `/wardrobe/suit-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}-N.webp`,
-    })),
+  // V3 更衣室目錄 502 件（同預覽一致）：套裝／上身／下身／鞋／護甲／飾品／
+  // 手持／戰鬥手持／髮型／面部／姿勢／表情，女 251＋男 251，圖喺
+  // public/wardrobe/v3/<id>.webp（雙色並排裁圖）。
+  // 舊目錄（40 階層套裝、武器 R、背包對應件、舊 starter）全部清走，
+  // GM 自行新增（w-*）保留。
+  await sql.query(
+    `delete from wardrobe_designs
+     where id like 'suit-r-%' or id like 'weapon-r-%' or id like 'pack-item-%'
+        or id like 'starter-n-%'`,
   );
-  // R 套裝：十階層 × 男／女，入扭蛋池。
-  const suitRSeeds: WardrobeSeed[] = STARTER_ORIGINS.flatMap((origin) =>
-    (["男", "女"] as const).map((gender) => ({
-      id: `suit-r-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}`,
-      name: `${starterOriginLabel(origin)} R 套裝`,
-      gender,
-      note: `${starterOriginLabel(origin)}階層 R 套裝`,
-      kind: "套裝" as const,
-      unlock: "扭蛋",
-      src: `/wardrobe/suit-${suitSlug[origin]}-${gender === "女" ? "f" : "m"}-R.webp`,
-    })),
-  );
-  // 武器 R：21 種（唔包拳腳），kind=飾物、通用；名用「<武器中文名> R」，
-  // look-board ownsWardrobeCounterpart 剝走尾綴 R 後全名相等配對，擁有該武器即自動解鎖。
-  // [gear slug（id 用）, 中文名（同 gear.ts WEAPONS 一致）, 圖檔 slug]
-  // 圖檔 slug 只得金屬棒同 gear slug 唔同：gear=rod，圖檔=weapon-metal-rod-R.webp。
-  const weaponRSeeds: WardrobeSeed[] = (
-    [
-      ["belt", "皮帶", "belt"],
-      ["utility-knife", "萬用刀", "utility-knife"],
-      ["dagger", "匕首", "dagger"],
-      ["club", "木棒", "club"],
-      ["rod", "金屬棒", "metal-rod"],
-      ["hammer", "錘子", "hammer"],
-      ["shortsword", "短劍", "shortsword"],
-      ["blade", "大刀", "blade"],
-      ["maul", "大錘", "maul"],
-      ["staff", "長棍", "staff"],
-      ["spear", "長矛", "spear"],
-      ["thrown", "投擲武器", "thrown"],
-      ["airgun", "氣槍", "airgun"],
-      ["bow", "弓", "bow"],
-      ["crossbow", "弩", "crossbow"],
-      ["pistol", "手槍", "pistol"],
-      ["smg", "衝鋒槍", "smg"],
-      ["shotgun", "散彈槍", "shotgun"],
-      ["rifle", "步槍", "rifle"],
-      ["dmr", "精準步槍", "dmr"],
-      ["mg", "機關槍", "mg"],
-    ] as const
-  ).map(([gearSlug, name, fileSlug]) => ({
-    id: `weapon-r-${gearSlug}`,
-    name: `${name} R`,
-    gender: "通用" as const,
-    note: `武器 · 擁有${name}即解鎖`,
-    kind: "飾物" as const,
-    unlock: "擁有物品",
-    src: `/wardrobe/weapon-${fileSlug}-R.webp`,
-  }));
-  for (const item of starterSeeds) {
+  for (const [id, name, gender, kind, note, unlock, src] of WARDROBE_V3) {
     await sql.query(
       `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
-       values ($1,$2,$3,$4,'','','',$5,$6,$7,$8,1) on conflict (id) do nothing`,
-      [item.id, item.name, item.gender, item.note, Date.now(), item.kind, item.unlock, item.src],
-    );
-    // 舊 DB 現有行：name 只喺現有值係舊預設名格式（「<階層> N 套裝」，含舊顯示名
-    // 「富人 N 套裝」）時先更新做新顯示名，GM 自訂改名保留唔沖走；
-    // src 換新圖邏輯不變（GM 上載圖保護）。
-    await sql.query(
-      `update wardrobe_designs
-       set name = case
-             when name ~ '^(貴族|富人|富戶|菁英|官戶|香戶|平民|山民|軍戶|法戶|貧民) N 套裝$' then $2
-             else name
-           end,
-           src = case when length(coalesce(data, '')) >= 64 then src else $3 end
-       where id = $1`,
-      [item.id, item.name, item.src],
-    );
-  }
-  for (const item of [...suitRSeeds, ...weaponRSeeds]) {
-    await sql.query(
-      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
-       select $1,$2,$3,$4,'','','',$5,$6,$7,$8,1
-       where not exists (select 1 from wardrobe_designs where id = $1)`,
-      [item.id, item.name, item.gender, item.note, Date.now(), item.kind, item.unlock, item.src],
-    );
-    // 現有行補／換 src（GM 上載圖保護）；name 唔郁，唔沖走 GM 改過嘅名。
-    await sql.query(
-      `update wardrobe_designs
-       set src = case when length(coalesce(data, '')) >= 64 then src else $2 end
-       where id = $1`,
-      [item.id, item.src],
-    );
-  }
-
-  // 每個背包物品一個更衣室對應項目（飾物／手持）：擁有該物品即解鎖（look-board ownsWardrobeCounterpart 同名配對）。
-  // 圖按 PACK_CATALOG 次序喺 public/wardrobe/pack-01..56.webp（A55 同名新圖覆蓋）。
-  for (const [index, item] of PACK_CATALOG.entries()) {
-    const src = `/wardrobe/pack-${String(index + 1).padStart(2, "0")}.webp`;
-    await sql.query(
-      `insert into wardrobe_designs (id, name, gender, note, mime, data, icon, updated_at, kind, unlock, src, listed)
-       select $1,$2,'通用',$3,'','','',$4,'飾物','擁有物品',$5,1
-       where not exists (select 1 from wardrobe_designs where kind = '飾物' and name = $2)`,
-      [`pack-item-${item.name}`, item.name, `背包物品 · ${item.category}`, Date.now(), src],
-    );
-    // 舊 DB 現有行 src 一律換去同名新圖路徑（GM 上載圖保護），唔再只補空 src。
-    await sql.query(
-      `update wardrobe_designs set src = $3 where kind = '飾物' and name = $1 and id = $2
-       and length(coalesce(data, '')) < 64`,
-      [item.name, `pack-item-${item.name}`, src],
+       values ($1,$2,$3,$4,'','','',$5,$6,$7,$8,1)
+       on conflict (id) do update set name = excluded.name, gender = excluded.gender,
+         note = excluded.note, kind = excluded.kind, unlock = excluded.unlock,
+         src = case when length(coalesce(wardrobe_designs.data, '')) >= 64
+                    then wardrobe_designs.src else excluded.src end`,
+      [id, name, gender, note, Date.now(), kind, unlock, src],
     );
   }
   await sql.query(`update wardrobe_designs set unlock = '未解鎖' where unlock = ''`);
