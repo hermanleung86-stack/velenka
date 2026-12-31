@@ -415,7 +415,7 @@ function HubDesk({ initial }: { initial: HubView }) {
 
   return (
     <div style={nightArchive}>
-    <main className="gm-admin mx-auto w-full max-w-[1760px] px-2 pb-20 pt-1 sm:px-3 lg:px-3 lg:pb-3 lg:pt-1.5">
+    <main className="gm-admin min-h-dvh bg-[linear-gradient(160deg,#06231a,#03120d)] mx-auto w-full max-w-[1760px] px-2 pb-20 pt-1 sm:px-3 lg:px-3 lg:pb-3 lg:pt-1.5">
       <header className="flex items-start gap-2">
         <button
           type="button"

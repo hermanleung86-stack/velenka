@@ -3047,3 +3047,23 @@ input,textarea {
 .scene-gold .bg-surface{background:linear-gradient(165deg,#0a2e21,#051a12)!important}
 .scene-gold .bg-elevated{background:#0d3526!important}
 .scene-gold .text-muted,.scene-gold .text-subtle{color:#c9b489!important}
+
+/* 後臺全頁跟預覽：深綠底、金邊、米金字、serif（用法不變） */
+.gm-admin{--app-bg:#04150f;--app-surface:#07231a;--app-elevated:#0a2e21;--app-fg:#f3e5c3;--app-muted:#c9b489;--app-subtle:#a98f5f;--app-accent:#d4af37;--app-accent-fg:#231a05;color:#f3e5c3;font-family:"Noto Serif TC","Songti TC",serif}
+.gm-admin .border-border{border-color:rgba(212,175,55,.45)!important}
+.gm-admin .bg-surface{background:linear-gradient(165deg,#0a2e21,#051a12)!important}
+.gm-admin .bg-elevated{background:#0d3526!important}
+.gm-admin .bg-bg{background:#04150f!important}
+.gm-admin .text-muted,.gm-admin .text-subtle{color:#c9b489!important}
+.gm-admin select,.gm-admin input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),.gm-admin textarea{background:#04150f!important;border-color:rgba(212,175,55,.6)!important;color:#f3e5c3!important;border-radius:10px}
+.gm-admin input[type="range"]{accent-color:#d4af37}
+.gm-admin nav button[aria-current="page"]{background:#f3e5c3!important;color:#231a05!important;font-weight:700}
+.gm-admin section,.gm-admin aside nav{border-color:rgba(212,175,55,.5)!important}
+/* 隊伍卡跟預覽奶油版 */
+.gm-admin .team-card{background:linear-gradient(165deg,#fdf3d8,#f7e8c3)!important;color:#2b2110!important;border:1px solid rgba(160,120,40,.55)!important;border-radius:18px!important;padding:14px!important}
+.gm-admin .team-card .text-muted{color:#6b5a35!important}
+.gm-admin .team-card button,.gm-admin .team-card input{background:rgba(255,255,255,.75)!important;color:#2b2110!important;border-color:rgba(160,120,40,.4)!important;border-radius:999px!important}
+.gm-admin .team-stat{border-radius:14px;padding:8px}
+.gm-admin .team-stat[data-field="hp"]{background:#d9f0dd}.gm-admin .team-stat[data-field="stress"]{background:#f8d7d7}
+.gm-admin .team-stat[data-field="energy"]{background:#d7e6f8}.gm-admin .team-stat[data-field="leadership"]{background:#f3e3bd}
+.gm-admin .team-stat[data-field="morale"]{background:transparent}

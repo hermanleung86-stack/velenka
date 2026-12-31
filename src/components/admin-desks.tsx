@@ -845,7 +845,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                   { field: "morale" as const, label: "Morale", res: { current: card.morale ?? 0, max: 99, label: "Morale" }, bar: null, showMax: false },
                 ]) : [];
                 return (
-                  <li key={tabId} className="flex min-h-0 flex-col justify-start gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border border-border p-2">
+                  <li key={tabId} className="team-card flex min-h-0 flex-col justify-start gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border border-border p-2">
                     <span className="flex min-w-0 items-center gap-2">
                     <Link to="/c/$id" params={{ id: tabId }} className="flex min-w-36 flex-1 items-center gap-2 rounded-[var(--radius-sm)] focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none lg:min-w-0" aria-label={`打開 ${card?.name ?? "角色"} 角色卡`}>
                       <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-elevated">
@@ -886,7 +886,7 @@ export function TeamDesk({ cards }: { cards: HubCard[] }) {
                       const busy = Boolean(statPending[key]);
                       const pct = res.max > 0 ? Math.max(0, Math.min(100, (current / res.max) * 100)) : 0;
                       return (
-                        <span key={field} className={`flex min-w-0 flex-col justify-center gap-1 ${showMax ? "" : "col-span-2"}`} aria-label={`${card?.name ?? "角色"} ${label}`}>
+                        <span key={field} data-field={field} className={`team-stat flex min-w-0 flex-col justify-center gap-1 ${showMax ? "" : "col-span-2"}`} aria-label={`${card?.name ?? "角色"} ${label}`}>
                           <span className={`grid min-w-0 items-center gap-0.5 min-[1440px]:gap-1 ${showMax ? "grid-cols-[1.875rem_1.125rem_minmax(1.5rem,1fr)_auto_1.125rem] min-[1440px]:grid-cols-[2.25rem_1.75rem_minmax(0,1fr)_auto_1.75rem]" : "grid-cols-[2.75rem_1.25rem_minmax(0,1fr)_auto_1.25rem] min-[1440px]:grid-cols-[2.75rem_1.75rem_minmax(0,1fr)_auto_1.75rem]"}`}>
                             <span className="min-w-0 truncate text-[11px] text-muted">{label}</span>
                             <button type="button" aria-label={`${card?.name ?? "角色"} ${label}減一`} disabled={busy || current <= 0}
