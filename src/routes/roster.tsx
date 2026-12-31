@@ -61,7 +61,7 @@ function folderLabel(key: string) {
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
-type RosterView = "player" | "student" | "detective" | "enforcer" | "border";
+type RosterView = "player" | "student" | "detective" | "enforcer" | "border" | "noble";
 
 const ROSTER_TABS: { id: RosterView; label: string }[] = [
   { id: "player", label: "玩家" },
@@ -69,6 +69,7 @@ const ROSTER_TABS: { id: RosterView; label: string }[] = [
   { id: "detective", label: "靈探" },
   { id: "enforcer", label: "執法隊" },
   { id: "border", label: "邊防軍" },
+  { id: "noble", label: "貴族" },
 ];
 
 function roleBlob(entry: RosterEntry) {
@@ -79,8 +80,9 @@ function matchesRole(entry: RosterEntry, view: RosterView) {
   const blob = roleBlob(entry);
   if (view === "student") return /學生|術士學院/.test(blob);
   if (view === "detective") return /靈探|偵探/.test(blob);
-  if (view === "enforcer") return /執法/.test(blob);
+  if (view === "enforcer") return /執法|快速應變/.test(blob);
   if (view === "border") return /邊防|小隊長/.test(blob);
+  if (view === "noble") return /貴族/.test(blob);
   return true;
 }
 

@@ -21,9 +21,15 @@ function savedArt(id: string, kind: "zoom" | "body") {
   return `/api/card-art/${encodeURIComponent(id)}?kind=${kind}&v=${Math.round(statSync(file).mtimeMs)}`;
 }
 
-function previousArt(id: string, kind: "zoom" | "body") {
+function previousArt(character: Character, kind: "zoom" | "body") {
+  const id = character.tabId;
   const saved = savedArt(id, kind);
   if (saved) return saved;
+  // 卡上 filler 圖優先過 CDN；hub 清走 zoom/body 時由 portrait 推導。
+  const cardArt = kind === "zoom" ? character.zoomPortrait : character.bodyPortrait;
+  if (cardArt?.startsWith("/assets/filler28/")) return cardArt;
+  const fillerBase = character.portrait?.trim().match(/^\/assets\/filler28\/([A-Za-z0-9_-]+)\.webp$/)?.[1];
+  if (fillerBase) return `/assets/filler28/${fillerBase}-${kind === "zoom" ? "close" : "full"}.webp`;
   if (id.trim().toLowerCase() === "amy-01") {
     return kind === "zoom" ? cardZoomUrl(id) : "/assets/amy-default-full.webp";
   }
@@ -85,8 +91,8 @@ export const Route = createFileRoute("/api/card/$id")({
               .filter((row) => row[0] && Number.isFinite(row[1]) && row[1] !== 0),
           ),
           portrait: character.portrait,
-          zoomCutout: previousArt(character.tabId, "zoom"),
-          bodyCutout: previousArt(character.tabId, "body"),
+          zoomCutout: previousArt(character, "zoom"),
+          bodyCutout: previousArt(character, "body"),
           hpCurrent: carried(character.hp?.current ?? totalHp, character.hp?.max ?? totalHp, totalHp),
           energyCurrent: carried(character.energy?.current ?? energyMax, character.energy?.max ?? energyMax, energyMax),
           stressCurrent: Math.max(0, Math.min(stressMax, Math.round(character.stress?.current ?? 0))),

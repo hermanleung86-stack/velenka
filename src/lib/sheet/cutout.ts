@@ -24,10 +24,25 @@ export async function withCutouts(character: Character): Promise<Character> {
     loadCutoutFromDb(id, "worn"),
     loadCutoutFromDb(id, "wornzoom"),
   ]);
+  // DB 冇 cutout 時保留卡上嘅 filler 圖路徑；hub 寫入會清走 zoom/body，
+  // 所以卡 portrait 係 filler 路徑時再由佢推導 -close/-full，唔好變 null。
+  const fillerBase = character.portrait?.trim().match(/^\/assets\/filler28\/([A-Za-z0-9_-]+)\.webp$/)?.[1];
+  const cardZoom =
+    character.zoomPortrait?.startsWith("/assets/filler28/")
+      ? character.zoomPortrait
+      : fillerBase
+        ? `/assets/filler28/${fillerBase}-close.webp`
+        : null;
+  const cardBody =
+    character.bodyPortrait?.startsWith("/assets/filler28/")
+      ? character.bodyPortrait
+      : fillerBase
+        ? `/assets/filler28/${fillerBase}-full.webp`
+        : null;
   return {
     ...character,
-    zoomPortrait: zoom ? characterCutoutPath(id, "zoom", String(zoom.updatedAt)) : null,
-    bodyPortrait: body ? characterCutoutPath(id, "body", String(body.updatedAt)) : null,
+    zoomPortrait: zoom ? characterCutoutPath(id, "zoom", String(zoom.updatedAt)) : cardZoom,
+    bodyPortrait: body ? characterCutoutPath(id, "body", String(body.updatedAt)) : cardBody,
     motionPortrait: motion ? characterCutoutPath(id, "motion", String(motion.updatedAt)) : null,
     wornBody: worn ? characterCutoutPath(id, "worn", String(worn.updatedAt)) : null,
     wornZoom: wornZoom ? characterCutoutPath(id, "wornzoom", String(wornZoom.updatedAt)) : null,

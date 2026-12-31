@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { loadRoster } from "@/lib/sheet/server";
 import type { RosterEntry } from "@/lib/sheet/types";
 
-const TABS = ["賬號", "學生", "靈探", "執法隊", "邊防軍"] as const;
+const TABS = ["賬號", "學生", "靈探", "執法隊", "邊防軍", "貴族"] as const;
 type Tab = (typeof TABS)[number];
 
 function blob(entry: RosterEntry) {
@@ -14,8 +14,9 @@ function inTab(entry: RosterEntry, tab: Tab) {
   const text = blob(entry);
   if (tab === "學生") return /學生|術士學院/.test(text);
   if (tab === "靈探") return /靈探|偵探/.test(text);
-  if (tab === "執法隊") return /執法/.test(text);
+  if (tab === "執法隊") return /執法|快速應變/.test(text);
   if (tab === "邊防軍") return /邊防|小隊長/.test(text);
+  if (tab === "貴族") return /貴族/.test(text);
   return true;
 }
 

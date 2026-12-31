@@ -41,6 +41,7 @@ export function stablePortraitUrl(id: string, src: string | null | undefined): s
   if (trimmed.startsWith("/api/character-portrait/")) return trimmed;
   if (trimmed.startsWith("/api/character-cutout/")) return trimmed;
   if (trimmed.startsWith("/api/character-original/")) return trimmed;
+  if (trimmed.startsWith("/assets/filler28/")) return trimmed;
   return characterPortraitPath(key);
 }
 

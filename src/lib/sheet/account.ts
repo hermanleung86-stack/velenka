@@ -987,6 +987,37 @@ export const seedOldPlayerAccountsFn = createServerFn({ method: "POST" })
     const sql = await getSql();
     const groups = new Map<string, { display: string; tabs: string[] }>();
     const skipped: string[] = [];
+    // 舊玩家 + 28 filler（display 名跟角色卡 name 逐個對）。
+    const fillerDisplay: Record<string, string> = {
+      aaron: "張浩然",
+      adrian: "陸承宇",
+      amara: "Amara Okafor",
+      arjun: "Arjun Mehta",
+      bella: "劉芷晴",
+      caleb: "陳柏謙",
+      clara: "沈若嵐",
+      daisy: "楊樂怡",
+      diego: "Diego Fuentes",
+      elias: "Elias Vorn",
+      ethan: "王俊熙",
+      evelyn: "顧晚晴",
+      fiona: "李穎彤",
+      hazel: "林小滿",
+      kayla: "林嘉穎",
+      maya: "Maya Reyes",
+      noah: "陳子朗",
+      nora: "葉思澄",
+      oscar: "高志遠",
+      pearl: "蘇玉珍",
+      ruth: "鄧慧敏",
+      simon: "馬國強",
+      tessa: "蔡詠詩",
+      victor: "羅啟明",
+      walter: "馮德昌",
+      yusuf: "Yusuf Haddad",
+      yvonne: "謝安瑜",
+      zachary: "郭子豪",
+    };
     for (const character of listHubCharacters()) {
       const tabId = character.tabId.trim();
       if (!tabId) continue;
@@ -996,8 +1027,8 @@ export const seedOldPlayerAccountsFn = createServerFn({ method: "POST" })
         skipped.push(tabId);
         continue;
       }
-      if (!["amy", "bobby", "kristen", "md", "venus"].includes(handle)) continue;
-      const group = groups.get(handle) ?? { display: handle.charAt(0).toUpperCase() + handle.slice(1), tabs: [] };
+      if (!["amy", "bobby", "kristen", "md", "venus", ...Object.keys(fillerDisplay)].includes(handle)) continue;
+      const group = groups.get(handle) ?? { display: fillerDisplay[handle] ?? handle.charAt(0).toUpperCase() + handle.slice(1), tabs: [] };
       group.tabs.push(tabId.toLowerCase());
       groups.set(handle, group);
     }
