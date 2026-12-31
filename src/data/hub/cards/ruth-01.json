@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Ruth-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "鄧慧敏",
+    "tags": [
+      "靈探",
+      "貧民出身"
+    ],
+    "age": "29",
+    "gender": "女",
+    "physique": "瘦弱",
+    "height": "176",
+    "occupation": "靈探",
+    "traits": [
+      "堅韌",
+      "省吃儉用",
+      "沒時間觀念",
+      "耐心"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "貧民",
+    "alignment": "善良",
+    "legality": "灰色地帶",
+    "wealth": "負資產",
+    "bio": "鄧慧敏在貧民區長大，甚麼苦都吃過，進靈探這行是因為工錢比工廠高，後來才發現這行要命。她不怕髒不怕累，委託再難也接，只是收錢時總會先問對方吃飯了沒有。她的外套穿了五年，口袋裏永遠有繃帶。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "專注/抵抗"
+      },
+      {
+        "label": "強項2",
+        "value": "防禦/承受"
+      }
+    ],
+    "weakness": {
+      "name": "騙術/表演",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 6,
+      "max": 7,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 4,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 3,
+      "max": 5,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 1,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 3,
+        "skillName": "靈巧",
+        "skillValue": 3,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 3,
+        "skillName": "精神",
+        "skillValue": 3,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "萬用刀",
+        "range": "0",
+        "damage": "1d4",
+        "maxDamage": "1",
+        "req": "",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "雜護甲",
+        "armor": "1",
+        "req": "-1",
+        "law": "解釋",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "❤️",
+    "elementName": "生命",
+    "personality": [
+      "耐心",
+      "沒時間觀念"
+    ],
+    "cantrips": [
+      {
+        "name": "吸收",
+        "desc": "接下來半小時只要殺死目標就可以吸收目標的生命能量"
+      },
+      {
+        "name": "綠眼",
+        "desc": "眼睛發出綠色光芒，小心使用？"
+      }
+    ],
+    "spells": [
+      {
+        "name": "永生",
+        "desc": "把生命能量轉化成爲生命力？",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "治療",
+        "desc": "用生命力治療自己傷勢",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "燃燒",
+        "desc": "接觸目標去吸收目標的體力， 目標會進入短暫虛弱",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "感受生命",
+        "desc": "感受到自身為方圓的全部生命體的生命能力强弱",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "繃帶",
+      "止血藥",
+      "舊外套",
+      "飯盒"
+    ],
+    "classTraits": [
+      {
+        "name": "貧民",
+        "desc": "貧民沒有投票權，生存環境惡劣。在貧民區黑幫或邪教比執法隊或政府官員更可靠。 政府人員對貧民態度會比較差",
+        "tone": "背景"
+      },
+      {
+        "name": "流氓",
+        "desc": "在貧民區使用潛行，躲藏，勢力知識（貧民區），交涉（貧民區）的時候減低難度",
+        "tone": "正"
+      },
+      {
+        "name": "義氣",
+        "desc": "主動技能：每場一次，可以找一個貧民幫忙做簡單事情。 在貧民區可以找數個。事後要還人情",
+        "tone": "正"
+      },
+      {
+        "name": "底層",
+        "desc": "官員，執法隊等等對你會不太友善和懷疑，但黑幫或邪教等貧民組織會相反",
+        "tone": "半"
+      },
+      {
+        "name": "仇富",
+        "desc": "接受富人或貴族（包括隊友）的幫助會令你增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Ruth-01.webp",
+    "knowledge": {
+      "current": 0,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 3,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 5,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Ruth-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Ruth-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1015",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 0,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

@@ -1,0 +1,371 @@
+{
+  "character": {
+    "tabId": "Clara-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "沈若嵐",
+    "tags": [
+      "貴族",
+      "茶會常客"
+    ],
+    "age": "28",
+    "gender": "女",
+    "physique": "普通",
+    "height": "158",
+    "occupation": "貴族",
+    "traits": [
+      "克制",
+      "記性好",
+      "討厭浪費",
+      "愛護自然"
+    ],
+    "affiliation": "貴族",
+    "origin": "貴族",
+    "alignment": "善良",
+    "legality": "守法",
+    "wealth": "有點資產",
+    "bio": "沈若嵐是沈家這一代最常被推出來見客的人，茶會上誰坐哪裏、誰和誰剛吵過架，她都記得一清二楚。她不喜歡高聲說話，勸架時只把茶杯往兩人中間一放，話便自己停了。家族希望她早點定下婚事，她卻把相親名單壓在花藝課本底下，假裝沒看見。",
+    "followers": "沈家派來跟著的司機，話很少",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "觀察/聆聽"
+      },
+      {
+        "label": "強項2",
+        "value": "閱讀氣氛"
+      }
+    ],
+    "weakness": {
+      "name": "近戰格鬥",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 5,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 4,
+        "skillName": "感知",
+        "skillValue": 4,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 3,
+        "skillName": "社交",
+        "skillValue": 3,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🌱",
+    "elementName": "植物",
+    "personality": [
+      "愛護自然",
+      "討厭浪費"
+    ],
+    "cantrips": [
+      {
+        "name": "感知",
+        "desc": "接觸植物時可以瞭解植物的健康情況"
+      },
+      {
+        "name": "香氣",
+        "desc": "可以散發迷人的香氣"
+      }
+    ],
+    "spells": [
+      {
+        "name": "生長",
+        "desc": "使植物瘋狂生長，具體效果看情況，可以自行查詢",
+        "quick": false,
+        "quickEffect": "快速變大一點",
+        "expert": false,
+        "expertEffect": "快速生長"
+      },
+      {
+        "name": "命轉",
+        "desc": "和植物之間生命力轉移",
+        "quick": false,
+        "quickEffect": "生命危急",
+        "expert": false,
+        "expertEffect": "恢復力增强"
+      },
+      {
+        "name": "變形",
+        "desc": "令植物改變形態成爲其他耐久度不高的東西",
+        "quick": false,
+        "quickEffect": "小物品",
+        "expert": false,
+        "expertEffect": "耐久度提升"
+      },
+      {
+        "name": "藤曼",
+        "desc": "用植物的藤曼嘗試控制最多3個目標， 對大型目標劣勢但可以嘗試2次",
+        "quick": false,
+        "quickEffect": "1目標",
+        "expert": false,
+        "expertEffect": "改爲5名"
+      }
+    ],
+    "items": [
+      "市民證",
+      "家紋胸針",
+      "手機",
+      "手帕",
+      "薄荷糖"
+    ],
+    "classTraits": [
+      {
+        "name": "貴族",
+        "desc": "貴族是城市功臣的後代，你們非常注重形象。雖然家境未必富有，但卻擁有一些特權是錢買不到的",
+        "tone": "背景"
+      },
+      {
+        "name": "特權",
+        "desc": "官員，執法隊和很多人在對面你的時候， 會比較包容和遷就，特別在貴族區",
+        "tone": "正"
+      },
+      {
+        "name": "門生",
+        "desc": "主動技能：每場一次，以家族的名義要求一項不違法的小方便。 引薦，放行，賒欠等等",
+        "tone": "正"
+      },
+      {
+        "name": "貴不可言",
+        "desc": "你的貴氣難以隱藏，你非常容易被人感受到你的不平凡",
+        "tone": "半"
+      },
+      {
+        "name": "家族壓力",
+        "desc": "家族要求你在外要維持 “好人” 的人設，醜聞或過度暴力等等會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Clara-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Clara-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Clara-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1000",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 310,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

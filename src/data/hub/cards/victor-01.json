@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Victor-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "羅啟明",
+    "tags": [
+      "靈探",
+      "黑貓偵探社"
+    ],
+    "age": "38",
+    "gender": "男",
+    "physique": "微胖",
+    "height": "172",
+    "occupation": "靈探",
+    "traits": [
+      "多疑",
+      "夜貓子",
+      "陰沉多疑",
+      "警覺性高"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "平民",
+    "alignment": "中立",
+    "legality": "灰色地帶",
+    "wealth": "一般資產",
+    "bio": "羅啟明做靈探快十年，習慣在深夜整理錄音，耳機裏全是空房間的雜音。他不輕易相信委託人的說法，連自己聽見的聲音都要回放三次才作準。辦公桌抽屜裏有一張舊照片，邊角磨得發白，他從不讓人碰。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "搜查/痕跡"
+      },
+      {
+        "label": "強項2",
+        "value": "危險/預感"
+      }
+    ],
+    "weakness": {
+      "name": "取悅/信任",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 7,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 4,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 3,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 3,
+        "skillName": "靈巧",
+        "skillValue": 3,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 4,
+        "skillName": "感知",
+        "skillValue": 4,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "匕首",
+        "range": "0-1",
+        "damage": "1d4",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🌑",
+    "elementName": "暗",
+    "personality": [
+      "警覺性高",
+      "陰沉多疑"
+    ],
+    "cantrips": [
+      {
+        "name": "抑光",
+        "desc": "讓小光源瞬間變弱"
+      },
+      {
+        "name": "藏形",
+        "desc": "使表情&污跡或小細節變得不明顯"
+      }
+    ],
+    "spells": [
+      {
+        "name": "融暗",
+        "desc": "處於深暗時，移動攻擊潛行優勢",
+        "quick": false,
+        "quickEffect": "立刻失去蹤影",
+        "expert": false,
+        "expertEffect": "忽略看不清懲罰"
+      },
+      {
+        "name": "留影",
+        "desc": "留影子可在 3 次移動距離內傳送",
+        "quick": false,
+        "quickEffect": "1移動範圍",
+        "expert": false,
+        "expertEffect": "最多2個影子"
+      },
+      {
+        "name": "黑域",
+        "desc": "小範圍全黑2回合",
+        "quick": false,
+        "quickEffect": "1回合黑暗",
+        "expert": false,
+        "expertEffect": "回合+1你能看見"
+      },
+      {
+        "name": "影刺",
+        "desc": "從你的影子突襲近距離目標，並留下一個標記，你可以1分鐘内知道目標位置",
+        "quick": false,
+        "quickEffect": "沒有標記",
+        "expert": false,
+        "expertEffect": "背刺+1傷害"
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "錄音機",
+      "小型電筒",
+      "舊照片",
+      "香煙"
+    ],
+    "classTraits": [
+      {
+        "name": "平民",
+        "desc": "平民并無特別之處，是城裏面人口最多的群體。 執法隊會保護你，也沒人會惦記你",
+        "tone": "背景"
+      },
+      {
+        "name": "混入人群",
+        "desc": "在平民人群中更容易逃避追捕或監察",
+        "tone": "正"
+      },
+      {
+        "name": "街坊八卦",
+        "desc": "主動技能：每場一次，你可以從民衆類角色得到綫索（要演繹）（未必有）",
+        "tone": "正"
+      },
+      {
+        "name": "路人甲",
+        "desc": "你正常情況不會引人注目，好事壞事都不會環繞你",
+        "tone": "半"
+      },
+      {
+        "name": "透明",
+        "desc": "你并不喜歡出風頭， 如果你成爲主要焦點， 你會感覺不自然 壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Victor-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 3,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Victor-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Victor-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1011",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 45,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

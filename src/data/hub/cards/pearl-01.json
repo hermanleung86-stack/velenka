@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Pearl-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "蘇玉珍",
+    "tags": [
+      "靈探",
+      "香戶出身"
+    ],
+    "age": "41",
+    "gender": "女",
+    "physique": "健壯",
+    "height": "161",
+    "occupation": "靈探",
+    "traits": [
+      "耐心",
+      "不信邪",
+      "迴避問題",
+      "很有耐心"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "香戶",
+    "alignment": "中立",
+    "legality": "不守法",
+    "wealth": "一般人",
+    "bio": "蘇玉珍年輕時在廟裏幫忙，見過太多人求神問卜，後來覺得與其求，不如自己去看。她處理委託不急不躁，能在出事的房間裏坐一整晚，就為了等那個聲音再出現一次。街坊都說她膽大，她說自己只是不信邪。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "神秘/另類"
+      },
+      {
+        "label": "強項2",
+        "value": "安撫/激勵"
+      }
+    ],
+    "weakness": {
+      "name": "射擊/投擲",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 3,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 6,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 2,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 3,
+        "skillName": "體術",
+        "skillValue": 3,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 3,
+        "skillName": "社交",
+        "skillValue": 3,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "匕首",
+        "range": "0-1",
+        "damage": "1d4",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🧪",
+    "elementName": "毒",
+    "personality": [
+      "很有耐心",
+      "迴避問題"
+    ],
+    "cantrips": [
+      {
+        "name": "驅蟲",
+        "desc": "散發極淡氣息驅趕小蟲"
+      },
+      {
+        "name": "變味",
+        "desc": "使小口食物或液體變味"
+      }
+    ],
+    "spells": [
+      {
+        "name": "解毒",
+        "desc": "緩和輕度中毒或刺激狀態",
+        "quick": false,
+        "quickEffect": "延後到遭遇后",
+        "expert": false,
+        "expertEffect": "中度中毒"
+      },
+      {
+        "name": "A毒",
+        "desc": "預先使用， 次數2",
+        "quick": false,
+        "quickEffect": "1次",
+        "expert": false,
+        "expertEffect": "次數+1"
+      },
+      {
+        "name": "B毒",
+        "desc": "預先使用， 次數2",
+        "quick": false,
+        "quickEffect": "1次",
+        "expert": false,
+        "expertEffect": "次數+1"
+      },
+      {
+        "name": "C毒",
+        "desc": "預先使用， 次數2",
+        "quick": false,
+        "quickEffect": "1次",
+        "expert": false,
+        "expertEffect": "次數+1"
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "封印鹽",
+      "火機",
+      "手帕",
+      "薄荷油"
+    ],
+    "classTraits": [
+      {
+        "name": "香戶",
+        "desc": "老城區有很多靈廟，在這長大的人都比較迷信。這不代表你是狂信徒，但你的確從小就聽過不少特殊事情。",
+        "tone": "背景"
+      },
+      {
+        "name": "迷信",
+        "desc": "你對神秘學，和部分神秘存在/信徒溝通難度部份會降低一級",
+        "tone": "正"
+      },
+      {
+        "name": "靈媒",
+        "desc": "主動技能：每場一次，可以問“靈”一個問題，靈會按喜好回應，信不信，能不能理解是你的問題",
+        "tone": "正"
+      },
+      {
+        "name": "神秘引力",
+        "desc": "一般來説，你會更吸引特殊存在或特殊人物的注意，好壞參半吧",
+        "tone": "半"
+      },
+      {
+        "name": "禁止傳播",
+        "desc": "禁忌的東西不能向外人提起， 每當你對一個新的目標談及神秘學的事情會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Pearl-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Pearl-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Pearl-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1014",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 58,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

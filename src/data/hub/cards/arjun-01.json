@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Arjun-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "Arjun Mehta",
+    "tags": [
+      "快速應變小組",
+      "菁英出身"
+    ],
+    "age": "24",
+    "gender": "男",
+    "physique": "微胖",
+    "height": "181",
+    "occupation": "快速應變小組",
+    "traits": [
+      "條理分明",
+      "不愛寒暄",
+      "控制慾強",
+      "大局觀強"
+    ],
+    "affiliation": "快速應變小組",
+    "origin": "菁英",
+    "alignment": "中立",
+    "legality": "守法",
+    "wealth": "一般資產",
+    "bio": "Arjun Mehta 原本做數據分析，轉進快速應變小組後負責把混亂的現場資訊排成時間線。他說話像讀報告，寒暄能省則省，但隊友的生日和忌口他都記在表格裏。出事時他不衝最前，卻總能指出哪個細節對不上。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "分析/道理"
+      },
+      {
+        "label": "強項2",
+        "value": "搜查/痕跡"
+      }
+    ],
+    "weakness": {
+      "name": "安撫/激勵",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 5,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 2,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 4,
+        "skillName": "感知",
+        "skillValue": 4,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 3,
+        "skillName": "知識",
+        "skillValue": 3,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "氣槍",
+        "range": "0-2",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🪐",
+    "elementName": "重力",
+    "personality": [
+      "大局觀強",
+      "控制慾強"
+    ],
+    "cantrips": [
+      {
+        "name": "魔術",
+        "desc": "操控數個小型黑色球體移動"
+      },
+      {
+        "name": "調節",
+        "desc": "短暫讓自身或近距離目標的重力變高或低一點點"
+      }
+    ],
+    "spells": [
+      {
+        "name": "重力",
+        "desc": "控制自身或物體上升或下降速度",
+        "quick": false,
+        "quickEffect": "減速下降",
+        "expert": false,
+        "expertEffect": "3個自願目標"
+      },
+      {
+        "name": "偏離",
+        "desc": "反應：靠近自己或同伴的實體攻擊會偏離軌道一點， +2回避結果",
+        "quick": false,
+        "quickEffect": "被擊中前使用",
+        "expert": false,
+        "expertEffect": "改爲中型"
+      },
+      {
+        "name": "不倒",
+        "desc": "反應：自己雙脚會固定位置，不能位移，防禦會優勢",
+        "quick": false,
+        "quickEffect": "免疫位移",
+        "expert": false,
+        "expertEffect": "防禦優勢x2"
+      },
+      {
+        "name": "壓制",
+        "desc": "將目標往地面壓下，看情況做成不同效果",
+        "quick": false,
+        "quickEffect": "目標跳時候用",
+        "expert": false,
+        "expertEffect": "地面倒地，dc+4"
+      }
+    ],
+    "items": [
+      "市民證",
+      "民間執法證件",
+      "手機",
+      "平板電腦",
+      "標籤貼紙",
+      "眼鏡布"
+    ],
+    "classTraits": [
+      {
+        "name": "菁英",
+        "desc": "菁英大多是學者、醫師、天文觀測師、城防工程師與歷史檔案員——金錢對他們而言意義不大，他們追求的是進步、發現與真理本身。 他們大多養成了一種看不起人的毛病， 即使面對的是貴族。",
+        "tone": "背景"
+      },
+      {
+        "name": "專家",
+        "desc": "一般無知市民會特別容易相信你的理論， 即使你在吹牛",
+        "tone": "正"
+      },
+      {
+        "name": "詭辯",
+        "desc": "每場一次：在你的道理或欺瞞檢定失敗的時候，你可以嘗試詭辯一次，有機會重新檢定或自動成功",
+        "tone": "正"
+      },
+      {
+        "name": "禁忌吸引力",
+        "desc": "你會特別容易發現和被吸引去研究禁忌，未知是難以忍耐的",
+        "tone": "半"
+      },
+      {
+        "name": "求知欲",
+        "desc": "如果知識檢定失敗，或拒絕知識檢定會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Arjun-01.webp",
+    "knowledge": {
+      "current": 3,
+      "max": 3,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Arjun-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Arjun-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1006",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 120,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

@@ -1,0 +1,379 @@
+{
+  "character": {
+    "tabId": "Evelyn-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "顧晚晴",
+    "tags": [
+      "貴族",
+      "晚宴主人"
+    ],
+    "age": "34",
+    "gender": "女",
+    "physique": "偏瘦",
+    "height": "160",
+    "occupation": "貴族",
+    "traits": [
+      "優雅",
+      "笑裏藏刀",
+      "表裏不一",
+      "親和力強"
+    ],
+    "affiliation": "貴族",
+    "origin": "貴族",
+    "alignment": "中立",
+    "legality": "灰色地帶",
+    "wealth": "有點資產",
+    "bio": "顧晚晴辦的晚宴從不缺席的客人，也從不缺席的傳聞。她說話永遠留三分，敬酒時笑意最濃的那一杯，通常是敬給她最不信任的人。丈夫去世後她沒有再嫁，守著顧家在城裏的人情網，誰欠誰一個人情，她比賬房還清楚。",
+    "followers": "顧家的老管家，晚宴大小事都經他的手",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "取悅/信任"
+      },
+      {
+        "label": "強項2",
+        "value": "引導/交涉"
+      }
+    ],
+    "weakness": {
+      "name": "運動/推拉",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 1,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 4,
+        "skillName": "社交",
+        "skillValue": 4,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "匕首",
+        "range": "0-1",
+        "damage": "1d4",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🌀",
+    "elementName": "幻",
+    "personality": [
+      "親和力強",
+      "表裏不一"
+    ],
+    "cantrips": [
+      {
+        "name": "殘影",
+        "desc": "身側產生一瞬無聲假影"
+      },
+      {
+        "name": "耳邊",
+        "desc": "極近距離的人聽到一兩字的假聲"
+      }
+    ],
+    "spells": [
+      {
+        "name": "顯影",
+        "desc": "在中距離製造可見的動態假影像2回合",
+        "quick": false,
+        "quickEffect": "一瞬間",
+        "expert": false,
+        "expertEffect": "難以分辨"
+      },
+      {
+        "name": "配音",
+        "desc": "遠距離指定方位發出假聲音最多2回合",
+        "quick": false,
+        "quickEffect": "近距離",
+        "expert": false,
+        "expertEffect": "難以分辨"
+      },
+      {
+        "name": "甜蜜",
+        "desc": "勾起目標過去的甜蜜回憶，部分社交行動會有優勢2回合",
+        "quick": false,
+        "quickEffect": "1回合",
+        "expert": false,
+        "expertEffect": "3回合"
+      },
+      {
+        "name": "氣味",
+        "desc": "中距離製造氣味2回合",
+        "quick": false,
+        "quickEffect": "1回合",
+        "expert": false,
+        "expertEffect": "複雜氣味"
+      }
+    ],
+    "items": [
+      "市民證",
+      "晚宴邀請函",
+      "手機",
+      "香水",
+      "摺扇"
+    ],
+    "classTraits": [
+      {
+        "name": "貴族",
+        "desc": "貴族是城市功臣的後代，你們非常注重形象。雖然家境未必富有，但卻擁有一些特權是錢買不到的",
+        "tone": "背景"
+      },
+      {
+        "name": "特權",
+        "desc": "官員，執法隊和很多人在對面你的時候， 會比較包容和遷就，特別在貴族區",
+        "tone": "正"
+      },
+      {
+        "name": "門生",
+        "desc": "主動技能：每場一次，以家族的名義要求一項不違法的小方便。 引薦，放行，賒欠等等",
+        "tone": "正"
+      },
+      {
+        "name": "貴不可言",
+        "desc": "你的貴氣難以隱藏，你非常容易被人感受到你的不平凡",
+        "tone": "半"
+      },
+      {
+        "name": "家族壓力",
+        "desc": "家族要求你在外要維持 “好人” 的人設，醜聞或過度暴力等等會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Evelyn-01.webp",
+    "knowledge": {
+      "current": 2,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Evelyn-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Evelyn-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1001",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 180,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

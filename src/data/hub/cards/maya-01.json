@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Maya-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "Maya Reyes",
+    "tags": [
+      "快速應變小組",
+      "年輕隊員"
+    ],
+    "age": "22",
+    "gender": "女",
+    "physique": "瘦弱",
+    "height": "174",
+    "occupation": "快速應變小組",
+    "traits": [
+      "機靈",
+      "坐不住",
+      "極難受控",
+      "不拘一格"
+    ],
+    "affiliation": "快速應變小組",
+    "origin": "平民",
+    "alignment": "中立",
+    "legality": "灰色地帶",
+    "wealth": "一般人",
+    "bio": "Maya Reyes 是小組裏最年輕的一個，爬牆翻欄杆比走樓梯快，追人時從不看路只看目標。她入隊前在街頭跑過幾年腿，城裏哪條巷子通哪裏，她閉著眼都畫得出。隊長最頭痛的是她寫報告，字跡潦草得像另一種密碼。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "潛行/躲藏"
+      },
+      {
+        "label": "強項2",
+        "value": "閃避/反應"
+      }
+    ],
+    "weakness": {
+      "name": "法律/科技",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 5,
+      "max": 8,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 6,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 4,
+        "skillName": "靈巧",
+        "skillValue": 4,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "匕首",
+        "range": "0-1",
+        "damage": "1d4",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "💨",
+    "elementName": "風",
+    "personality": [
+      "不拘一格",
+      "極難受控"
+    ],
+    "cantrips": [
+      {
+        "name": "微風",
+        "desc": "控制微風吹動，包括自己的衣服和髮型飄動"
+      },
+      {
+        "name": "漂浮",
+        "desc": "令自己原地浮起10~20厘米"
+      }
+    ],
+    "spells": [
+      {
+        "name": "風壓",
+        "desc": "限制指定中距離區域全部人的移動，回避力和遠程攻擊",
+        "quick": false,
+        "quickEffect": "一次性",
+        "expert": false,
+        "expertEffect": "dc+/-2"
+      },
+      {
+        "name": "移動",
+        "desc": "自己移動/跳躍+2，或可以令指定物品移動力增加",
+        "quick": false,
+        "quickEffect": "改爲+1",
+        "expert": false,
+        "expertEffect": "改爲自願目標"
+      },
+      {
+        "name": "風感",
+        "desc": "感應自己為方圓中範圍風的流動",
+        "quick": false,
+        "quickEffect": "小範圍探測",
+        "expert": false,
+        "expertEffect": "感受到輕呼吸"
+      },
+      {
+        "name": "聲控",
+        "desc": "禁止或中距離傳送聲音",
+        "quick": false,
+        "quickEffect": "屏蔽主行動聲音",
+        "expert": false,
+        "expertEffect": "改爲遠距離"
+      }
+    ],
+    "items": [
+      "市民證",
+      "民間執法證件",
+      "手機",
+      "運動鞋帶",
+      "口香糖",
+      "小型電筒"
+    ],
+    "classTraits": [
+      {
+        "name": "平民",
+        "desc": "平民并無特別之處，是城裏面人口最多的群體。 執法隊會保護你，也沒人會惦記你",
+        "tone": "背景"
+      },
+      {
+        "name": "混入人群",
+        "desc": "在平民人群中更容易逃避追捕或監察",
+        "tone": "正"
+      },
+      {
+        "name": "街坊八卦",
+        "desc": "主動技能：每場一次，你可以從民衆類角色得到綫索（要演繹）（未必有）",
+        "tone": "正"
+      },
+      {
+        "name": "路人甲",
+        "desc": "你正常情況不會引人注目，好事壞事都不會環繞你",
+        "tone": "半"
+      },
+      {
+        "name": "透明",
+        "desc": "你并不喜歡出風頭， 如果你成爲主要焦點， 你會感覺不自然 壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Maya-01.webp",
+    "knowledge": {
+      "current": 0,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 4,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Maya-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Maya-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1008",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 21,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

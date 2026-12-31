@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Simon-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "馬國強",
+    "tags": [
+      "靈探",
+      "山民出身"
+    ],
+    "age": "36",
+    "gender": "男",
+    "physique": "偏瘦",
+    "height": "179",
+    "occupation": "靈探",
+    "traits": [
+      "沉默",
+      "可靠",
+      "控制慾強",
+      "重情重義"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "山民",
+    "alignment": "中立",
+    "legality": "灰色地帶",
+    "wealth": "一般人",
+    "bio": "馬國強從山裏來城裏討生活，做過搬運、守夜，最後被靈探這行留了下來，因為他對山野裏的東西比城裏人懂。他話少，委託人說十句他回一句，但答應守夜就一定守到天亮。他的吊墜是父親留下的，誰問都不說來歷。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "運動/推拉"
+      },
+      {
+        "label": "強項2",
+        "value": "危險/預感"
+      }
+    ],
+    "weakness": {
+      "name": "勢力/傳聞",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 4,
+      "max": 5,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 1,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 4,
+        "skillName": "體術",
+        "skillValue": 4,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "金屬棒",
+        "range": "0",
+        "damage": "1d6",
+        "maxDamage": "3",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "雜護甲",
+        "armor": "1",
+        "req": "-1",
+        "law": "解釋",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🦖",
+    "elementName": "召喚",
+    "personality": [
+      "重情重義",
+      "控制慾強"
+    ],
+    "cantrips": [
+      {
+        "name": "召喚",
+        "desc": "喚出或收回 你的契約獸"
+      },
+      {
+        "name": "簡單指令",
+        "desc": "讓你的契約獸去做一件非常簡單的事情或基本攻擊（例如跑腿)"
+      }
+    ],
+    "spells": [
+      {
+        "name": "肉盾",
+        "desc": "下一次受傷害時候可以選擇讓獸瞬間出現承受對你的攻擊",
+        "quick": false,
+        "quickEffect": "跟主動作一樣",
+        "expert": false,
+        "expertEffect": "防禦狀態"
+      },
+      {
+        "name": "進級指令",
+        "desc": "下達複雜的戰術指示（例如持續攻擊一個目標）",
+        "quick": false,
+        "quickEffect": "跟主動作一樣",
+        "expert": false,
+        "expertEffect": "優勢"
+      },
+      {
+        "name": "强化",
+        "desc": "召喚獸 體型變大一個size 到送回或消失或24小時爲止。 Size 影響威嚇，制服 和 傷害（稍微）",
+        "quick": false,
+        "quickEffect": "一次性",
+        "expert": false,
+        "expertEffect": "强化更強"
+      },
+      {
+        "name": "獸威",
+        "desc": "藉由召喚獸施展優勢威嚇",
+        "quick": false,
+        "quickEffect": "優勢-2",
+        "expert": false,
+        "expertEffect": "範圍威嚇"
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "繩索",
+      "乾糧",
+      "水壺",
+      "獸骨吊墜"
+    ],
+    "classTraits": [
+      {
+        "name": "山民",
+        "desc": "山民住在深山或郊外地區。通常成長環境都比較危險。山民經常接觸大自然。 學習上是和城市人差一截的。",
+        "tone": "背景"
+      },
+      {
+        "name": "動物親和",
+        "desc": "動物對你天然的比較親近， 對他們的善意社交行爲難度減少一等級",
+        "tone": "正"
+      },
+      {
+        "name": "野獸直覺",
+        "desc": "主動技能：每場一次，在你的直覺或危機感知失敗后，可再檢定一次",
+        "tone": "正"
+      },
+      {
+        "name": "山村野人",
+        "desc": "很容易被其他人認出背景，特別是對於同樣山民的人。山民對大自然也比較瞭解，如果做相關知識判定會加成（向GM查詢）",
+        "tone": "半"
+      },
+      {
+        "name": "自由",
+        "desc": "身體自由被限制會令你壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Simon-01.webp",
+    "knowledge": {
+      "current": 0,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 5,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Simon-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Simon-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1016",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 18,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

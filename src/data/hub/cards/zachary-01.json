@@ -1,0 +1,388 @@
+{
+  "character": {
+    "tabId": "Zachary-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "郭子豪",
+    "tags": [
+      "靈探",
+      "平民出身"
+    ],
+    "age": "30",
+    "gender": "男",
+    "physique": "偏瘦",
+    "height": "188",
+    "occupation": "靈探",
+    "traits": [
+      "隨和",
+      "膽子大",
+      "失去自我",
+      "適應力强"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "平民",
+    "alignment": "中立",
+    "legality": "不守法",
+    "wealth": "一般人",
+    "bio": "郭子豪是靈探裏最不像靈探的一個，笑起來像來串門的鄰居，進出甚麼地方都不惹眼。他膽子大，別人不敢開的門他先推，推完還能回頭開玩笑。只是他睡覺從不關燈，隊友問他，他說習慣了。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "巧手/喬裝"
+      },
+      {
+        "label": "強項2",
+        "value": "閃避/反應"
+      }
+    ],
+    "weakness": {
+      "name": "專注/抵抗",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 5,
+      "max": 8,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 3,
+        "skillName": "體術",
+        "skillValue": 3,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 4,
+        "skillName": "靈巧",
+        "skillValue": 4,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 2,
+        "skillName": "感知",
+        "skillValue": 2,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "匕首",
+        "range": "0-1",
+        "damage": "1d4",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      },
+      {
+        "name": "皮鞭",
+        "range": "0-1",
+        "damage": "1d6",
+        "maxDamage": "2",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🫠",
+    "elementName": "變化",
+    "personality": [
+      "適應力强",
+      "失去自我"
+    ],
+    "cantrips": [
+      {
+        "name": "食指微調",
+        "desc": "可以將食指稍微改變形狀和硬度成爲基礎工具（例如螺絲刀）"
+      },
+      {
+        "name": "髮型改變",
+        "desc": "可以隨意改變自己髮型， 不需要其他物品"
+      }
+    ],
+    "spells": [
+      {
+        "name": "局部變化",
+        "desc": "變化身體一個部位，獲得一個技能的優勢（需要合理和解釋）並進行一個檢定",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "偽裝面容",
+        "desc": "近距離觀察目標一分鐘，可以複製其五官與臉型 一小時",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "臟器微移",
+        "desc": "每場一次：（反應動作）：受傷害時讓內臟稍微挪移。該次傷害減到1",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "膚質迷彩",
+        "desc": "與周圍環境融為一體。靜止不動時較難發現",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "假髮片",
+      "口罩",
+      "打火機",
+      "硬幣"
+    ],
+    "classTraits": [
+      {
+        "name": "平民",
+        "desc": "平民并無特別之處，是城裏面人口最多的群體。 執法隊會保護你，也沒人會惦記你",
+        "tone": "背景"
+      },
+      {
+        "name": "混入人群",
+        "desc": "在平民人群中更容易逃避追捕或監察",
+        "tone": "正"
+      },
+      {
+        "name": "街坊八卦",
+        "desc": "主動技能：每場一次，你可以從民衆類角色得到綫索（要演繹）（未必有）",
+        "tone": "正"
+      },
+      {
+        "name": "路人甲",
+        "desc": "你正常情況不會引人注目，好事壞事都不會環繞你",
+        "tone": "半"
+      },
+      {
+        "name": "透明",
+        "desc": "你并不喜歡出風頭， 如果你成爲主要焦點， 你會感覺不自然 壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Zachary-01.webp",
+    "knowledge": {
+      "current": 0,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 4,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Zachary-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Zachary-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1020",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 33,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

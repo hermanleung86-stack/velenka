@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Tessa-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "蔡詠詩",
+    "tags": [
+      "靈探",
+      "菁英出身"
+    ],
+    "age": "28",
+    "gender": "女",
+    "physique": "健壯",
+    "height": "185",
+    "occupation": "靈探",
+    "traits": [
+      "好奇",
+      "愛記錄",
+      "宿命消極",
+      "客觀視角"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "菁英",
+    "alignment": "中立",
+    "legality": "不守法",
+    "wealth": "一般人",
+    "bio": "蔡詠詩原本研究民俗學，論文寫到一半發現自己更想親眼去看，於是進了靈探這行。她每到一個現場就拍照記錄，檔案按日期排得整整齊齊，連失敗的委託都留著。她說證據不會說謊，只是常常不說話。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "搜查/痕跡"
+      },
+      {
+        "label": "強項2",
+        "value": "神秘/另類"
+      }
+    ],
+    "weakness": {
+      "name": "安撫/激勵",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 7,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 1,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 3,
+        "skillName": "靈巧",
+        "skillValue": 3,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 4,
+        "skillName": "感知",
+        "skillValue": 4,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "氣槍",
+        "range": "0-2",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🔮",
+    "elementName": "預言",
+    "personality": [
+      "客觀視角",
+      "宿命消極"
+    ],
+    "cantrips": [
+      {
+        "name": "作弊直覺",
+        "desc": "使用后你猜拳或猜銀幣之類的小游戲很容易勝出"
+      },
+      {
+        "name": "輕重之秤",
+        "desc": "拿起2個物品， 你可以預測（問GM）今天那個道具會比較有用（主觀答案）（別爭議）"
+      }
+    ],
+    "spells": [
+      {
+        "name": "閃避預讀",
+        "desc": "反應： 當被單一攻擊鎖定時，可以看見攻擊軌跡。該次閃避判定獲得優勢。",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "窺視未來",
+        "desc": "額外付出1生命： 暗地裏問一個關於今天任務的問題（清晰一點），你會知道（是/不是/不重要/不關事），但你不能以任何方式提示或誘導你的隊友關於這個答案，不然會遭受天譴！！！ 每次使用消耗加倍",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "危機氣味",
+        "desc": "進入一個房間或小空間時可以主動使用，你會知道「這個地方安全／有些危險／極度致命」的籠統危險等級。不解釋（別爭議）",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "交涉預感",
+        "desc": "使用後立刻對目標利益交涉，進行的時候，你會知道“如果這樣說”你的成功率是多少",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "即影即有相機",
+      "筆記本",
+      "備用電池",
+      "膠紙"
+    ],
+    "classTraits": [
+      {
+        "name": "菁英",
+        "desc": "菁英大多是學者、醫師、天文觀測師、城防工程師與歷史檔案員——金錢對他們而言意義不大，他們追求的是進步、發現與真理本身。 他們大多養成了一種看不起人的毛病， 即使面對的是貴族。",
+        "tone": "背景"
+      },
+      {
+        "name": "專家",
+        "desc": "一般無知市民會特別容易相信你的理論， 即使你在吹牛",
+        "tone": "正"
+      },
+      {
+        "name": "詭辯",
+        "desc": "每場一次：在你的道理或欺瞞檢定失敗的時候，你可以嘗試詭辯一次，有機會重新檢定或自動成功",
+        "tone": "正"
+      },
+      {
+        "name": "禁忌吸引力",
+        "desc": "你會特別容易發現和被吸引去研究禁忌，未知是難以忍耐的",
+        "tone": "半"
+      },
+      {
+        "name": "求知欲",
+        "desc": "如果知識檢定失敗，或拒絕知識檢定會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Tessa-01.webp",
+    "knowledge": {
+      "current": 2,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 3,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Tessa-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Tessa-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1017",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 74,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

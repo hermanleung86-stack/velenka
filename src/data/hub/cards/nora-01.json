@@ -1,0 +1,372 @@
+{
+  "character": {
+    "tabId": "Nora-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "葉思澄",
+    "tags": [
+      "靈探",
+      "老城區出身"
+    ],
+    "age": "33",
+    "gender": "女",
+    "physique": "偏瘦",
+    "height": "169",
+    "occupation": "靈探",
+    "traits": [
+      "溫和",
+      "固執",
+      "傷痛停滯",
+      "感恩"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "香戶",
+    "alignment": "善良",
+    "legality": "灰色地帶",
+    "wealth": "一般人",
+    "bio": "葉思澄在老城區的靈廟旁長大，聽慣了長輩講那些不能外傳的事，後來自己也成了處理這種事的人。她記性極好，委託人三年前說過的一句話她都記得，查案時常靠這點對出破綻。她說話輕聲細氣，認定的事卻誰也勸不回。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "觀察/聆聽"
+      },
+      {
+        "label": "強項2",
+        "value": "直覺/回憶"
+      }
+    ],
+    "weakness": {
+      "name": "近戰格鬥",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 5,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 6,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 4,
+        "skillName": "感知",
+        "skillValue": 4,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 3,
+        "skillName": "社交",
+        "skillValue": 3,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "💭",
+    "elementName": "記憶",
+    "personality": [
+      "感恩",
+      "傷痛停滯"
+    ],
+    "cantrips": [
+      {
+        "name": "短效備忘",
+        "desc": "在腦中同時記住不超過20字的訊息，直到下次使用"
+      },
+      {
+        "name": "既視感植入",
+        "desc": "讓他對你接下來說的話產生「好像在哪聽過」的錯覺"
+      }
+    ],
+    "spells": [
+      {
+        "name": "記憶讀取",
+        "desc": "對一名願意配合（或失去意識）的目標，深度讀取其一段記憶。有機會獲得一條有價值線索。",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "記憶模糊",
+        "desc": "觸碰目標皮膚，使其過去一小段時間內的記憶產生霧狀模糊，一段時間后目標會清醒",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "情緒殘影",
+        "desc": "觸碰目標皮膚，新增一小段記憶， 對方短時間后就會醒悟，并且有機會極度憤怒",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      },
+      {
+        "name": "關鍵字喚醒",
+        "desc": "對被你術式影響過的目標，使其短暫愣住1回合， 1個目標最多一次",
+        "quick": false,
+        "quickEffect": "",
+        "expert": false,
+        "expertEffect": ""
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "筆記本",
+      "符紙",
+      "潤唇膏",
+      "車票"
+    ],
+    "classTraits": [
+      {
+        "name": "香戶",
+        "desc": "老城區有很多靈廟，在這長大的人都比較迷信。這不代表你是狂信徒，但你的確從小就聽過不少特殊事情。",
+        "tone": "背景"
+      },
+      {
+        "name": "迷信",
+        "desc": "你對神秘學，和部分神秘存在/信徒溝通難度部份會降低一級",
+        "tone": "正"
+      },
+      {
+        "name": "靈媒",
+        "desc": "主動技能：每場一次，可以問“靈”一個問題，靈會按喜好回應，信不信，能不能理解是你的問題",
+        "tone": "正"
+      },
+      {
+        "name": "神秘引力",
+        "desc": "一般來説，你會更吸引特殊存在或特殊人物的注意，好壞參半吧",
+        "tone": "半"
+      },
+      {
+        "name": "禁止傳播",
+        "desc": "禁忌的東西不能向外人提起， 每當你對一個新的目標談及神秘學的事情會增加壓力",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Nora-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Nora-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Nora-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1012",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 67,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

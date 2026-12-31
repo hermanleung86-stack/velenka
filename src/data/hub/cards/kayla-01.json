@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Kayla-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "林嘉穎",
+    "tags": [
+      "快速應變小組",
+      "法戶出身"
+    ],
+    "age": "29",
+    "gender": "女",
+    "physique": "微胖",
+    "height": "166",
+    "occupation": "快速應變小組",
+    "traits": [
+      "爽快",
+      "護短",
+      "急躁",
+      "高執行力"
+    ],
+    "affiliation": "快速應變小組",
+    "origin": "法戶",
+    "alignment": "善良",
+    "legality": "守法",
+    "wealth": "一般人",
+    "bio": "林嘉穎家裏三代都在執法相關行業，飯桌上聊的是案情不是家常，她從小就知道甚麼叫證據鏈。她做事快、說話更快，現場封鎖線拉得比誰都俐落，唯獨對受害者家屬說話時會刻意放慢。隊裏的人都說，有她在，現場不會亂。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "搜查/痕跡"
+      },
+      {
+        "label": "強項2",
+        "value": "觀察/聆聽"
+      }
+    ],
+    "weakness": {
+      "name": "騙術/表演",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 6,
+      "max": 7,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 4,
+      "max": 6,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 3,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 1,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 3,
+        "skillName": "體術",
+        "skillValue": 3,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 3,
+        "skillName": "靈巧",
+        "skillValue": 3,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "金屬棒",
+        "range": "0",
+        "damage": "1d6",
+        "maxDamage": "3",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "雜護甲",
+        "armor": "1",
+        "req": "-1",
+        "law": "解釋",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "⚡",
+    "elementName": "電",
+    "personality": [
+      "高執行力",
+      "急躁"
+    ],
+    "cantrips": [
+      {
+        "name": "指電",
+        "desc": "手指發出微量可見電流"
+      },
+      {
+        "name": "慢充",
+        "desc": "非常慢速為電池充電"
+      }
+    ],
+    "spells": [
+      {
+        "name": "傳電",
+        "desc": "快速充電1格 或 輸送電力1格",
+        "quick": false,
+        "quickEffect": "極速注入電力",
+        "expert": false,
+        "expertEffect": "最大電池+1"
+      },
+      {
+        "name": "通電",
+        "desc": "使用1-3電力：單手接觸目標注入電流，可麻痹",
+        "quick": false,
+        "quickEffect": "短暫通電",
+        "expert": false,
+        "expertEffect": "雙手都可2x機會"
+      },
+      {
+        "name": "電感",
+        "desc": "感應自己為方圓中範圍全部電力",
+        "quick": false,
+        "quickEffect": "小範圍探測",
+        "expert": false,
+        "expertEffect": "最大電池+1"
+      },
+      {
+        "name": "干擾",
+        "desc": "使用1電力：干擾中距離電子設備到遭遇結束",
+        "quick": false,
+        "quickEffect": "1回合干擾",
+        "expert": false,
+        "expertEffect": "可以過載爆炸"
+      }
+    ],
+    "items": [
+      "市民證",
+      "民間執法證件",
+      "手機",
+      "耳機",
+      "急救包",
+      "束髮帶"
+    ],
+    "classTraits": [
+      {
+        "name": "法戶",
+        "desc": "你的父母或監護人是執法隊成員。你在執法總部的走廊與宿舍裡長大，聽著哨聲與鎖鏈聲入眠。你學會了何時該閉嘴。這座城的秩序是你家的飯碗",
+        "tone": "背景"
+      },
+      {
+        "name": "熟面孔",
+        "desc": "很多地方的執法隊人員都有你親屬的熟人，你有直接聯絡他們的方式",
+        "tone": "正"
+      },
+      {
+        "name": "親屬顧問",
+        "desc": "每場一次： 可請親屬（執法隊）動用職權提供小幫助。 或特定場合報出父母名號，看看會發生什麽事情？ (可好可壞）",
+        "tone": "正"
+      },
+      {
+        "name": "緊張關係",
+        "desc": "執法隊和學院/貧民區的關係非常微妙，你很難獲得學院/貧民區人員的信賴， 但同樣你比較容易獲得執法隊/政府官員的信任和體諒",
+        "tone": "半"
+      },
+      {
+        "name": "表面守法",
+        "desc": "當你被任何人知道你做一件違法律法的事情，你會增加壓力。 如果是違反瓦倫卡政府法律，會增加額外壓力。",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Kayla-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 3,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 6,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Kayla-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Kayla-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1003",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 64,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

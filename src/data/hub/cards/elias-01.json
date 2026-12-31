@@ -1,0 +1,380 @@
+{
+  "character": {
+    "tabId": "Elias-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "Elias Vorn",
+    "tags": [
+      "快速應變小組",
+      "軍戶出身"
+    ],
+    "age": "31",
+    "gender": "男",
+    "physique": "健壯",
+    "height": "189",
+    "occupation": "快速應變小組",
+    "traits": [
+      "沉著",
+      "念舊",
+      "固執",
+      "沉穩"
+    ],
+    "affiliation": "快速應變小組",
+    "origin": "軍戶",
+    "alignment": "中立",
+    "legality": "守法",
+    "wealth": "一般人",
+    "bio": "Elias Vorn 在邊防相關單位待過幾年，退下來後進了快速應變小組，站姿還是軍人的站姿。他話不多，出事時卻總是站在最前面那個，盾牌舉得比誰都穩。宿舍抽屜裏有一疊沒寄出的信，收件人是同一個名字，隊友從不問。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "防禦/承受"
+      },
+      {
+        "label": "強項2",
+        "value": "擒抱/控制"
+      }
+    ],
+    "weakness": {
+      "name": "神秘/另類",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 4,
+      "max": 5,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 0,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 2,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 4,
+        "skillName": "體術",
+        "skillValue": 4,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 2,
+        "skillName": "社交",
+        "skillValue": 2,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      },
+      {
+        "name": "金屬棒",
+        "range": "0",
+        "damage": "1d6",
+        "maxDamage": "3",
+        "req": "0",
+        "law": "要解釋"
+      }
+    ],
+    "armors": [
+      {
+        "name": "雜護甲",
+        "armor": "1",
+        "req": "-1",
+        "law": "解釋",
+        "slot": "body"
+      },
+      {
+        "name": "小盾牌",
+        "armor": "1",
+        "req": "-1",
+        "law": "解釋",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "⛰️",
+    "elementName": "土",
+    "personality": [
+      "沉穩",
+      "固執"
+    ],
+    "cantrips": [
+      {
+        "name": "養分",
+        "desc": "身體接觸地面泥土，可極慢速度吸收養分"
+      },
+      {
+        "name": "不染",
+        "desc": "可以隨意移除身上泥土"
+      }
+    ],
+    "spells": [
+      {
+        "name": "震感",
+        "desc": "感應自己為方圓中範圍全部地震",
+        "quick": false,
+        "quickEffect": "小範圍探測",
+        "expert": false,
+        "expertEffect": "感受地底和礦石"
+      },
+      {
+        "name": "地形",
+        "desc": "可改變小範圍地形， 以15cm上，落或變形",
+        "quick": false,
+        "quickEffect": "極小範圍數cm",
+        "expert": false,
+        "expertEffect": "改爲30cm"
+      },
+      {
+        "name": "承壓",
+        "desc": "小範圍地面的承壓能力，大幅上升或下降",
+        "quick": false,
+        "quickEffect": "改變自己踩踏點",
+        "expert": false,
+        "expertEffect": "dc+2"
+      },
+      {
+        "name": "土墻",
+        "desc": "近距離拉起1人大土墻， 有3血量",
+        "quick": false,
+        "quickEffect": "1血量",
+        "expert": false,
+        "expertEffect": "足夠3人躲避"
+      }
+    ],
+    "items": [
+      "市民證",
+      "民間執法證件",
+      "手機",
+      "舊軍牌",
+      "水壺",
+      "繃帶"
+    ],
+    "classTraits": [
+      {
+        "name": "軍戶",
+        "desc": "軍戶不只是一種戶籍，更像一道無形的勳章。 軍戶孩子大多是單親或是孤兒， 只因邊防軍退役前陣亡率是超過6成。 只要軍戶孩子不搞事，在小事面前市民是會包容一點。",
+        "tone": "背景"
+      },
+      {
+        "name": "烈士遺孤",
+        "desc": "一般小事情只要你誠心道歉，初犯會容易被原諒。 （記得講例如你父母如何成爲孤兒）",
+        "tone": "正"
+      },
+      {
+        "name": "值得信任",
+        "desc": "主動技能，每場一次，可從物資庫臨時借用一件正常很難借用的武器或護甲（使用後歸還）。",
+        "tone": "正"
+      },
+      {
+        "name": "軍方内定",
+        "desc": "軍方對你會極度友好， 大部分人對你的態度都是友善， 但小部分人會極度厭惡你",
+        "tone": "半"
+      },
+      {
+        "name": "紀律",
+        "desc": "你從少就被教導要絕對遵從上級命令，若違抗命令，壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Elias-01.webp",
+    "knowledge": {
+      "current": 0,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 5,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Elias-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Elias-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1004",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 38,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}

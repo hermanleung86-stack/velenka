@@ -1,0 +1,372 @@
+{
+  "character": {
+    "tabId": "Yvonne-01",
+    "title": "瓦倫卡 | City of Velenka",
+    "name": "謝安瑜",
+    "tags": [
+      "靈探",
+      "富戶出身"
+    ],
+    "age": "35",
+    "gender": "女",
+    "physique": "偏瘦",
+    "height": "177",
+    "occupation": "靈探",
+    "traits": [
+      "體貼",
+      "愛操心",
+      "喪失理性",
+      "信念堅定"
+    ],
+    "affiliation": "黑貓偵探社",
+    "origin": "富戶",
+    "alignment": "善良",
+    "legality": "灰色地帶",
+    "wealth": "有點資產",
+    "bio": "謝安瑜家境不錯，本來不用做這行，她說是因為小時候家裏出過事，沒人肯幫忙，她記到現在。她接委託先看人再看事，委託人哭她就陪著坐，事情查不查得清是後話。她的包裏永遠有糖果，是給受驚的人吃的。",
+    "followers": "",
+    "specialties": [
+      {
+        "label": "强項1",
+        "value": "取悅/信任"
+      },
+      {
+        "label": "強項2",
+        "value": "閱讀氣氛"
+      }
+    ],
+    "weakness": {
+      "name": "近戰格鬥",
+      "effect": "-3"
+    },
+    "hp": {
+      "current": 4,
+      "max": 6,
+      "label": "生命"
+    },
+    "energy": {
+      "current": 5,
+      "max": 7,
+      "label": "能量"
+    },
+    "stress": {
+      "current": 3,
+      "max": 4,
+      "label": "壓力"
+    },
+    "leadership": {
+      "current": 0,
+      "max": 0,
+      "label": "領導"
+    },
+    "armor": 0,
+    "jump": 1,
+    "attributes": [
+      {
+        "name": "健健康康",
+        "value": 2,
+        "skillName": "體術",
+        "skillValue": 2,
+        "specialties": [
+          "近戰格鬥",
+          "運動/推拉",
+          "擒抱/控制",
+          "防禦/承受"
+        ]
+      },
+      {
+        "name": "動作靈敏",
+        "value": 2,
+        "skillName": "靈巧",
+        "skillValue": 2,
+        "specialties": [
+          "閃避/反應",
+          "潛行/躲藏",
+          "巧手/喬裝",
+          "射擊/投擲"
+        ]
+      },
+      {
+        "name": "明察秋毫",
+        "value": 3,
+        "skillName": "感知",
+        "skillValue": 3,
+        "specialties": [
+          "搜查/痕跡",
+          "觀察/聆聽",
+          "閱讀氣氛",
+          "危險/預感"
+        ]
+      },
+      {
+        "name": "平易近人",
+        "value": 4,
+        "skillName": "社交",
+        "skillValue": 4,
+        "specialties": [
+          "取悅/信任",
+          "騙術/表演",
+          "引導/交涉",
+          "打動/領導"
+        ]
+      },
+      {
+        "name": "略通一二",
+        "value": 2,
+        "skillName": "知識",
+        "skillValue": 2,
+        "specialties": [
+          "分析/道理",
+          "法律/科技",
+          "勢力/傳聞",
+          "神秘/另類"
+        ]
+      },
+      {
+        "name": "心境平穩",
+        "value": 2,
+        "skillName": "精神",
+        "skillValue": 2,
+        "specialties": [
+          "專注/抵抗",
+          "殘酷/脅逼",
+          "直覺/回憶",
+          "安撫/激勵"
+        ]
+      }
+    ],
+    "weapons": [
+      {
+        "name": "拳脚",
+        "range": "0",
+        "damage": "1d2",
+        "maxDamage": "1",
+        "req": "0",
+        "law": "合法"
+      }
+    ],
+    "armors": [
+      {
+        "name": "無護甲",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "body"
+      },
+      {
+        "name": "無盾牌",
+        "armor": "0",
+        "req": "0",
+        "law": "合法",
+        "slot": "shield"
+      }
+    ],
+    "elementProficiency": 4,
+    "elementIcon": "🦄",
+    "elementName": "想象",
+    "personality": [
+      "信念堅定",
+      "喪失理性"
+    ],
+    "cantrips": [
+      {
+        "name": "伴生",
+        "desc": "喚出自身強烈相信真實的生物"
+      },
+      {
+        "name": "來歷",
+        "desc": "為伴生體建立關係與設定背景"
+      }
+    ],
+    "spells": [
+      {
+        "name": "視覺",
+        "desc": "與伴生共享視力或聽力",
+        "quick": false,
+        "quickEffect": "1回合",
+        "expert": false,
+        "expertEffect": "更遠"
+      },
+      {
+        "name": "後備",
+        "desc": "召喚主伴生以外的額外幻想生物",
+        "quick": false,
+        "quickEffect": "2回合",
+        "expert": false,
+        "expertEffect": "2個"
+      },
+      {
+        "name": "强化",
+        "desc": "對幻想生物施加固定方向強化",
+        "quick": false,
+        "quickEffect": "一次性",
+        "expert": false,
+        "expertEffect": "選2個"
+      },
+      {
+        "name": "入戲",
+        "desc": "憑空變出不離手且無殺傷力的擬真小道具",
+        "quick": false,
+        "quickEffect": "小物品",
+        "expert": false,
+        "expertEffect": "效果增加"
+      }
+    ],
+    "items": [
+      "市民證",
+      "手機",
+      "香水",
+      "紙巾",
+      "糖果",
+      "小鏡子"
+    ],
+    "classTraits": [
+      {
+        "name": "富戶",
+        "desc": "家裏擁有萬貫家財和各種便利。 雖然有錢，卻沒有特權，很多東西錢可以買得到，但也有很多是錢買不到的",
+        "tone": "背景"
+      },
+      {
+        "name": "千金",
+        "desc": "每場遊戲開始時候有1000金，它可以幫你解決一些“小問題”或換一些服務或東西",
+        "tone": "正"
+      },
+      {
+        "name": "墊付",
+        "desc": "主動技能：每場一次，你可以主動墊付金錢， 補救一次隊友的失誤後果",
+        "tone": "正"
+      },
+      {
+        "name": "奢華",
+        "desc": "有錢真的很難不被人知道，你很容易被一些人看上。但你是真的有錢。",
+        "tone": "半"
+      },
+      {
+        "name": "嬌生慣養",
+        "desc": "富有生活令你的認知脫離基層，參與刻苦的事情會令你壓力增加",
+        "tone": "負"
+      }
+    ],
+    "subordinates": [],
+    "relationships": [],
+    "quickActions": [
+      "巧手/喬裝",
+      "危險/預感",
+      "觀察/聆聽",
+      "直覺/回憶",
+      "全知識類",
+      "閱讀氣氛",
+      "打動/領導",
+      "分析/道理"
+    ],
+    "reactions": [
+      "防禦",
+      "回避"
+    ],
+    "socialActions": [
+      "取悅/信任",
+      "騙術/表演",
+      "引導/交涉",
+      "殘酷/脅逼",
+      "分析/道理",
+      "安撫/激勵",
+      "説服/領導"
+    ],
+    "portrait": "/assets/filler28/Yvonne-01.webp",
+    "knowledge": {
+      "current": 1,
+      "max": 2,
+      "label": "知識點"
+    },
+    "initiative": 2,
+    "sessionLogs": [],
+    "playUpdatedAt": 1798669562070,
+    "sheetPulledAt": 1798669562070,
+    "stressTemp": 0,
+    "nativeEnergyMax": 7,
+    "nativeStressMax": 4,
+    "vitalsFormula": 2,
+    "zoomPortrait": "/assets/filler28/Yvonne-01-close.webp",
+    "bodyPortrait": "/assets/filler28/Yvonne-01-full.webp",
+    "wornBody": null,
+    "wornZoom": null,
+    "motionPortrait": null,
+    "parts": {
+      "head": 1,
+      "torso": 1,
+      "lhand": 1,
+      "rhand": 1,
+      "lfoot": 0,
+      "rfoot": 0
+    },
+    "citizenId": "f1019",
+    "downtime": {
+      "intel": [],
+      "clues": [],
+      "cash": 640,
+      "blackMarketKnown": false,
+      "blackMarketAccess": false,
+      "secondaryElement": "",
+      "wounds": [],
+      "crafted": [],
+      "stories": [],
+      "journals": {},
+      "missionBits": {},
+      "titleUnlocked": [],
+      "titleWorn": [],
+      "skillBank": {},
+      "attrBank": {},
+      "bondBank": {},
+      "abilityRanks": {},
+      "rumor": 0,
+      "rumorKnown": false,
+      "storyUnlocked": false,
+      "look": {
+        "build": "",
+        "face": "",
+        "expression": "",
+        "clothes": "",
+        "hair": "",
+        "hat": "",
+        "pose": "",
+        "shoes": "",
+        "accessory": "",
+        "coat": "",
+        "motion": "",
+        "scene": "",
+        "fx": "",
+        "place": 50,
+        "zoom": 1.5,
+        "zoomX": 50,
+        "zoomY": 30,
+        "bodyScale": 1.5,
+        "bodyY": 50,
+        "edge": false,
+        "inkIndex": -1,
+        "fontIndex": 0,
+        "rev": 1798669562070,
+        "unlocked": [],
+        "clothesUnlocked": [],
+        "hairUnlocked": [],
+        "facesUnlocked": [],
+        "rendered": ""
+      },
+      "cashInitialized": true
+    },
+    "stressBreaks": {
+      "log": [],
+      "drops": [],
+      "blur": 0,
+      "patience": 0,
+      "shake": 0,
+      "mind": 0,
+      "flee": 0,
+      "weak": 0,
+      "burst": 0
+    },
+    "nameBlood": false
+  },
+  "updatedAt": 1798669562070,
+  "source": "play",
+  "sheetAt": 1798669562070
+}
