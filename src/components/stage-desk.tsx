@@ -10,6 +10,7 @@ import { FoldSection } from "@/components/fold-section";
 import { TeamForcedLookPanel } from "@/components/admin-desks";
 import { SceneFolderPicker, touchSceneRecent, useSceneLibrary } from "@/components/scene-picker";
 import { listCutoutsFn } from "@/lib/sheet/cutout";
+import { lineupPortrait } from "@/lib/stage-lineup";
 import { listNpcsFn } from "@/lib/sheet/npcs";
 import { loadAdventureFn } from "@/lib/sheet/server";
 import { characterCutoutPath, portraitFileKey } from "@/lib/sheet/portrait-url";
@@ -74,6 +75,12 @@ function compressMapImage(file: File): Promise<string> {
   });
 }
 
+function PreviewFigure({ src }: { src: string }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => { let stop = false; void lineupPortrait(src).then((next) => { if (!stop) setUrl(next); }); return () => { stop = true; }; }, [src]);
+  return url ? <img src={url} alt="" className="max-h-full max-w-full object-contain object-bottom" /> : null;
+}
+
 export function StageDesk({ cards }: { cards: HubCard[] }) {
   const queryClient = useQueryClient();
   const [scene, setScene] = useState<StageScene>(EMPTY_STAGE);
@@ -97,6 +104,8 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
   const [draftLabel, setDraftLabel] = useState("");
   const [musicUrl, setMusicUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [avatarPick, setAvatarPick] = useState("");
+  const [avatarSearch, setAvatarSearch] = useState("");
   const [musicCat, setMusicCat] = useState<string>("");
   const [fxPopup, setFxPopup] = useState(false);
   const [sfxUrl, setSfxUrl] = useState("");
@@ -383,6 +392,34 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
     );
   }
 
+  const avatarOptions = [
+    ...missionCards.map((card) => ({ src: figureSrc(card, cutouts.data ?? {}, scene.figureKind), name: card.name, group: "模組角色" })),
+    ...folders.flatMap(([folder, people]) => people.map((person) => ({ src: person.src, name: person.name, group: `NPC · ${folder}` }))),
+    ...playerCards.map((card) => ({ src: figureSrc(card, cutouts.data ?? {}, scene.figureKind), name: card.name, group: "玩家角色" })),
+  ].filter((o, i, all): o is { src: string; name: string; group: string } => Boolean(o.src) && all.findIndex((x) => x.src === o.src) === i);
+  const shownAvatars = scene.figures.slice(0, scene.cast).map((src, index) => ({ src, name: scene.names[index], index })).filter((a) => a.src);
+  function addAvatar() {
+    const picked = avatarOptions.find((o) => o.src === avatarPick) ?? avatarOptions.find((o) => o.name.includes(avatarSearch.trim()) && avatarSearch.trim());
+    if (!picked) { toast.error("揀一個角色頭像先"); return; }
+    if (scene.figures.includes(picked.src)) { toast.error(`${picked.name} 已經喺電視畫面`); return; }
+    const figures = [...scene.figures] as StageScene["figures"];
+    const names = [...scene.names] as StageScene["names"];
+    let slot = figures.slice(0, scene.cast).findIndex((src) => !src);
+    let cast = scene.cast;
+    if (slot < 0 && cast < 4) { slot = cast; cast = (cast + 1) as StageScene["cast"]; }
+    if (slot < 0) { toast.error("電視最多 4 個頭像，移除一個先加"); return; }
+    figures[slot] = picked.src; names[slot] = picked.name;
+    commit({ figures, names, cast });
+    toast.success(`已加 ${picked.name} 上電視`);
+  }
+  function removeAvatar(index: number) {
+    const pairs = scene.figures.map((src, i) => ({ src, name: scene.names[i] })).filter((_, i) => i !== index);
+    while (pairs.length < 4) pairs.push({ src: null, name: null });
+    const count = pairs.filter((a) => a.src).length;
+    commit({ figures: pairs.map((a) => a.src) as StageScene["figures"], names: pairs.map((a) => a.name) as StageScene["names"], cast: Math.max(1, Math.min(4, count || 1)) as StageScene["cast"] });
+  }
+  function clearAvatars() { commit({ figures: [null, null, null, null], names: [null, null, null, null], cast: 1 }); }
+
   return (
     <>
     <FoldSection title="場景" compact className="scene-gold mt-1">
@@ -437,8 +474,8 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
               <button type="button" aria-label={scene.muted ? "開聲" : "靜音"} className="absolute right-3 top-3 h-9 cursor-pointer rounded-full bg-black/70 px-3 text-sm text-white" onClick={() => { const next = !scene.muted; commit({ muted: next }); if (next) { stopAdminAudio(); previewMusic(""); } }}>{scene.muted ? "🔇 靜音中" : "🔊 靜音"}</button>
               <div className="absolute inset-x-0 bottom-0 top-[18%] flex items-end justify-center gap-2 px-[6%]">
                 {scene.figures.slice(0, scene.cast).map((src, index) => (
-                  <span key={index} className="flex h-full min-w-0 flex-1 items-end justify-center">
-                    {src ? <img src={src} alt="" className="max-h-full max-w-full object-contain object-bottom" /> : null}
+                  <span key={index} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
+                    {src ? <><PreviewFigure src={src} /><button type="button" aria-label={`移除頭像 ${scene.names[index] ?? ""}`} title="移除呢個頭像" onClick={() => removeAvatar(index)} className="absolute right-1 top-8 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/75 text-white opacity-90 hover:bg-red-900 focus-visible:ring-2 focus-visible:ring-white"><X className="size-4" /></button></> : null}
                   </span>
                 ))}
               </div>
@@ -477,6 +514,30 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
             </div>
           </div>
         </div>
+      <div className="rounded-[var(--radius-sm)] border border-border px-2 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold">電視角色頭像（{shownAvatars.length}/4）</p>
+          {shownAvatars.map((a) => (
+            <span key={`${a.src}-${a.index}`} className="inline-flex h-9 items-center gap-1 rounded-full bg-elevated pl-3 pr-1 text-sm">
+              {a.name ?? "角色"}
+              <button type="button" aria-label={`移除 ${a.name ?? "角色"}`} title="移除" onClick={() => removeAvatar(a.index)} className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white hover:bg-red-900"><X className="size-4" /></button>
+            </span>
+          ))}
+          {shownAvatars.length > 1 ? <button type="button" onClick={clearAvatars} className="h-9 cursor-pointer rounded-full border border-border px-3 text-sm hover:bg-elevated">全部移除</button> : null}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input type="text" value={avatarSearch} onChange={(e) => setAvatarSearch(e.target.value)} placeholder="搜尋角色／NPC" aria-label="搜尋角色頭像" className="h-10 min-w-36 flex-1 rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm" />
+          <select aria-label="揀角色頭像" value={avatarPick} onChange={(e) => setAvatarPick(e.target.value)} className="h-10 min-w-52 flex-[2] rounded-[var(--radius-sm)] border border-border bg-bg px-3 text-sm">
+            <option value="">揀角色／NPC 頭像…</option>
+            {[...new Set(avatarOptions.map((o) => o.group))].map((group) => (
+              <optgroup key={group} label={group}>
+                {avatarOptions.filter((o) => o.group === group && (!avatarSearch.trim() || o.name.includes(avatarSearch.trim()))).map((o) => <option key={o.src} value={o.src} disabled={scene.figures.includes(o.src)}>{o.name}{scene.figures.includes(o.src) ? "（已喺電視）" : ""}</option>)}
+              </optgroup>
+            ))}
+          </select>
+          <button type="button" onClick={addAvatar} className="h-10 cursor-pointer rounded-[var(--radius-sm)] bg-fg px-4 text-sm font-semibold text-bg">＋ 加頭像上電視</button>
+        </div>
+      </div>
       <div>
         <p className="kicker mb-1">地點圖格</p>
         
