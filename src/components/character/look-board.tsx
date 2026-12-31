@@ -372,11 +372,8 @@ export function LookBoard({
     const rowUnlocked = look.unlocked.includes(row.id) || ledgerLooks.includes(row.id) || ownsWardrobeCounterpart(character, row);
     if (row.listed === false && !worn && !rowUnlocked) return false;
     if (!granting && gender && row.gender !== gender && row.gender !== "通用" && !worn && !rowUnlocked) return false;
-    // 更衣室預設全部未有、睇唔到 item：只顯示已解鎖、著緊、同自己階層 N 套裝（背景另有到訪解鎖規則）。
-    if (!granting && row.kind !== "背景" && !worn && !rowUnlocked && row.id !== ownStarterId) {
-      const kind = unlockKind(row.unlock);
-      if (!((kind === "mission" || kind === "text") && allowed(row))) return false;
-    }
+    // 更衣室全部上架項目都睇得到（套裝、武器 R、背包飾物等）：
+    // 未解鎖嘅喺 ItemGrid 顯示「?」剪影同解鎖條件，解鎖／擁有先著得。
     return true;
   });
   const expressions = rows.filter((row) => row.kind === "表情");
