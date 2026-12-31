@@ -306,7 +306,6 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
     setEditBox(index); setMusicCat(""); previewMusic("");
     setPickBox(null);
     setMusicUrl(""); setSfxUrl("");
-    requestAnimationFrame(() => editPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
   async function uploadToBox(index: number, file: File) {
     const startModule = moduleRef.current;
@@ -588,7 +587,8 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
         </div>
         )}
         {editBox !== null ? (
-          <div ref={editPanelRef} className="mt-3 rounded-[var(--radius-md)] border border-border p-3">
+          <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={`編輯第 ${editBox + 1} 格`} onClick={() => { setEditBox(null); setPickBox(null); }}>
+          <div ref={editPanelRef} onClick={(e) => e.stopPropagation()} className="scene-gold max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-border p-3 shadow-2xl sm:rounded-[var(--radius-md)]">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium">第 {editBox + 1} 格{boxes?.[editBox] ? `：${boxes[editBox]!.label}` : "（空格）"}</p>
               <button type="button" aria-label="關閉編輯" onClick={() => { setEditBox(null); setPickBox(null); }}
@@ -735,7 +735,9 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
               );
             })() : null}
             {pickBox === editBox ? (
-              <div className="mt-3 max-h-[55dvh] overflow-y-auto pr-1">
+              <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="加圖／揀場景圖" onClick={() => setPickBox(null)}>
+              <div onClick={(e) => e.stopPropagation()} className="scene-gold max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-2xl border border-border p-3 shadow-2xl sm:rounded-[var(--radius-md)]">
+                <div className="mb-2 flex items-center justify-between gap-2"><p className="text-base font-semibold">加圖／揀場景圖</p><button type="button" aria-label="關閉加圖" onClick={() => setPickBox(null)} className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-elevated"><X className="size-4" /></button></div>
                 <SceneFolderPicker
                   selectedSrc={boxes?.[editBox]?.src ?? null}
                   pickVerb="放入呢格"
@@ -754,7 +756,9 @@ export function StageDesk({ cards }: { cards: HubCard[] }) {
                   }}
                 />
               </div>
+              </div>
             ) : null}
+          </div>
           </div>
         ) : null}
       </div>
