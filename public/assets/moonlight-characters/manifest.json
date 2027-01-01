@@ -1,0 +1,44 @@
+[
+  {
+    "original_name": "攜醫療包的超自然調查員.png",
+    "path": "public/assets/moonlight-characters/investigator-medical-bag.png",
+    "b64_path": "public/assets/moonlight-characters/investigator-medical-bag.png.b64",
+    "bytes": 1745204,
+    "md5": "856ff4781127c0415ea4ba7e49aae7b9"
+  },
+  {
+    "original_name": "佐藤先生展示偵探團隊照片.png",
+    "path": "public/assets/moonlight-characters/sato-detective-team-photo.png",
+    "b64_path": "public/assets/moonlight-characters/sato-detective-team-photo.png.b64",
+    "bytes": 1881119,
+    "md5": "b631d98b43f6eb96588d7ac9a338bc99"
+  },
+  {
+    "original_name": "背負猩紅肺囊的麻醉師.png",
+    "path": "public/assets/moonlight-characters/anesthetist-crimson-lung.png",
+    "b64_path": "public/assets/moonlight-characters/anesthetist-crimson-lung.png.b64",
+    "bytes": 2057198,
+    "md5": "7dd68ea00c8e5422c43ef2897ecdf0a7"
+  },
+  {
+    "original_name": "歪首的灰袍病患.png",
+    "path": "public/assets/moonlight-characters/grey-robe-patient.png",
+    "b64_path": "public/assets/moonlight-characters/grey-robe-patient.png.b64",
+    "bytes": 1859326,
+    "md5": "c519377f18aae11b6b47bd143e345e67"
+  },
+  {
+    "original_name": "受傷的戰術警員.png",
+    "path": "public/assets/moonlight-characters/injured-tactical-officer.png",
+    "b64_path": "public/assets/moonlight-characters/injured-tactical-officer.png.b64",
+    "bytes": 2195793,
+    "md5": "c4363aa0df3df9be6dd25e4f8372f3c3"
+  },
+  {
+    "original_name": "深藍戰術守護者.png",
+    "path": "public/assets/moonlight-characters/navy-tactical-guardian.png",
+    "b64_path": "public/assets/moonlight-characters/navy-tactical-guardian.png.b64",
+    "bytes": 1654451,
+    "md5": "0c3bd04cb2f1d0f13820ceb615b34af2"
+  }
+]
