@@ -1,0 +1,4443 @@
+{
+ "title": "VELENKA 套裝拆分 120 件（上衣/下身/鞋）",
+ "source": "velenka-a55-dressing-cards/cutout/suit-*.png (1600x1600 RGBA)",
+ "canvas": "1200x1400 PNG, piece fitted within 1008x1176 (8% margin), centred, aspect preserved",
+ "webp": "600x700 WebP quality 90 (half size)",
+ "method": "connected components (alpha>32); fragments <3000px dropped as cutout remnants; merged suits split by DT watershed / boundary curve (see merged_note); accessories assigned to top preserving original relative position",
+ "count": 120,
+ "items": [
+  {
+   "suit_id": "suit-noble-f-N",
+   "suit_name": "貴族女 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-noble-f-N-top.png",
+   "file_webp": "webp/suit-noble-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    76,
+    123,
+    936,
+    1060
+   ],
+   "source_pixels": 592375,
+   "scale": 1.1721,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-f-N",
+   "suit_name": "貴族女 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-noble-f-N-bottom.png",
+   "file_webp": "webp/suit-noble-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    886,
+    503,
+    1472,
+    1421
+   ],
+   "source_pixels": 384456,
+   "scale": 1.281,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-f-N",
+   "suit_name": "貴族女 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-noble-f-N-shoes.png",
+   "file_webp": "webp/suit-noble-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    171,
+    1144,
+    705,
+    1474
+   ],
+   "source_pixels": 76758,
+   "scale": 1.8876,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-f-R",
+   "suit_name": "貴族女 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-noble-f-R-top.png",
+   "file_webp": "webp/suit-noble-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    164,
+    128,
+    915,
+    1018
+   ],
+   "source_pixels": 495205,
+   "scale": 1.3213,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-f-R",
+   "suit_name": "貴族女 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-noble-f-R-bottom.png",
+   "file_webp": "webp/suit-noble-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    882,
+    196,
+    1461,
+    1464
+   ],
+   "source_pixels": 540529,
+   "scale": 0.9274,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-f-R",
+   "suit_name": "貴族女 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-noble-f-R-shoes.png",
+   "file_webp": "webp/suit-noble-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    341,
+    1086,
+    749,
+    1464
+   ],
+   "source_pixels": 82272,
+   "scale": 2.4706,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-N",
+   "suit_name": "貴族男 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-noble-m-N-top.png",
+   "file_webp": "webp/suit-noble-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    178,
+    137,
+    935,
+    977
+   ],
+   "source_pixels": 505438,
+   "scale": 1.3316,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-N",
+   "suit_name": "貴族男 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-noble-m-N-bottom.png",
+   "file_webp": "webp/suit-noble-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1020,
+    402,
+    1412,
+    1403
+   ],
+   "source_pixels": 331719,
+   "scale": 1.1748,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-N",
+   "suit_name": "貴族男 N 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-noble-m-N-shoes.png",
+   "file_webp": "webp/suit-noble-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    378,
+    1062,
+    700,
+    1440
+   ],
+   "source_pixels": 79989,
+   "scale": 3.1111,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-R",
+   "suit_name": "貴族男 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-noble-m-R-top.png",
+   "file_webp": "webp/suit-noble-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    215,
+    141,
+    897,
+    919
+   ],
+   "source_pixels": 426488,
+   "scale": 1.478,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-R",
+   "suit_name": "貴族男 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-noble-m-R-bottom.png",
+   "file_webp": "webp/suit-noble-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1008,
+    369,
+    1379,
+    1428
+   ],
+   "source_pixels": 338009,
+   "scale": 1.1105,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-noble-m-R",
+   "suit_name": "貴族男 R 套裝",
+   "hierarchy": "貴族",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-noble-m-R-shoes.png",
+   "file_webp": "webp/suit-noble-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    397,
+    1062,
+    701,
+    1437
+   ],
+   "source_pixels": 81166,
+   "scale": 3.136,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-f-N",
+   "suit_name": "菁英女 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-elite-f-N-top.png",
+   "file_webp": "webp/suit-elite-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    130,
+    137,
+    819,
+    963
+   ],
+   "source_pixels": 440782,
+   "scale": 1.4237,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-f-N",
+   "suit_name": "菁英女 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-elite-f-N-bottom.png",
+   "file_webp": "webp/suit-elite-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    779,
+    224,
+    1482,
+    1432
+   ],
+   "source_pixels": 628022,
+   "scale": 0.9735,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-f-N",
+   "suit_name": "菁英女 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-elite-f-N-shoes.png",
+   "file_webp": "webp/suit-elite-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    306,
+    1061,
+    663,
+    1454
+   ],
+   "source_pixels": 97238,
+   "scale": 2.8235,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-f-R",
+   "suit_name": "菁英女 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-elite-f-R-top.png",
+   "file_webp": "webp/suit-elite-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    127,
+    144,
+    948,
+    1021
+   ],
+   "source_pixels": 510632,
+   "scale": 1.2159,
+   "merged_note": "上衣袖口與褲黏連，DT watershed + 袖緣直線切分",
+   "fix_note": "2027-01-01 QC89 fix: 左右袖內側深色褲色殘條沿袖緣擦除（保留2px袖緣/衫身描邊），右袖口深色尖角及袖外碎點擦除，袖口完整"
+  },
+  {
+   "suit_id": "suit-elite-f-R",
+   "suit_name": "菁英女 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-elite-f-R-bottom.png",
+   "file_webp": "webp/suit-elite-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    843,
+    198,
+    1474,
+    1445
+   ],
+   "source_pixels": 592091,
+   "scale": 0.9431,
+   "merged_note": "上衣袖口與褲黏連，DT watershed + 袖緣直線切分",
+   "fix_note": "2027-01-01 QC89 fix: 左褲腳外側三角咬口以同腿下段紋理clone+漸變補回外緣，右褲腳內側鋸齒碎點平滑，兩腿之間殘影清除"
+  },
+  {
+   "suit_id": "suit-elite-f-R",
+   "suit_name": "菁英女 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-elite-f-R-shoes.png",
+   "file_webp": "webp/suit-elite-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    218,
+    1104,
+    570,
+    1455
+   ],
+   "source_pixels": 76882,
+   "scale": 2.8636,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-N",
+   "suit_name": "菁英男 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-elite-m-N-top.png",
+   "file_webp": "webp/suit-elite-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    172,
+    162,
+    895,
+    984
+   ],
+   "source_pixels": 450959,
+   "scale": 1.3942,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-N",
+   "suit_name": "菁英男 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-elite-m-N-bottom.png",
+   "file_webp": "webp/suit-elite-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    987,
+    253,
+    1413,
+    1348
+   ],
+   "source_pixels": 389513,
+   "scale": 1.074,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-N",
+   "suit_name": "菁英男 N 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-elite-m-N-shoes.png",
+   "file_webp": "webp/suit-elite-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    322,
+    1092,
+    788,
+    1432
+   ],
+   "source_pixels": 105589,
+   "scale": 2.1631,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-R",
+   "suit_name": "菁英男 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-elite-m-R-top.png",
+   "file_webp": "webp/suit-elite-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    135,
+    136,
+    955,
+    1141
+   ],
+   "source_pixels": 659296,
+   "scale": 1.1701,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-R",
+   "suit_name": "菁英男 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-elite-m-R-bottom.png",
+   "file_webp": "webp/suit-elite-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1037,
+    307,
+    1464,
+    1365
+   ],
+   "source_pixels": 365925,
+   "scale": 1.1115,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-elite-m-R",
+   "suit_name": "菁英男 R 套裝",
+   "hierarchy": "菁英",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-elite-m-R-shoes.png",
+   "file_webp": "webp/suit-elite-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    357,
+    1233,
+    799,
+    1465
+   ],
+   "source_pixels": 71034,
+   "scale": 2.2805,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-N",
+   "suit_name": "官戶女 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-official-f-N-top.png",
+   "file_webp": "webp/suit-official-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    104,
+    93,
+    951,
+    1038
+   ],
+   "source_pixels": 627153,
+   "scale": 1.1901,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-N",
+   "suit_name": "官戶女 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-official-f-N-bottom.png",
+   "file_webp": "webp/suit-official-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    966,
+    165,
+    1498,
+    1460
+   ],
+   "source_pixels": 604202,
+   "scale": 0.9081,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-N",
+   "suit_name": "官戶女 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-official-f-N-shoes.png",
+   "file_webp": "webp/suit-official-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    370,
+    1149,
+    677,
+    1500
+   ],
+   "source_pixels": 70089,
+   "scale": 3.2834,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-R",
+   "suit_name": "官戶女 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-official-f-R-top.png",
+   "file_webp": "webp/suit-official-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    173,
+    130,
+    986,
+    1131
+   ],
+   "source_pixels": 603632,
+   "scale": 1.1748,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-R",
+   "suit_name": "官戶女 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-official-f-R-bottom.png",
+   "file_webp": "webp/suit-official-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1014,
+    140,
+    1427,
+    1351
+   ],
+   "source_pixels": 391544,
+   "scale": 0.9711,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-f-R",
+   "suit_name": "官戶女 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-official-f-R-shoes.png",
+   "file_webp": "webp/suit-official-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    432,
+    1160,
+    851,
+    1471
+   ],
+   "source_pixels": 66791,
+   "scale": 2.4057,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-N",
+   "suit_name": "官戶男 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-official-m-N-top.png",
+   "file_webp": "webp/suit-official-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    102,
+    82,
+    907,
+    1006
+   ],
+   "source_pixels": 604607,
+   "scale": 1.2522,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-N",
+   "suit_name": "官戶男 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-official-m-N-bottom.png",
+   "file_webp": "webp/suit-official-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1036,
+    96,
+    1477,
+    1501
+   ],
+   "source_pixels": 502992,
+   "scale": 0.837,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-N",
+   "suit_name": "官戶男 N 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-official-m-N-shoes.png",
+   "file_webp": "webp/suit-official-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    282,
+    1056,
+    647,
+    1502
+   ],
+   "source_pixels": 114763,
+   "scale": 2.6368,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-R",
+   "suit_name": "官戶男 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-official-m-R-top.png",
+   "file_webp": "webp/suit-official-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    113,
+    110,
+    815,
+    1166
+   ],
+   "source_pixels": 574297,
+   "scale": 1.1136,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-R",
+   "suit_name": "官戶男 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-official-m-R-bottom.png",
+   "file_webp": "webp/suit-official-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    969,
+    134,
+    1504,
+    1464
+   ],
+   "source_pixels": 608291,
+   "scale": 0.8842,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-official-m-R",
+   "suit_name": "官戶男 R 套裝",
+   "hierarchy": "官戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-official-m-R-shoes.png",
+   "file_webp": "webp/suit-official-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    148,
+    1179,
+    667,
+    1457
+   ],
+   "source_pixels": 56714,
+   "scale": 1.9422,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-f-N",
+   "suit_name": "富戶女 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-rich-f-N-top.png",
+   "file_webp": "webp/suit-rich-f-N-top.webp",
+   "accessory_note": "金鏈腰帶（獨立組件）跟上衣",
+   "source_bbox": [
+    99,
+    99,
+    892,
+    1132
+   ],
+   "source_pixels": 438968,
+   "scale": 1.1384,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分"
+  },
+  {
+   "suit_id": "suit-rich-f-N",
+   "suit_name": "富戶女 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-rich-f-N-bottom.png",
+   "file_webp": "webp/suit-rich-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    836,
+    483,
+    1500,
+    1113
+   ],
+   "source_pixels": 312818,
+   "scale": 1.5181,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分"
+  },
+  {
+   "suit_id": "suit-rich-f-N",
+   "suit_name": "富戶女 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-rich-f-N-shoes.png",
+   "file_webp": "webp/suit-rich-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    148,
+    1139,
+    713,
+    1500
+   ],
+   "source_pixels": 79912,
+   "scale": 1.7841,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-f-R",
+   "suit_name": "富戶女 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-rich-f-R-top.png",
+   "file_webp": "webp/suit-rich-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    64,
+    119,
+    947,
+    1032
+   ],
+   "source_pixels": 591545,
+   "scale": 1.1416,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-f-R",
+   "suit_name": "富戶女 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-rich-f-R-bottom.png",
+   "file_webp": "webp/suit-rich-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    957,
+    370,
+    1487,
+    1317
+   ],
+   "source_pixels": 422369,
+   "scale": 1.2418,
+   "merged_note": "",
+   "fix_note": "2027-01-01 QC89 fix: 兩褲腳之間深藍殘影條及底部鋸齒白邊擦除至透明，保留褲腳內緣描邊"
+  },
+  {
+   "suit_id": "suit-rich-f-R",
+   "suit_name": "富戶女 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-rich-f-R-shoes.png",
+   "file_webp": "webp/suit-rich-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    237,
+    1204,
+    700,
+    1463
+   ],
+   "source_pixels": 41806,
+   "scale": 2.1771,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-N",
+   "suit_name": "富戶男 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-rich-m-N-top.png",
+   "file_webp": "webp/suit-rich-m-N-top.webp",
+   "accessory_note": "金錶（獨立組件）跟上衣",
+   "source_bbox": [
+    160,
+    68,
+    1058,
+    999
+   ],
+   "source_pixels": 598019,
+   "scale": 1.1225,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-N",
+   "suit_name": "富戶男 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-rich-m-N-bottom.png",
+   "file_webp": "webp/suit-rich-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1010,
+    564,
+    1413,
+    1531
+   ],
+   "source_pixels": 328808,
+   "scale": 1.2161,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-N",
+   "suit_name": "富戶男 N 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-rich-m-N-shoes.png",
+   "file_webp": "webp/suit-rich-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    353,
+    1168,
+    670,
+    1525
+   ],
+   "source_pixels": 66699,
+   "scale": 3.1798,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-R",
+   "suit_name": "富戶男 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-rich-m-R-top.png",
+   "file_webp": "webp/suit-rich-m-R-top.webp",
+   "accessory_note": "金錶（獨立組件）跟上衣",
+   "source_bbox": [
+    180,
+    144,
+    1234,
+    1102
+   ],
+   "source_pixels": 543938,
+   "scale": 0.9564,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-R",
+   "suit_name": "富戶男 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-rich-m-R-bottom.png",
+   "file_webp": "webp/suit-rich-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    942,
+    424,
+    1344,
+    1444
+   ],
+   "source_pixels": 338042,
+   "scale": 1.1529,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-rich-m-R",
+   "suit_name": "富戶男 R 套裝",
+   "hierarchy": "富戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-rich-m-R-shoes.png",
+   "file_webp": "webp/suit-rich-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    283,
+    1204,
+    710,
+    1449
+   ],
+   "source_pixels": 71465,
+   "scale": 2.3607,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-N",
+   "suit_name": "軍戶女 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-military-f-N-top.png",
+   "file_webp": "webp/suit-military-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    101,
+    81,
+    914,
+    1074
+   ],
+   "source_pixels": 513613,
+   "scale": 1.1843,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-N",
+   "suit_name": "軍戶女 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-military-f-N-bottom.png",
+   "file_webp": "webp/suit-military-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    920,
+    118,
+    1501,
+    1508
+   ],
+   "source_pixels": 581294,
+   "scale": 0.846,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-N",
+   "suit_name": "軍戶女 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-military-f-N-shoes.png",
+   "file_webp": "webp/suit-military-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    324,
+    1139,
+    762,
+    1521
+   ],
+   "source_pixels": 116006,
+   "scale": 2.3014,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-R",
+   "suit_name": "軍戶女 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-military-f-R-top.png",
+   "file_webp": "webp/suit-military-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    108,
+    108,
+    732,
+    1138
+   ],
+   "source_pixels": 484854,
+   "scale": 1.1417,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-R",
+   "suit_name": "軍戶女 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-military-f-R-bottom.png",
+   "file_webp": "webp/suit-military-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    943,
+    114,
+    1484,
+    1486
+   ],
+   "source_pixels": 587693,
+   "scale": 0.8571,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-f-R",
+   "suit_name": "軍戶女 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-military-f-R-shoes.png",
+   "file_webp": "webp/suit-military-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    156,
+    1245,
+    648,
+    1491
+   ],
+   "source_pixels": 56778,
+   "scale": 2.0488,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-N",
+   "suit_name": "軍戶男 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-military-m-N-top.png",
+   "file_webp": "webp/suit-military-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    105,
+    73,
+    962,
+    944
+   ],
+   "source_pixels": 587302,
+   "scale": 1.1762,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-N",
+   "suit_name": "軍戶男 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-military-m-N-bottom.png",
+   "file_webp": "webp/suit-military-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1033,
+    309,
+    1502,
+    1225
+   ],
+   "source_pixels": 358755,
+   "scale": 1.2838,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-N",
+   "suit_name": "軍戶男 N 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-military-m-N-shoes.png",
+   "file_webp": "webp/suit-military-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    198,
+    1222,
+    668,
+    1518
+   ],
+   "source_pixels": 86597,
+   "scale": 2.1447,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-R",
+   "suit_name": "軍戶男 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-military-m-R-top.png",
+   "file_webp": "webp/suit-military-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    65,
+    66,
+    959,
+    1126
+   ],
+   "source_pixels": 712291,
+   "scale": 1.1094,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-R",
+   "suit_name": "軍戶男 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-military-m-R-bottom.png",
+   "file_webp": "webp/suit-military-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1009,
+    112,
+    1500,
+    1485
+   ],
+   "source_pixels": 565357,
+   "scale": 0.8565,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-military-m-R",
+   "suit_name": "軍戶男 R 套裝",
+   "hierarchy": "軍戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-military-m-R-shoes.png",
+   "file_webp": "webp/suit-military-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    249,
+    1223,
+    710,
+    1504
+   ],
+   "source_pixels": 75153,
+   "scale": 2.1866,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-N",
+   "suit_name": "法戶女 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-law-f-N-top.png",
+   "file_webp": "webp/suit-law-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    168,
+    173,
+    927,
+    1026
+   ],
+   "source_pixels": 422464,
+   "scale": 1.3281,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-N",
+   "suit_name": "法戶女 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-law-f-N-bottom.png",
+   "file_webp": "webp/suit-law-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    959,
+    228,
+    1376,
+    1410
+   ],
+   "source_pixels": 386226,
+   "scale": 0.9949,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-N",
+   "suit_name": "法戶女 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-law-f-N-shoes.png",
+   "file_webp": "webp/suit-law-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    353,
+    1051,
+    749,
+    1425
+   ],
+   "source_pixels": 93354,
+   "scale": 2.5455,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-R",
+   "suit_name": "法戶女 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-law-f-R-top.png",
+   "file_webp": "webp/suit-law-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    217,
+    134,
+    816,
+    1123
+   ],
+   "source_pixels": 422010,
+   "scale": 1.1891,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-R",
+   "suit_name": "法戶女 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-law-f-R-bottom.png",
+   "file_webp": "webp/suit-law-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1034,
+    112,
+    1488,
+    1488
+   ],
+   "source_pixels": 508637,
+   "scale": 0.8547,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-f-R",
+   "suit_name": "法戶女 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-law-f-R-shoes.png",
+   "file_webp": "webp/suit-law-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    187,
+    1226,
+    507,
+    1493
+   ],
+   "source_pixels": 43622,
+   "scale": 3.15,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-N",
+   "suit_name": "法戶男 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-law-m-N-top.png",
+   "file_webp": "webp/suit-law-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    104,
+    133,
+    900,
+    1037
+   ],
+   "source_pixels": 539922,
+   "scale": 1.2663,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-N",
+   "suit_name": "法戶男 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-law-m-N-bottom.png",
+   "file_webp": "webp/suit-law-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    996,
+    204,
+    1434,
+    1435
+   ],
+   "source_pixels": 465894,
+   "scale": 0.9553,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-N",
+   "suit_name": "法戶男 N 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-law-m-N-shoes.png",
+   "file_webp": "webp/suit-law-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    322,
+    1129,
+    672,
+    1466
+   ],
+   "source_pixels": 83624,
+   "scale": 2.88,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-R",
+   "suit_name": "法戶男 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-law-m-R-top.png",
+   "file_webp": "webp/suit-law-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    88,
+    71,
+    920,
+    1201
+   ],
+   "source_pixels": 753446,
+   "scale": 1.0407,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-R",
+   "suit_name": "法戶男 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-law-m-R-bottom.png",
+   "file_webp": "webp/suit-law-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1010,
+    112,
+    1504,
+    1505
+   ],
+   "source_pixels": 579671,
+   "scale": 0.8442,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-law-m-R",
+   "suit_name": "法戶男 R 套裝",
+   "hierarchy": "法戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-law-m-R-shoes.png",
+   "file_webp": "webp/suit-law-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    262,
+    1240,
+    667,
+    1504
+   ],
+   "source_pixels": 60888,
+   "scale": 2.4889,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-f-N",
+   "suit_name": "平民女 N 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-common-f-N-top.png",
+   "file_webp": "webp/suit-common-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    111,
+    110,
+    829,
+    914
+   ],
+   "source_pixels": 437447,
+   "scale": 1.4039,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-f-N",
+   "suit_name": "平民女 N 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-common-f-N-bottom.png",
+   "file_webp": "webp/suit-common-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    794,
+    510,
+    1490,
+    1425
+   ],
+   "source_pixels": 446212,
+   "scale": 1.2852,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-f-N",
+   "suit_name": "平民女 N 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-common-f-N-shoes.png",
+   "file_webp": "webp/suit-common-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    188,
+    1149,
+    512,
+    1444
+   ],
+   "source_pixels": 59116,
+   "scale": 3.1111,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-f-R",
+   "suit_name": "平民女 R 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-common-f-R-top.png",
+   "file_webp": "webp/suit-common-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    111,
+    111,
+    862,
+    908
+   ],
+   "source_pixels": 470449,
+   "scale": 1.3422,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分"
+  },
+  {
+   "suit_id": "suit-common-f-R",
+   "suit_name": "平民女 R 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-common-f-R-bottom.png",
+   "file_webp": "webp/suit-common-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    722,
+    528,
+    1486,
+    1424
+   ],
+   "source_pixels": 471225,
+   "scale": 1.3125,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分",
+   "fix_note": "2027-01-01 QC89 fix: 左邊緣小缺口/突出（y~544）平滑至直線裙邊"
+  },
+  {
+   "suit_id": "suit-common-f-R",
+   "suit_name": "平民女 R 套裝",
+   "hierarchy": "平民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-common-f-R-shoes.png",
+   "file_webp": "webp/suit-common-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    202,
+    998,
+    551,
+    1480
+   ],
+   "source_pixels": 92136,
+   "scale": 2.4398,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-N",
+   "suit_name": "平民男 N 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-common-m-N-top.png",
+   "file_webp": "webp/suit-common-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    121,
+    137,
+    856,
+    954
+   ],
+   "source_pixels": 474808,
+   "scale": 1.3714,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-N",
+   "suit_name": "平民男 N 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-common-m-N-bottom.png",
+   "file_webp": "webp/suit-common-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    981,
+    224,
+    1425,
+    1433
+   ],
+   "source_pixels": 455631,
+   "scale": 0.9727,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-N",
+   "suit_name": "平民男 N 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-common-m-N-shoes.png",
+   "file_webp": "webp/suit-common-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    336,
+    1067,
+    654,
+    1427
+   ],
+   "source_pixels": 79604,
+   "scale": 3.1698,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-R",
+   "suit_name": "平民男 R 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-common-m-R-top.png",
+   "file_webp": "webp/suit-common-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    97,
+    121,
+    1027,
+    1059
+   ],
+   "source_pixels": 648794,
+   "scale": 1.0839,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-R",
+   "suit_name": "平民男 R 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-common-m-R-bottom.png",
+   "file_webp": "webp/suit-common-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1033,
+    197,
+    1506,
+    1422
+   ],
+   "source_pixels": 465564,
+   "scale": 0.96,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-common-m-R",
+   "suit_name": "平民男 R 套裝",
+   "hierarchy": "平民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-common-m-R-shoes.png",
+   "file_webp": "webp/suit-common-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    209,
+    1101,
+    508,
+    1483
+   ],
+   "source_pixels": 85288,
+   "scale": 3.0785,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-f-N",
+   "suit_name": "香戶女 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-incense-f-N-top.png",
+   "file_webp": "webp/suit-incense-f-N-top.webp",
+   "accessory_note": "佛珠串（獨立組件，與下身黏連已切分）跟上衣",
+   "source_bbox": [
+    164,
+    235,
+    926,
+    1291
+   ],
+   "source_pixels": 408560,
+   "scale": 1.1136,
+   "merged_note": "佛珠與褲黏連，沿佛珠外緣曲線切分，圈內殘留已清除",
+   "fix_note": "2027-01-01 QC89 fix: 佛珠右邊尖角鏽色殘片沿珠圈外緣擦除，佛珠完整，珠圈內灰色殘影清除"
+  },
+  {
+   "suit_id": "suit-incense-f-N",
+   "suit_name": "香戶女 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-incense-f-N-bottom.png",
+   "file_webp": "webp/suit-incense-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    849,
+    295,
+    1449,
+    1394
+   ],
+   "source_pixels": 497251,
+   "scale": 1.0701,
+   "merged_note": "佛珠與褲黏連，沿佛珠外緣曲線切分，圈內殘留已清除",
+   "fix_note": "2027-01-01 QC89 fix: 左褲腳下緣平滑拉伸延長68px至與右腳齊平，內側深色殘條/深點擦除"
+  },
+  {
+   "suit_id": "suit-incense-f-N",
+   "suit_name": "香戶女 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-incense-f-N-shoes.png",
+   "file_webp": "webp/suit-incense-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    212,
+    920,
+    552,
+    1394
+   ],
+   "source_pixels": 92499,
+   "scale": 2.481,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-f-R",
+   "suit_name": "香戶女 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-incense-f-R-top.png",
+   "file_webp": "webp/suit-incense-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    99,
+    112,
+    974,
+    956
+   ],
+   "source_pixels": 419374,
+   "scale": 1.152,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-f-R",
+   "suit_name": "香戶女 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-incense-f-R-bottom.png",
+   "file_webp": "webp/suit-incense-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    905,
+    200,
+    1504,
+    1428
+   ],
+   "source_pixels": 558277,
+   "scale": 0.9577,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-f-R",
+   "suit_name": "香戶女 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-incense-f-R-shoes.png",
+   "file_webp": "webp/suit-incense-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    97,
+    1119,
+    691,
+    1486
+   ],
+   "source_pixels": 88463,
+   "scale": 1.697,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-N",
+   "suit_name": "香戶男 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-incense-m-N-top.png",
+   "file_webp": "webp/suit-incense-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    107,
+    113,
+    916,
+    997
+   ],
+   "source_pixels": 537222,
+   "scale": 1.246,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-N",
+   "suit_name": "香戶男 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-incense-m-N-bottom.png",
+   "file_webp": "webp/suit-incense-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1004,
+    237,
+    1448,
+    1197
+   ],
+   "source_pixels": 376795,
+   "scale": 1.225,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-N",
+   "suit_name": "香戶男 N 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-incense-m-N-shoes.png",
+   "file_webp": "webp/suit-incense-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    324,
+    1168,
+    685,
+    1468
+   ],
+   "source_pixels": 71183,
+   "scale": 2.7922,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-R",
+   "suit_name": "香戶男 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-incense-m-R-top.png",
+   "file_webp": "webp/suit-incense-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    173,
+    153,
+    997,
+    1007
+   ],
+   "source_pixels": 559825,
+   "scale": 1.2233,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-R",
+   "suit_name": "香戶男 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-incense-m-R-bottom.png",
+   "file_webp": "webp/suit-incense-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1035,
+    451,
+    1418,
+    1442
+   ],
+   "source_pixels": 320323,
+   "scale": 1.1867,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-incense-m-R",
+   "suit_name": "香戶男 R 套裝",
+   "hierarchy": "香戶",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-incense-m-R-shoes.png",
+   "file_webp": "webp/suit-incense-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    348,
+    1101,
+    695,
+    1462
+   ],
+   "source_pixels": 87151,
+   "scale": 2.9049,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-N",
+   "suit_name": "山民女 N 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-mountain-f-N-top.png",
+   "file_webp": "webp/suit-mountain-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    109,
+    149,
+    915,
+    1096
+   ],
+   "source_pixels": 511838,
+   "scale": 1.2418,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-N",
+   "suit_name": "山民女 N 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-mountain-f-N-bottom.png",
+   "file_webp": "webp/suit-mountain-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    949,
+    352,
+    1413,
+    1393
+   ],
+   "source_pixels": 390105,
+   "scale": 1.1297,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-N",
+   "suit_name": "山民女 N 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-mountain-f-N-shoes.png",
+   "file_webp": "webp/suit-mountain-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    185,
+    1124,
+    577,
+    1454
+   ],
+   "source_pixels": 85140,
+   "scale": 2.5714,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-R",
+   "suit_name": "山民女 R 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-mountain-f-R-top.png",
+   "file_webp": "webp/suit-mountain-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    135,
+    136,
+    789,
+    1158
+   ],
+   "source_pixels": 422936,
+   "scale": 1.1507,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-R",
+   "suit_name": "山民女 R 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-mountain-f-R-bottom.png",
+   "file_webp": "webp/suit-mountain-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    912,
+    426,
+    1452,
+    1465
+   ],
+   "source_pixels": 410182,
+   "scale": 1.1319,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-f-R",
+   "suit_name": "山民女 R 套裝",
+   "hierarchy": "山民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-mountain-f-R-shoes.png",
+   "file_webp": "webp/suit-mountain-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    296,
+    1185,
+    671,
+    1466
+   ],
+   "source_pixels": 72390,
+   "scale": 2.688,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-N",
+   "suit_name": "山民男 N 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-mountain-m-N-top.png",
+   "file_webp": "webp/suit-mountain-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    117,
+    133,
+    981,
+    1020
+   ],
+   "source_pixels": 571467,
+   "scale": 1.1667,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-N",
+   "suit_name": "山民男 N 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-mountain-m-N-bottom.png",
+   "file_webp": "webp/suit-mountain-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1015,
+    183,
+    1438,
+    1210
+   ],
+   "source_pixels": 373837,
+   "scale": 1.1451,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-N",
+   "suit_name": "山民男 N 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-mountain-m-N-shoes.png",
+   "file_webp": "webp/suit-mountain-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    301,
+    1124,
+    776,
+    1472
+   ],
+   "source_pixels": 107769,
+   "scale": 2.1221,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-R",
+   "suit_name": "山民男 R 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-mountain-m-R-top.png",
+   "file_webp": "webp/suit-mountain-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    130,
+    133,
+    949,
+    1107
+   ],
+   "source_pixels": 529128,
+   "scale": 1.2074,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-R",
+   "suit_name": "山民男 R 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-mountain-m-R-bottom.png",
+   "file_webp": "webp/suit-mountain-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    971,
+    307,
+    1469,
+    1304
+   ],
+   "source_pixels": 380151,
+   "scale": 1.1795,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-mountain-m-R",
+   "suit_name": "山民男 R 套裝",
+   "hierarchy": "山民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-mountain-m-R-shoes.png",
+   "file_webp": "webp/suit-mountain-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    251,
+    1118,
+    748,
+    1465
+   ],
+   "source_pixels": 92734,
+   "scale": 2.0282,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-N",
+   "suit_name": "貧民女 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-poor-f-N-top.png",
+   "file_webp": "webp/suit-poor-f-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    94,
+    121,
+    921,
+    990
+   ],
+   "source_pixels": 559705,
+   "scale": 1.2189,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-N",
+   "suit_name": "貧民女 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-poor-f-N-bottom.png",
+   "file_webp": "webp/suit-poor-f-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    1035,
+    137,
+    1505,
+    1479
+   ],
+   "source_pixels": 522458,
+   "scale": 0.8763,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-N",
+   "suit_name": "貧民女 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-poor-f-N-shoes.png",
+   "file_webp": "webp/suit-poor-f-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    261,
+    1054,
+    669,
+    1465
+   ],
+   "source_pixels": 102634,
+   "scale": 2.4706,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-R",
+   "suit_name": "貧民女 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-poor-f-R-top.png",
+   "file_webp": "webp/suit-poor-f-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    100,
+    100,
+    924,
+    869
+   ],
+   "source_pixels": 469041,
+   "scale": 1.2233,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-R",
+   "suit_name": "貧民女 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-poor-f-R-bottom.png",
+   "file_webp": "webp/suit-poor-f-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    835,
+    491,
+    1501,
+    1110
+   ],
+   "source_pixels": 291882,
+   "scale": 1.5135,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-f-R",
+   "suit_name": "貧民女 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "女",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-poor-f-R-shoes.png",
+   "file_webp": "webp/suit-poor-f-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    147,
+    1139,
+    725,
+    1500
+   ],
+   "source_pixels": 97225,
+   "scale": 1.7439,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-N",
+   "suit_name": "貧民男 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-poor-m-N-top.png",
+   "file_webp": "webp/suit-poor-m-N-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    140,
+    151,
+    872,
+    965
+   ],
+   "source_pixels": 465927,
+   "scale": 1.377,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-N",
+   "suit_name": "貧民男 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-poor-m-N-bottom.png",
+   "file_webp": "webp/suit-poor-m-N-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    957,
+    159,
+    1413,
+    1440
+   ],
+   "source_pixels": 500142,
+   "scale": 0.918,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-N",
+   "suit_name": "貧民男 N 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "N",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-poor-m-N-shoes.png",
+   "file_webp": "webp/suit-poor-m-N-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    349,
+    1068,
+    655,
+    1437
+   ],
+   "source_pixels": 82402,
+   "scale": 3.187,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-R",
+   "suit_name": "貧民男 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "top",
+   "category_zh": "上衣",
+   "file_png": "png/suit-poor-m-R-top.png",
+   "file_webp": "webp/suit-poor-m-R-top.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    154,
+    145,
+    898,
+    999
+   ],
+   "source_pixels": 508890,
+   "scale": 1.3548,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-R",
+   "suit_name": "貧民男 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "bottom",
+   "category_zh": "下身",
+   "file_png": "png/suit-poor-m-R-bottom.png",
+   "file_webp": "webp/suit-poor-m-R-bottom.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    988,
+    211,
+    1405,
+    1422
+   ],
+   "source_pixels": 422190,
+   "scale": 0.9711,
+   "merged_note": ""
+  },
+  {
+   "suit_id": "suit-poor-m-R",
+   "suit_name": "貧民男 R 套裝",
+   "hierarchy": "貧民",
+   "gender": "男",
+   "rarity": "R",
+   "category": "shoes",
+   "category_zh": "鞋",
+   "file_png": "png/suit-poor-m-R-shoes.png",
+   "file_webp": "webp/suit-poor-m-R-shoes.webp",
+   "accessory_note": "",
+   "source_bbox": [
+    362,
+    1085,
+    657,
+    1450
+   ],
+   "source_pixels": 80968,
+   "scale": 3.2219,
+   "merged_note": ""
+  }
+ ],
+ "suit_logs": [
+  {
+   "suit": "suit-noble-f-N",
+   "name": "貴族女 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 591573,
+     "bbox": [
+      76,
+      123,
+      936,
+      1059
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 384165,
+     "bbox": [
+      886,
+      504,
+      1472,
+      1421
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 39594,
+     "bbox": [
+      408,
+      1160,
+      705,
+      1474
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 36861,
+     "bbox": [
+      171,
+      1144,
+      466,
+      1454
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 2,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-noble-f-R",
+   "name": "貴族女 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 538747,
+     "bbox": [
+      882,
+      196,
+      1461,
+      1464
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 494790,
+     "bbox": [
+      164,
+      128,
+      915,
+      1018
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 82018,
+     "bbox": [
+      342,
+      1086,
+      749,
+      1464
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 6,
+   "dropped_fragment_area": 575,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-noble-m-N",
+   "name": "貴族男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 504567,
+     "bbox": [
+      178,
+      138,
+      934,
+      977
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 331133,
+     "bbox": [
+      1020,
+      402,
+      1412,
+      1402
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 40138,
+     "bbox": [
+      548,
+      1063,
+      700,
+      1440
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 39627,
+     "bbox": [
+      378,
+      1062,
+      532,
+      1437
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 3,
+   "dropped_fragment_area": 145,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-noble-m-R",
+   "name": "貴族男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 426106,
+     "bbox": [
+      215,
+      142,
+      897,
+      919
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 337531,
+     "bbox": [
+      1008,
+      369,
+      1379,
+      1428
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 40597,
+     "bbox": [
+      556,
+      1064,
+      701,
+      1437
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 40351,
+     "bbox": [
+      397,
+      1063,
+      539,
+      1437
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-elite-f-N",
+   "name": "菁英女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 627627,
+     "bbox": [
+      779,
+      224,
+      1482,
+      1432
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 440025,
+     "bbox": [
+      130,
+      137,
+      819,
+      963
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 96999,
+     "bbox": [
+      306,
+      1061,
+      662,
+      1453
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 8,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-elite-f-R",
+   "name": "菁英女 R 套裝",
+   "main_components": 2,
+   "components": [
+    {
+     "area": 1100588,
+     "bbox": [
+      127,
+      144,
+      1474,
+      1445
+     ],
+     "assigned": "top+bottom(merged,watershed+line)"
+    },
+    {
+     "area": 76285,
+     "bbox": [
+      218,
+      1104,
+      570,
+      1455
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 6,
+   "dropped_fragment_area": 187,
+   "unclassified": 0,
+   "merged_note": "上衣袖口與褲黏連，DT watershed + 袖緣直線切分"
+  },
+  {
+   "suit": "suit-elite-m-N",
+   "name": "菁英男 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 450498,
+     "bbox": [
+      172,
+      163,
+      895,
+      984
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 388703,
+     "bbox": [
+      987,
+      253,
+      1413,
+      1347
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 105409,
+     "bbox": [
+      323,
+      1092,
+      788,
+      1432
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-elite-m-R",
+   "name": "菁英男 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 658865,
+     "bbox": [
+      135,
+      136,
+      955,
+      1141
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 365290,
+     "bbox": [
+      1037,
+      307,
+      1464,
+      1365
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 70821,
+     "bbox": [
+      357,
+      1233,
+      799,
+      1465
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 193,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-official-f-N",
+   "name": "官戶女 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 626512,
+     "bbox": [
+      105,
+      93,
+      950,
+      1038
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 602518,
+     "bbox": [
+      966,
+      165,
+      1497,
+      1458
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 34780,
+     "bbox": [
+      549,
+      1150,
+      676,
+      1500
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 34538,
+     "bbox": [
+      370,
+      1150,
+      497,
+      1500
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 25,
+   "dropped_fragment_area": 275,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-official-f-R",
+   "name": "官戶女 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 602910,
+     "bbox": [
+      173,
+      130,
+      986,
+      1130
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 390894,
+     "bbox": [
+      1014,
+      140,
+      1427,
+      1350
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 65622,
+     "bbox": [
+      432,
+      1161,
+      851,
+      1471
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 12,
+   "dropped_fragment_area": 43,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-official-m-N",
+   "name": "官戶男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 603951,
+     "bbox": [
+      102,
+      82,
+      907,
+      1006
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 502089,
+     "bbox": [
+      1037,
+      96,
+      1477,
+      1500
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 57405,
+     "bbox": [
+      480,
+      1057,
+      647,
+      1502
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 56911,
+     "bbox": [
+      282,
+      1056,
+      447,
+      1501
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 2,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-official-m-R",
+   "name": "官戶男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 607607,
+     "bbox": [
+      969,
+      134,
+      1504,
+      1464
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 572913,
+     "bbox": [
+      114,
+      110,
+      814,
+      1166
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 28267,
+     "bbox": [
+      468,
+      1179,
+      667,
+      1456
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 28200,
+     "bbox": [
+      148,
+      1183,
+      351,
+      1455
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-rich-f-N",
+   "name": "富戶女 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 708585,
+     "bbox": [
+      100,
+      100,
+      1500,
+      1113
+     ],
+     "assigned": "top+bottom(merged,watershed)"
+    },
+    {
+     "area": 41924,
+     "bbox": [
+      132,
+      884,
+      763,
+      1132
+     ],
+     "assigned": "accessory->top"
+    },
+    {
+     "area": 40040,
+     "bbox": [
+      467,
+      1139,
+      713,
+      1500
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 39548,
+     "bbox": [
+      148,
+      1139,
+      385,
+      1500
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 1,
+   "unclassified": 0,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分"
+  },
+  {
+   "suit": "suit-rich-f-R",
+   "name": "富戶女 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 591066,
+     "bbox": [
+      64,
+      119,
+      946,
+      1031
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 421824,
+     "bbox": [
+      958,
+      370,
+      1487,
+      1317
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 21254,
+     "bbox": [
+      454,
+      1206,
+      700,
+      1463
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 20204,
+     "bbox": [
+      237,
+      1204,
+      482,
+      1456
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 3,
+   "dropped_fragment_area": 603,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-rich-m-N",
+   "name": "富戶男 N 套裝",
+   "main_components": 5,
+   "components": [
+    {
+     "area": 586617,
+     "bbox": [
+      160,
+      68,
+      943,
+      999
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 328221,
+     "bbox": [
+      1010,
+      564,
+      1413,
+      1530
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 32836,
+     "bbox": [
+      536,
+      1197,
+      670,
+      1524
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 32718,
+     "bbox": [
+      356,
+      1168,
+      487,
+      1496
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 10897,
+     "bbox": [
+      963,
+      300,
+      1055,
+      486
+     ],
+     "assigned": "accessory->top"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 7,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-rich-m-R",
+   "name": "富戶男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 525000,
+     "bbox": [
+      180,
+      175,
+      886,
+      1102
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 337449,
+     "bbox": [
+      942,
+      425,
+      1344,
+      1444
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 71278,
+     "bbox": [
+      283,
+      1204,
+      710,
+      1449
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 17641,
+     "bbox": [
+      1079,
+      145,
+      1233,
+      394
+     ],
+     "assigned": "accessory->top"
+    }
+   ],
+   "dropped_fragments": 10,
+   "dropped_fragment_area": 136,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-military-f-N",
+   "name": "軍戶女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 580368,
+     "bbox": [
+      920,
+      118,
+      1501,
+      1508
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 513002,
+     "bbox": [
+      101,
+      81,
+      914,
+      1074
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 115762,
+     "bbox": [
+      324,
+      1139,
+      762,
+      1521
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 5,
+   "dropped_fragment_area": 1289,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-military-f-R",
+   "name": "軍戶女 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 587050,
+     "bbox": [
+      943,
+      114,
+      1484,
+      1486
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 484368,
+     "bbox": [
+      109,
+      108,
+      732,
+      1138
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 28486,
+     "bbox": [
+      156,
+      1245,
+      375,
+      1490
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 27802,
+     "bbox": [
+      435,
+      1245,
+      648,
+      1491
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 2,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-military-m-N",
+   "name": "軍戶男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 586955,
+     "bbox": [
+      105,
+      73,
+      962,
+      944
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 358329,
+     "bbox": [
+      1033,
+      309,
+      1502,
+      1225
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 44849,
+     "bbox": [
+      198,
+      1222,
+      441,
+      1518
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 41748,
+     "bbox": [
+      443,
+      1225,
+      668,
+      1518
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-military-m-R",
+   "name": "軍戶男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 711594,
+     "bbox": [
+      65,
+      66,
+      958,
+      1125
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 564139,
+     "bbox": [
+      1009,
+      112,
+      1500,
+      1485
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 37384,
+     "bbox": [
+      249,
+      1223,
+      456,
+      1502
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 37110,
+     "bbox": [
+      505,
+      1224,
+      709,
+      1504
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 338,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-law-f-N",
+   "name": "法戶女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 421586,
+     "bbox": [
+      168,
+      173,
+      927,
+      1026
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 385080,
+     "bbox": [
+      959,
+      228,
+      1376,
+      1410
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 93088,
+     "bbox": [
+      353,
+      1051,
+      749,
+      1425
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-law-f-R",
+   "name": "法戶女 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 506741,
+     "bbox": [
+      1034,
+      112,
+      1488,
+      1488
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 421252,
+     "bbox": [
+      218,
+      134,
+      816,
+      1123
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 21860,
+     "bbox": [
+      337,
+      1236,
+      507,
+      1493
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 21217,
+     "bbox": [
+      187,
+      1226,
+      364,
+      1472
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 10,
+   "dropped_fragment_area": 694,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-law-m-N",
+   "name": "法戶男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 539389,
+     "bbox": [
+      104,
+      133,
+      900,
+      1037
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 464903,
+     "bbox": [
+      997,
+      204,
+      1434,
+      1435
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 41638,
+     "bbox": [
+      322,
+      1129,
+      490,
+      1466
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 41506,
+     "bbox": [
+      508,
+      1129,
+      672,
+      1466
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-law-m-R",
+   "name": "法戶男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 752716,
+     "bbox": [
+      88,
+      71,
+      920,
+      1201
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 578489,
+     "bbox": [
+      1010,
+      112,
+      1503,
+      1505
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 30918,
+     "bbox": [
+      262,
+      1240,
+      477,
+      1495
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 29339,
+     "bbox": [
+      488,
+      1240,
+      667,
+      1504
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 8,
+   "dropped_fragment_area": 1082,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-common-f-N",
+   "name": "平民女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 445812,
+     "bbox": [
+      794,
+      510,
+      1489,
+      1425
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 437023,
+     "bbox": [
+      111,
+      111,
+      829,
+      914
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 58907,
+     "bbox": [
+      189,
+      1149,
+      512,
+      1444
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 2,
+   "dropped_fragment_area": 5,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-common-f-R",
+   "name": "平民女 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 940618,
+     "bbox": [
+      111,
+      112,
+      1486,
+      1424
+     ],
+     "assigned": "top+bottom(merged,watershed)"
+    },
+    {
+     "area": 46007,
+     "bbox": [
+      202,
+      998,
+      377,
+      1394
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 45868,
+     "bbox": [
+      348,
+      1097,
+      548,
+      1479
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 18,
+   "dropped_fragment_area": 54,
+   "unclassified": 0,
+   "merged_note": "上衣袖口與裙黏連，DT watershed 切分"
+  },
+  {
+   "suit": "suit-common-m-N",
+   "name": "平民男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 474305,
+     "bbox": [
+      121,
+      137,
+      856,
+      954
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 455101,
+     "bbox": [
+      981,
+      224,
+      1425,
+      1433
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 39755,
+     "bbox": [
+      336,
+      1068,
+      477,
+      1425
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 39604,
+     "bbox": [
+      509,
+      1068,
+      654,
+      1427
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 1,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-common-m-R",
+   "name": "平民男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 647993,
+     "bbox": [
+      97,
+      121,
+      1026,
+      1058
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 464943,
+     "bbox": [
+      1033,
+      197,
+      1506,
+      1422
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 42540,
+     "bbox": [
+      364,
+      1102,
+      508,
+      1482
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 42330,
+     "bbox": [
+      209,
+      1101,
+      353,
+      1482
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 4,
+   "dropped_fragment_area": 4,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-incense-f-N",
+   "name": "香戶女 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 540531,
+     "bbox": [
+      612,
+      295,
+      1449,
+      1394
+     ],
+     "assigned": "bottom+beads(merged,curve)"
+    },
+    {
+     "area": 368121,
+     "bbox": [
+      164,
+      235,
+      888,
+      991
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 46526,
+     "bbox": [
+      212,
+      921,
+      362,
+      1309
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 45793,
+     "bbox": [
+      371,
+      1014,
+      552,
+      1394
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 7,
+   "dropped_fragment_area": 233,
+   "unclassified": 0,
+   "merged_note": "佛珠與褲黏連，沿佛珠外緣曲線切分，圈內殘留已清除"
+  },
+  {
+   "suit": "suit-incense-f-R",
+   "name": "香戶女 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 557317,
+     "bbox": [
+      905,
+      200,
+      1504,
+      1428
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 418617,
+     "bbox": [
+      99,
+      112,
+      974,
+      956
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 47233,
+     "bbox": [
+      408,
+      1119,
+      691,
+      1485
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 40951,
+     "bbox": [
+      97,
+      1119,
+      353,
+      1485
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 3,
+   "dropped_fragment_area": 338,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-incense-m-N",
+   "name": "香戶男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 536656,
+     "bbox": [
+      107,
+      113,
+      916,
+      997
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 376470,
+     "bbox": [
+      1004,
+      237,
+      1448,
+      1197
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 35509,
+     "bbox": [
+      324,
+      1168,
+      475,
+      1468
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 35503,
+     "bbox": [
+      534,
+      1168,
+      684,
+      1468
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-incense-m-R",
+   "name": "香戶男 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 559444,
+     "bbox": [
+      173,
+      153,
+      996,
+      1007
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 319919,
+     "bbox": [
+      1036,
+      451,
+      1418,
+      1442
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 86880,
+     "bbox": [
+      348,
+      1101,
+      695,
+      1462
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 20,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-mountain-f-N",
+   "name": "山民女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 511183,
+     "bbox": [
+      110,
+      149,
+      915,
+      1096
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 389770,
+     "bbox": [
+      949,
+      352,
+      1413,
+      1393
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 84797,
+     "bbox": [
+      185,
+      1124,
+      577,
+      1453
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-mountain-f-R",
+   "name": "山民女 R 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 422322,
+     "bbox": [
+      135,
+      137,
+      789,
+      1157
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 409445,
+     "bbox": [
+      912,
+      426,
+      1452,
+      1465
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 71914,
+     "bbox": [
+      296,
+      1185,
+      670,
+      1465
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 5,
+   "dropped_fragment_area": 157,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-mountain-m-N",
+   "name": "山民男 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 570962,
+     "bbox": [
+      117,
+      134,
+      981,
+      1020
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 373408,
+     "bbox": [
+      1015,
+      183,
+      1438,
+      1210
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 107313,
+     "bbox": [
+      301,
+      1125,
+      775,
+      1472
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 2,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-mountain-m-R",
+   "name": "山民男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 528433,
+     "bbox": [
+      130,
+      134,
+      949,
+      1106
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 379285,
+     "bbox": [
+      971,
+      308,
+      1469,
+      1304
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 46637,
+     "bbox": [
+      520,
+      1129,
+      748,
+      1465
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 45638,
+     "bbox": [
+      251,
+      1118,
+      494,
+      1439
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 332,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-poor-f-N",
+   "name": "貧民女 N 套裝",
+   "main_components": 3,
+   "components": [
+    {
+     "area": 559252,
+     "bbox": [
+      95,
+      121,
+      921,
+      990
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 522017,
+     "bbox": [
+      1035,
+      137,
+      1505,
+      1479
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 102398,
+     "bbox": [
+      261,
+      1054,
+      669,
+      1465
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-poor-f-R",
+   "name": "貧民女 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 468599,
+     "bbox": [
+      100,
+      100,
+      924,
+      868
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 291608,
+     "bbox": [
+      836,
+      492,
+      1501,
+      1110
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 48877,
+     "bbox": [
+      148,
+      1139,
+      397,
+      1500
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 48083,
+     "bbox": [
+      484,
+      1139,
+      725,
+      1500
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 1,
+   "dropped_fragment_area": 2,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-poor-m-N",
+   "name": "貧民男 N 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 499524,
+     "bbox": [
+      957,
+      159,
+      1413,
+      1440
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 465361,
+     "bbox": [
+      140,
+      152,
+      872,
+      965
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 41064,
+     "bbox": [
+      349,
+      1068,
+      493,
+      1437
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 40695,
+     "bbox": [
+      510,
+      1068,
+      655,
+      1437
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 18,
+   "dropped_fragment_area": 196,
+   "unclassified": 0,
+   "merged_note": ""
+  },
+  {
+   "suit": "suit-poor-m-R",
+   "name": "貧民男 R 套裝",
+   "main_components": 4,
+   "components": [
+    {
+     "area": 508547,
+     "bbox": [
+      154,
+      146,
+      897,
+      999
+     ],
+     "assigned": "top"
+    },
+    {
+     "area": 421725,
+     "bbox": [
+      988,
+      212,
+      1405,
+      1422
+     ],
+     "assigned": "bottom"
+    },
+    {
+     "area": 40577,
+     "bbox": [
+      514,
+      1085,
+      657,
+      1450
+     ],
+     "assigned": "shoes"
+    },
+    {
+     "area": 40184,
+     "bbox": [
+      363,
+      1085,
+      503,
+      1449
+     ],
+     "assigned": "shoes"
+    }
+   ],
+   "dropped_fragments": 0,
+   "dropped_fragment_area": 0,
+   "unclassified": 0,
+   "merged_note": ""
+  }
+ ],
+ "known_compromises": [
+  "2027-01-01: 菁英女R袖口/褲腳、香戶女N佛珠/褲腳、富戶女R褲間殘影、平民女R裙邊已程式修補（見 fix_log_2027-01-01），源圖遮擋位置以clone/漸變/拉伸補回，非源像素還原",
+  "fragments <3000px (thin cutout remnant strips/specks) dropped; counts/areas in suit_logs"
+ ],
+ "fix_log_2027-01-01": {
+  "scope": "獨立QC 89 FAIL 6件程式修補（alpha擦除/clone/拉伸），其餘114件未改",
+  "items": {
+   "suit-elite-f-R-top": "2027-01-01 QC89 fix: 左右袖內側深色褲色殘條沿袖緣擦除（保留2px袖緣/衫身描邊），右袖口深色尖角及袖外碎點擦除，袖口完整",
+   "suit-elite-f-R-bottom": "2027-01-01 QC89 fix: 左褲腳外側三角咬口以同腿下段紋理clone+漸變補回外緣，右褲腳內側鋸齒碎點平滑，兩腿之間殘影清除",
+   "suit-incense-f-N-top": "2027-01-01 QC89 fix: 佛珠右邊尖角鏽色殘片沿珠圈外緣擦除，佛珠完整，珠圈內灰色殘影清除",
+   "suit-incense-f-N-bottom": "2027-01-01 QC89 fix: 左褲腳下緣平滑拉伸延長68px至與右腳齊平，內側深色殘條/深點擦除",
+   "suit-rich-f-R-bottom": "2027-01-01 QC89 fix: 兩褲腳之間深藍殘影條及底部鋸齒白邊擦除至透明，保留褲腳內緣描邊",
+   "suit-common-f-R-bottom": "2027-01-01 QC89 fix: 左邊緣小缺口/突出（y~544）平滑至直線裙邊"
+  }
+ }
+}
