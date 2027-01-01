@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="VELENKA 劇本場景：月光醫學｜第七臨床研究中心。三十張場景圖與二樓入場短片。"
+    />
+    <title>月光醫學｜第七臨床研究中心</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+    />
+    <style>
+      :root {
+        --ink: #0b1016;
+        --panel: #141c26;
+        --line: rgba(214, 226, 236, 0.14);
+        --ivory: #e7eef4;
+        --muted: #9aabba;
+        --moon: #c5d3e2;
+        --gold: #d7c39a;
+        --wet: #1b3a4a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--ink); color: var(--ivory); }
+      body {
+        font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      img, video { display: block; max-width: 100%; }
+      a { color: inherit; }
+      button { font: inherit; color: inherit; }
+      .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        backdrop-filter: blur(16px);
+        background: rgba(11, 16, 22, 0.86);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+      .brand { display: flex; flex-direction: column; gap: 2px; }
+      .eyebrow {
+        margin: 0;
+        color: var(--gold);
+        letter-spacing: 0.16em;
+        font-size: 12px;
+      }
+      h1, h2 { font-family: "Noto Serif TC", serif; margin: 0; }
+      h1 { font-size: 22px; }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 24px;
+        padding: 28px 0 12px;
+      }
+      .hero figure, .film, .card, .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .hero img, .film video, .card img { width: 100%; height: auto; }
+      .hero figcaption, .film p, .card p { margin: 0; padding: 12px 14px 14px; color: var(--muted); }
+      .hero strong, .film strong, .card strong { display: block; color: var(--ivory); }
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 8px; }
+      .filters button {
+        border: 1px solid var(--line);
+        background: transparent;
+        border-radius: 999px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .filters button[aria-pressed="true"] {
+        background: var(--moon);
+        color: #10202c;
+        border-color: var(--moon);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        padding: 8px 0 48px;
+      }
+      .card { cursor: pointer; }
+      .card img { aspect-ratio: 16 / 9; object-fit: cover; background: #0a1218; }
+      dialog {
+        width: min(1100px, calc(100% - 24px));
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #0d141c;
+        color: var(--ivory);
+        padding: 0;
+      }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+      dialog img { width: 100%; }
+      .dialog-bar {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+      .dialog-bar button {
+        border: 1px solid var(--line);
+        background: transparent;
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      footer { color: var(--muted); padding: 0 0 40px; font-size: 14px; }
+      code { color: var(--moon); }
+      @media (max-width: 860px) {
+        .hero, .grid { grid-template-columns: 1fr; }
+        h1 { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <p class="eyebrow">VELENKA SCENARIO</p>
+          <h1>月光醫學｜第七臨床研究中心</h1>
+        </div>
+        <a href="./manifest.json">manifest.json</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <figure>
+          <img
+            id="hero-image"
+            src="./scenes/moonlight/01%20%E6%9C%88%E5%85%89%E9%86%AB%E5%AD%B8%EF%BD%9C%E7%AC%AC%E4%B8%83%E8%87%A8%E5%BA%8A%E7%A0%94%E7%A9%B6%E4%B8%AD%E5%BF%83.png"
+            alt="月光醫學｜第七臨床研究中心"
+          />
+          <figcaption>
+            <strong>第七臨床研究中心</strong>
+            雨夜外觀。場景檔沿用原本中文檔名，路徑為 <code>/scenes/moonlight/</code>。
+          </figcaption>
+        </figure>
+        <div class="film">
+          <video
+            id="film"
+            controls
+            playsinline
+            preload="metadata"
+            poster="./scenes/moonlight/11%202F%EF%BD%9C%E7%AC%AC%E5%9B%9B%E5%BC%B5%E5%BA%8A.png"
+            src="./scenes/moonlight/VELENKA_2F_The_Fourth_Bed.mp4"
+          ></video>
+          <p>
+            <strong>2F 入場短片</strong>
+            VELENKA_2F_The_Fourth_Bed.mp4
+          </p>
+        </div>
+      </section>
+      <div class="filters" id="filters" aria-label="樓層篩選"></div>
+      <section class="grid" id="grid" aria-live="polite"></section>
+      <footer>
+        給 Velenka 取用時，請以本站網址加上
+        <code>/scenes/moonlight/</code>
+        與原本檔名。ASCII 別名在
+        <code>/scenes/moonlight/01.png</code>
+        至
+        <code>30.png</code>
+        ，以及
+        <code>/scenes/districts/probe-fearless/</code>。
+      </footer>
+    </main>
+    <dialog id="viewer">
+      <div class="dialog-bar">
+        <strong id="viewer-title"></strong>
+        <button type="button" id="viewer-close">關閉</button>
+      </div>
+      <img id="viewer-image" alt="" />
+    </dialog>
+    <script>
+      const floors = ["全部", "外觀", "1F", "2F", "3F", "4F", "B1", "全館"];
+      const filters = document.getElementById("filters");
+      const grid = document.getElementById("grid");
+      const viewer = document.getElementById("viewer");
+      const viewerImage = document.getElementById("viewer-image");
+      const viewerTitle = document.getElementById("viewer-title");
+      let scenes = [];
+      let floor = "全部";
+
+      function encodePath(path) {
+        return path.split("/").map(encodeURIComponent).join("/");
+      }
+
+      function renderFilters() {
+        filters.innerHTML = "";
+        for (const item of floors) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = item;
+          button.setAttribute("aria-pressed", String(item === floor));
+          button.addEventListener("click", () => {
+            floor = item;
+            renderFilters();
+            renderGrid();
+          });
+          filters.appendChild(button);
+        }
+      }
+
+      function renderGrid() {
+        grid.innerHTML = "";
+        for (const scene of scenes) {
+          if (floor !== "全部" && scene.floor !== floor) continue;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "card";
+          const img = document.createElement("img");
+          img.src = "./" + encodePath(scene.path);
+          img.alt = scene.title;
+          img.loading = "lazy";
+          const caption = document.createElement("p");
+          caption.innerHTML = "<strong>" + scene.id + "　" + scene.title + "</strong>" + scene.file;
+          card.append(img, caption);
+          card.addEventListener("click", () => {
+            viewerTitle.textContent = scene.id + "　" + scene.title;
+            viewerImage.src = img.src;
+            viewerImage.alt = scene.title;
+            viewer.showModal();
+          });
+          grid.appendChild(card);
+        }
+      }
+
+      document.getElementById("viewer-close").addEventListener("click", () => viewer.close());
+      viewer.addEventListener("click", (event) => {
+        if (event.target === viewer) viewer.close();
+      });
+
+      fetch("./manifest.json")
+        .then((response) => {
+          if (!response.ok) throw new Error("manifest " + response.status);
+          return response.json();
+        })
+        .then((manifest) => {
+          scenes = manifest.scenes || [];
+          renderFilters();
+          renderGrid();
+        })
+        .catch((error) => {
+          grid.textContent = "場景清單載入失敗：" + error.message;
+        });
+    </script>
+  </body>
+</html>

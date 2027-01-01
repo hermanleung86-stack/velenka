@@ -1,0 +1,352 @@
+{
+  "id": "moonlight",
+  "title": "月光醫學",
+  "subtitle": "第七臨床研究中心",
+  "source": "public/scenes/moonlight",
+  "sceneBase": "/scenes/moonlight/",
+  "aliasBase": "/scenes/districts/probe-fearless/",
+  "film": {
+    "id": "fourth-bed-film",
+    "title": "2F｜第四張床",
+    "file": "VELENKA_2F_The_Fourth_Bed.mp4",
+    "path": "scenes/moonlight/VELENKA_2F_The_Fourth_Bed.mp4",
+    "urlPath": "/scenes/moonlight/VELENKA_2F_The_Fourth_Bed.mp4",
+    "bytes": 6836281,
+    "aliases": [
+      "scenes/moonlight/VELENKA_2F_The_Fourth_Bed.mp4",
+      "scenes/districts/probe-fearless/VELENKA_2F_The_Fourth_Bed.mp4"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "floor": "外觀",
+      "title": "月光醫學｜第七臨床研究中心",
+      "file": "01 月光醫學｜第七臨床研究中心.png",
+      "path": "scenes/moonlight/01 月光醫學｜第七臨床研究中心.png",
+      "urlPath": "/scenes/moonlight/01%20%E6%9C%88%E5%85%89%E9%86%AB%E5%AD%B8%EF%BD%9C%E7%AC%AC%E4%B8%83%E8%87%A8%E5%BA%8A%E7%A0%94%E7%A9%B6%E4%B8%AD%E5%BF%83.png",
+      "asciiPath": "/scenes/moonlight/01.png",
+      "aliasPath": "/scenes/districts/probe-fearless/01-moonlight-clinic.png",
+      "bytes": 2472333
+    },
+    {
+      "id": "02",
+      "floor": "1F",
+      "title": "1F｜接待大堂",
+      "file": "02 1F｜接待大堂.png",
+      "path": "scenes/moonlight/02 1F｜接待大堂.png",
+      "urlPath": "/scenes/moonlight/02%201F%EF%BD%9C%E6%8E%A5%E5%BE%85%E5%A4%A7%E5%A0%82.png",
+      "asciiPath": "/scenes/moonlight/02.png",
+      "aliasPath": "/scenes/districts/probe-fearless/02-1f-lobby.png",
+      "bytes": 2165254
+    },
+    {
+      "id": "03",
+      "floor": "1F",
+      "title": "1F｜升降機",
+      "file": "03 1F｜升降機.png",
+      "path": "scenes/moonlight/03 1F｜升降機.png",
+      "urlPath": "/scenes/moonlight/03%201F%EF%BD%9C%E5%8D%87%E9%99%8D%E6%A9%9F.png",
+      "asciiPath": "/scenes/moonlight/03.png",
+      "aliasPath": "/scenes/districts/probe-fearless/03-1f-elevator.png",
+      "bytes": 2135500
+    },
+    {
+      "id": "04",
+      "floor": "1F",
+      "title": "1F｜保安室",
+      "file": "04 1F｜保安室.png",
+      "path": "scenes/moonlight/04 1F｜保安室.png",
+      "urlPath": "/scenes/moonlight/04%201F%EF%BD%9C%E4%BF%9D%E5%AE%89%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/04.png",
+      "aliasPath": "/scenes/districts/probe-fearless/04-1f-security.png",
+      "bytes": 2308220
+    },
+    {
+      "id": "05",
+      "floor": "1F",
+      "title": "1F｜員工飯堂",
+      "file": "05 1F｜員工飯堂.png",
+      "path": "scenes/moonlight/05 1F｜員工飯堂.png",
+      "urlPath": "/scenes/moonlight/05%201F%EF%BD%9C%E5%93%A1%E5%B7%A5%E9%A3%AF%E5%A0%82.png",
+      "asciiPath": "/scenes/moonlight/05.png",
+      "aliasPath": "/scenes/districts/probe-fearless/05-1f-canteen.png",
+      "bytes": 2457755
+    },
+    {
+      "id": "06",
+      "floor": "1F",
+      "title": "1F｜更衣休息室",
+      "file": "06 1F｜更衣休息室.png",
+      "path": "scenes/moonlight/06 1F｜更衣休息室.png",
+      "urlPath": "/scenes/moonlight/06%201F%EF%BD%9C%E6%9B%B4%E8%A1%A3%E4%BC%91%E6%81%AF%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/06.png",
+      "aliasPath": "/scenes/districts/probe-fearless/06-1f-locker.png",
+      "bytes": 2484584
+    },
+    {
+      "id": "07",
+      "floor": "2F",
+      "title": "2F｜護士站",
+      "file": "07 2F｜護士站.png",
+      "path": "scenes/moonlight/07 2F｜護士站.png",
+      "urlPath": "/scenes/moonlight/07%202F%EF%BD%9C%E8%AD%B7%E5%A3%AB%E7%AB%99.png",
+      "asciiPath": "/scenes/moonlight/07.png",
+      "aliasPath": "/scenes/districts/probe-fearless/07-2f-nurse-station.png",
+      "bytes": 2286904
+    },
+    {
+      "id": "08",
+      "floor": "2F",
+      "title": "2F｜治療病房",
+      "file": "08 2F｜治療病房.png",
+      "path": "scenes/moonlight/08 2F｜治療病房.png",
+      "urlPath": "/scenes/moonlight/08%202F%EF%BD%9C%E6%B2%BB%E7%99%82%E7%97%85%E6%88%BF.png",
+      "asciiPath": "/scenes/moonlight/08.png",
+      "aliasPath": "/scenes/districts/probe-fearless/08-2f-treatment-ward.png",
+      "bytes": 2349604
+    },
+    {
+      "id": "09",
+      "floor": "2F",
+      "title": "2F｜醫療準備室",
+      "file": "09 2F｜醫療準備室.png",
+      "path": "scenes/moonlight/09 2F｜醫療準備室.png",
+      "urlPath": "/scenes/moonlight/09%202F%EF%BD%9C%E9%86%AB%E7%99%82%E6%BA%96%E5%82%99%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/09.png",
+      "aliasPath": "/scenes/districts/probe-fearless/09-2f-prep-room.png",
+      "bytes": 2310368
+    },
+    {
+      "id": "10",
+      "floor": "2F",
+      "title": "2F｜緊急手術室",
+      "file": "10 2F｜緊急手術室.png",
+      "path": "scenes/moonlight/10 2F｜緊急手術室.png",
+      "urlPath": "/scenes/moonlight/10%202F%EF%BD%9C%E7%B7%8A%E6%80%A5%E6%89%8B%E8%A1%93%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/10.png",
+      "aliasPath": "/scenes/districts/probe-fearless/10-2f-emergency-or.png",
+      "bytes": 2320521
+    },
+    {
+      "id": "11",
+      "floor": "2F",
+      "title": "2F｜第四張床",
+      "file": "11 2F｜第四張床.png",
+      "path": "scenes/moonlight/11 2F｜第四張床.png",
+      "urlPath": "/scenes/moonlight/11%202F%EF%BD%9C%E7%AC%AC%E5%9B%9B%E5%BC%B5%E5%BA%8A.png",
+      "asciiPath": "/scenes/moonlight/11.png",
+      "aliasPath": "/scenes/districts/probe-fearless/11-2f-fourth-bed.png",
+      "bytes": 2302710
+    },
+    {
+      "id": "12",
+      "floor": "3F",
+      "title": "3F｜中央監控室",
+      "file": "12 3F｜中央監控室.png",
+      "path": "scenes/moonlight/12 3F｜中央監控室.png",
+      "urlPath": "/scenes/moonlight/12%203F%EF%BD%9C%E4%B8%AD%E5%A4%AE%E7%9B%A3%E6%8E%A7%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/12.png",
+      "aliasPath": "/scenes/districts/probe-fearless/12-3f-monitor.png",
+      "bytes": 2365092
+    },
+    {
+      "id": "13",
+      "floor": "3F",
+      "title": "3F｜即時影像",
+      "file": "13 3F｜即時影像.png",
+      "path": "scenes/moonlight/13 3F｜即時影像.png",
+      "urlPath": "/scenes/moonlight/13%203F%EF%BD%9C%E5%8D%B3%E6%99%82%E5%BD%B1%E5%83%8F.png",
+      "asciiPath": "/scenes/moonlight/13.png",
+      "aliasPath": "/scenes/districts/probe-fearless/13-3f-live-feed.png",
+      "bytes": 2279829
+    },
+    {
+      "id": "14",
+      "floor": "3F",
+      "title": "3F｜心理測試室",
+      "file": "14 3F｜心理測試室.png",
+      "path": "scenes/moonlight/14 3F｜心理測試室.png",
+      "urlPath": "/scenes/moonlight/14%203F%EF%BD%9C%E5%BF%83%E7%90%86%E6%B8%AC%E8%A9%A6%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/14.png",
+      "aliasPath": "/scenes/districts/probe-fearless/14-3f-psych-test.png",
+      "bytes": 2237079
+    },
+    {
+      "id": "15",
+      "floor": "3F",
+      "title": "3F｜留院觀察區",
+      "file": "15 3F｜留院觀察區.png",
+      "path": "scenes/moonlight/15 3F｜留院觀察區.png",
+      "urlPath": "/scenes/moonlight/15%203F%EF%BD%9C%E7%95%99%E9%99%A2%E8%A7%80%E5%AF%9F%E5%8D%80.png",
+      "asciiPath": "/scenes/moonlight/15.png",
+      "aliasPath": "/scenes/districts/probe-fearless/15-3f-observation.png",
+      "bytes": 2419830
+    },
+    {
+      "id": "16",
+      "floor": "3F",
+      "title": "3F｜隔離觀察室",
+      "file": "16 3F｜隔離觀察室.png",
+      "path": "scenes/moonlight/16 3F｜隔離觀察室.png",
+      "urlPath": "/scenes/moonlight/16%203F%EF%BD%9C%E9%9A%94%E9%9B%A2%E8%A7%80%E5%AF%9F%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/16.png",
+      "aliasPath": "/scenes/districts/probe-fearless/16-3f-isolation.png",
+      "bytes": 2136750
+    },
+    {
+      "id": "17",
+      "floor": "3F",
+      "title": "3F｜升降機回放",
+      "file": "17 3F｜升降機回放.png",
+      "path": "scenes/moonlight/17 3F｜升降機回放.png",
+      "urlPath": "/scenes/moonlight/17%203F%EF%BD%9C%E5%8D%87%E9%99%8D%E6%A9%9F%E5%9B%9E%E6%94%BE.png",
+      "asciiPath": "/scenes/moonlight/17.png",
+      "aliasPath": "/scenes/districts/probe-fearless/17-3f-elevator-replay.png",
+      "bytes": 2003506
+    },
+    {
+      "id": "18",
+      "floor": "4F",
+      "title": "4F｜行政辦公室",
+      "file": "18 4F｜行政辦公室.png",
+      "path": "scenes/moonlight/18 4F｜行政辦公室.png",
+      "urlPath": "/scenes/moonlight/18%204F%EF%BD%9C%E8%A1%8C%E6%94%BF%E8%BE%A6%E5%85%AC%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/18.png",
+      "aliasPath": "/scenes/districts/probe-fearless/18-4f-admin-office.png",
+      "bytes": 2750641
+    },
+    {
+      "id": "19",
+      "floor": "4F",
+      "title": "4F｜主任室門外",
+      "file": "19 4F｜主任室門外.png",
+      "path": "scenes/moonlight/19 4F｜主任室門外.png",
+      "urlPath": "/scenes/moonlight/19%204F%EF%BD%9C%E4%B8%BB%E4%BB%BB%E5%AE%A4%E9%96%80%E5%A4%96.png",
+      "asciiPath": "/scenes/moonlight/19.png",
+      "aliasPath": "/scenes/districts/probe-fearless/19-4f-director-door.png",
+      "bytes": 2329476
+    },
+    {
+      "id": "20",
+      "floor": "4F",
+      "title": "4F｜研究主任辦公室",
+      "file": "20 4F｜研究主任辦公室.png",
+      "path": "scenes/moonlight/20 4F｜研究主任辦公室.png",
+      "urlPath": "/scenes/moonlight/20%204F%EF%BD%9C%E7%A0%94%E7%A9%B6%E4%B8%BB%E4%BB%BB%E8%BE%A6%E5%85%AC%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/20.png",
+      "aliasPath": "/scenes/districts/probe-fearless/20-4f-director-office.png",
+      "bytes": 2241235
+    },
+    {
+      "id": "21",
+      "floor": "4F",
+      "title": "4F｜會議室",
+      "file": "21 4F｜會議室.png",
+      "path": "scenes/moonlight/21 4F｜會議室.png",
+      "urlPath": "/scenes/moonlight/21%204F%EF%BD%9C%E6%9C%83%E8%AD%B0%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/21.png",
+      "aliasPath": "/scenes/districts/probe-fearless/21-4f-meeting.png",
+      "bytes": 2169671
+    },
+    {
+      "id": "22",
+      "floor": "4F",
+      "title": "4F｜一聲輕響",
+      "file": "22 4F｜一聲輕響.png",
+      "path": "scenes/moonlight/22 4F｜一聲輕響.png",
+      "urlPath": "/scenes/moonlight/22%204F%EF%BD%9C%E4%B8%80%E8%81%B2%E8%BC%95%E9%9F%BF.png",
+      "asciiPath": "/scenes/moonlight/22.png",
+      "aliasPath": "/scenes/districts/probe-fearless/22-4f-soft-sound.png",
+      "bytes": 2113665
+    },
+    {
+      "id": "23",
+      "floor": "B1",
+      "title": "B1｜機電控制室",
+      "file": "23 B1｜機電控制室.png",
+      "path": "scenes/moonlight/23 B1｜機電控制室.png",
+      "urlPath": "/scenes/moonlight/23%20B1%EF%BD%9C%E6%A9%9F%E9%9B%BB%E6%8E%A7%E5%88%B6%E5%AE%A4.png",
+      "asciiPath": "/scenes/moonlight/23.png",
+      "aliasPath": "/scenes/districts/probe-fearless/23-b1-mech-control.png",
+      "bytes": 2314204
+    },
+    {
+      "id": "24",
+      "floor": "B1",
+      "title": "B1｜維修工場",
+      "file": "24 B1｜維修工場.png",
+      "path": "scenes/moonlight/24 B1｜維修工場.png",
+      "urlPath": "/scenes/moonlight/24%20B1%EF%BD%9C%E7%B6%AD%E4%BF%AE%E5%B7%A5%E5%A0%B4.png",
+      "asciiPath": "/scenes/moonlight/24.png",
+      "aliasPath": "/scenes/districts/probe-fearless/24-b1-workshop.png",
+      "bytes": 2296122
+    },
+    {
+      "id": "25",
+      "floor": "B1",
+      "title": "B1｜工具櫃",
+      "file": "25 B1｜工具櫃.png",
+      "path": "scenes/moonlight/25 B1｜工具櫃.png",
+      "urlPath": "/scenes/moonlight/25%20B1%EF%BD%9C%E5%B7%A5%E5%85%B7%E6%AB%83.png",
+      "asciiPath": "/scenes/moonlight/25.png",
+      "aliasPath": "/scenes/districts/probe-fearless/25-b1-tool-cabinet.png",
+      "bytes": 2192469
+    },
+    {
+      "id": "26",
+      "floor": "B1",
+      "title": "B1｜維修夾層",
+      "file": "26 B1｜維修夾層.png",
+      "path": "scenes/moonlight/26 B1｜維修夾層.png",
+      "urlPath": "/scenes/moonlight/26%20B1%EF%BD%9C%E7%B6%AD%E4%BF%AE%E5%A4%BE%E5%B1%A4.png",
+      "asciiPath": "/scenes/moonlight/26.png",
+      "aliasPath": "/scenes/districts/probe-fearless/26-b1-mezzanine.png",
+      "bytes": 2198786
+    },
+    {
+      "id": "27",
+      "floor": "B1",
+      "title": "B1｜後勤貨倉",
+      "file": "27 B1｜後勤貨倉.png",
+      "path": "scenes/moonlight/27 B1｜後勤貨倉.png",
+      "urlPath": "/scenes/moonlight/27%20B1%EF%BD%9C%E5%BE%8C%E5%8B%A4%E8%B2%A8%E5%80%89.png",
+      "asciiPath": "/scenes/moonlight/27.png",
+      "aliasPath": "/scenes/districts/probe-fearless/27-b1-warehouse.png",
+      "bytes": 2312805
+    },
+    {
+      "id": "28",
+      "floor": "B1",
+      "title": "B1｜地下運輸區",
+      "file": "28 B1｜地下運輸區.png",
+      "path": "scenes/moonlight/28 B1｜地下運輸區.png",
+      "urlPath": "/scenes/moonlight/28%20B1%EF%BD%9C%E5%9C%B0%E4%B8%8B%E9%81%8B%E8%BC%B8%E5%8D%80.png",
+      "asciiPath": "/scenes/moonlight/28.png",
+      "aliasPath": "/scenes/districts/probe-fearless/28-b1-transport.png",
+      "bytes": 2133537
+    },
+    {
+      "id": "29",
+      "floor": "B1",
+      "title": "B1｜開門之後",
+      "file": "29 B1｜開門之後.png",
+      "path": "scenes/moonlight/29 B1｜開門之後.png",
+      "urlPath": "/scenes/moonlight/29%20B1%EF%BD%9C%E9%96%8B%E9%96%80%E4%B9%8B%E5%BE%8C.png",
+      "asciiPath": "/scenes/moonlight/29.png",
+      "aliasPath": "/scenes/districts/probe-fearless/29-b1-after-door.png",
+      "bytes": 2216030
+    },
+    {
+      "id": "30",
+      "floor": "全館",
+      "title": "全館｜緊急照明",
+      "file": "30 全館｜緊急照明.png",
+      "path": "scenes/moonlight/30 全館｜緊急照明.png",
+      "urlPath": "/scenes/moonlight/30%20%E5%85%A8%E9%A4%A8%EF%BD%9C%E7%B7%8A%E6%80%A5%E7%85%A7%E6%98%8E.png",
+      "asciiPath": "/scenes/moonlight/30.png",
+      "aliasPath": "/scenes/districts/probe-fearless/30-all-emergency-lights.png",
+      "bytes": 2284731
+    }
+  ]
+}
